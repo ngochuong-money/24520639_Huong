@@ -96,12 +96,12 @@ export default function EvidenceGrid({
                     <span className={styles.badge}>{clip.type}</span>
                   </header>
 
-                  <section className={styles.cardBody}>
+                  <div className={styles.cardBody}>
                     <p className={styles.player}>{clip.player}</p>
                     <h3>{clip.title}</h3>
                     <p className={styles.description}>{clip.description}</p>
                     <p className={styles.demoLabel}>Demo record · {clip._id}</p>
-                  </section>
+                  </div>
                 </article>
               </li>
             ))}

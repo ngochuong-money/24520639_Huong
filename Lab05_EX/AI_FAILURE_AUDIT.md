@@ -69,3 +69,9 @@
 - An empty API/proxy response exposed a JSON parser error while sending a message.
   Added readable HTTP/invalid-response errors while preserving cancellation and
   never retrying a POST automatically. Two regression tests cover empty responses.
+
+## HTML semantics
+
+- Nu Checker reported main nested inside section and evidence articles without
+  their own headings. Changed the layout and card body wrappers to div so main
+  has valid ancestors and each existing card heading belongs to its article.

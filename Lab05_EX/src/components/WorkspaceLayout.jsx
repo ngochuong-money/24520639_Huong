@@ -15,7 +15,7 @@ function getNavigationClass({ isActive }) {
 
 export default function WorkspaceLayout() {
   return (
-    <section className={styles.workspace} aria-label="Evidence workspace">
+    <div className={styles.workspace}>
       <a className={styles.skipLink} href="#workspace-main">
         Skip to main content
       </a>
@@ -62,6 +62,6 @@ export default function WorkspaceLayout() {
           <Link to="/deck">Lab 4 Deck</Link>
         </nav>
       </footer>
-    </section>
+    </div>
   )
 }
