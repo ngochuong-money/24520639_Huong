@@ -143,7 +143,7 @@ Tests must cover reducer purity, theme switching, navigation,
 and invalid routes. Browser checks are required before marking
 the shell complete.
 
-## Exercise 1.2— Reel endorsements
+## Exercise 1.2 — Reel endorsements
 
 GET /api/v2/reels
 200: { data: Reel[] }

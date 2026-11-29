@@ -113,7 +113,7 @@ describe('ReelCard', () => {
     notifyVisibility(0.8)
 
     await waitFor(() => {
-      expect(screen.getByRole('status').textContent)
+      expect(screen.getByText(/Automatic playback was blocked/).textContent)
         .toContain('Automatic playback was blocked')
     })
 

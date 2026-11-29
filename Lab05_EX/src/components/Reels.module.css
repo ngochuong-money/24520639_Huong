@@ -247,3 +247,63 @@
     top: 10px;
   }
 }
+
+.endorsement {
+  margin-top: 12px;
+}
+
+.endorseCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 24px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  background: #302652;
+  color: #e2dbff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.endorseFeedback {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: #ffdfa6;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.feedState {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+  border: 1px solid var(--hub-border);
+  border-radius: 24px;
+  background: var(--hub-surface);
+  text-align: center;
+}
+
+.feedState h2,
+.feedState p {
+  margin: 0;
+}
+
+.feedState p {
+  color: var(--hub-muted);
+}
+
+.feedState button {
+  padding-inline: 18px;
+}
+
+/* Extra controls need more room on short landscape viewports. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .caption {
+    max-height: 70%;
+    overflow-y: auto;
+  }
+}

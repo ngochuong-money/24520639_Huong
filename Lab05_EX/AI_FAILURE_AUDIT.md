@@ -29,3 +29,9 @@
   labeled, focusable region with narrowly documented lint exceptions. Captions
   need verified transcripts if the supplied clips contain speech; no dummy track
   was added. Browser playback and performance remain for owner verification.
+
+## Exercise 1.2
+
+- The first body check accepted text/plain payloads because express.json() left
+  req.body undefined. A regression test failed (200 instead of 400). Rejecting
+  unparsed bodies before the database update fixed the test.

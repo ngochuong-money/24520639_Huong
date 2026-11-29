@@ -1,37 +1,13 @@
 import { useId, useRef } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import ReelCard from '../components/ReelCard.jsx'
+import useReels from '../hooks/useReels.js'
 import styles from '../components/Reels.module.css'
-
-const baseUrl = import.meta.env.BASE_URL
-
-const reels = [
-  {
-    _id: 'reel-01',
-    title: 'Handcam review — opening sequence',
-    player: 'Himass',
-    description: 'Demonstration footage for testing vertical video playback.',
-    videoUrl: `${baseUrl}videos/demo-01.mp4`,
-  },
-  {
-    _id: 'reel-02',
-    title: 'POV review — movement sequence',
-    player: 'TanVuu',
-    description: 'Demonstration footage for reviewing playback and visibility.',
-    videoUrl: `${baseUrl}videos/demo-02.mp4`,
-  },
-  {
-    _id: 'reel-03',
-    title: 'Handcam review — extended sequence',
-    player: 'Himass',
-    description: 'Demonstration footage for testing scrolling and cleanup.',
-    videoUrl: `${baseUrl}videos/demo-03.mp4`,
-  },
-]
 
 export default function ReelsPage() {
   const feedRef = useRef(null)
   const helpId = useId()
+  const { reels, loading, error, retry } = useReels()
 
   function moveFeed(direction) {
     const feed = feedRef.current
@@ -101,18 +77,41 @@ export default function ReelsPage() {
       </header>
 
       {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- A focusable scroll region needs its own arrow-key handler; child controls keep their native behavior. */}
-      <section
-        ref={feedRef}
-        className={styles.feed}
-        aria-label="Vertical video reels"
-        aria-describedby={helpId}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-      >
-        {reels.map((reel) => (
-          <ReelCard key={reel._id} reel={reel} rootRef={feedRef} />
-        ))}
-      </section>
+      {loading ? (
+        <section className={styles.feedState} aria-busy="true">
+          <p role="status">Loading reels…</p>
+        </section>
+      ) : error ? (
+        <section className={styles.feedState}>
+          <h2>Unable to load reels</h2>
+          <p role="alert">{error}</p>
+          <button
+            type="button"
+            className={styles.navigationButton}
+            onClick={retry}
+          >
+            Try again
+          </button>
+        </section>
+      ) : reels.length === 0 ? (
+        <section className={styles.feedState}>
+          <h2>No reels yet</h2>
+          <p>Run the reel seed script to add demonstration records.</p>
+        </section>
+      ) : (
+        <section
+          ref={feedRef}
+          className={styles.feed}
+          aria-label="Vertical video reels"
+          aria-describedby={helpId}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+        >
+          {reels.map((reel) => (
+            <ReelCard key={reel._id} reel={reel} rootRef={feedRef} />
+          ))}
+        </section>
+      )}
       {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
     </section>
   )

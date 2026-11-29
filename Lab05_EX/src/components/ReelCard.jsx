@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import styles from './Reels.module.css'
+import EndorseButton from './EndorseButton.jsx'
 
 export default function ReelCard({ reel, rootRef }) {
   const titleId = useId()
@@ -226,6 +227,8 @@ export default function ReelCard({ reel, rootRef }) {
             <span>{isMuted ? 'Muted' : 'Sound on'}</span>
           </button>
         </section>
+
+        <EndorseButton reelId={reel._id} initialCount={reel.endorsements} />
 
         <p
           id={feedbackId}

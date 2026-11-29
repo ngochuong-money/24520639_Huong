@@ -15,7 +15,9 @@
     "seed": "npm --prefix server run seed",
     "generate:images": "node scripts/generate-placeholder-images.js",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:endorse": "node --test server/src/reels.integration.mjs",
+    "seed:reels": "node server/src/seedReels.js"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",

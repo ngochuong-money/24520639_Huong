@@ -11,11 +11,13 @@ npm --prefix server install
 npm run dev
 ```
 
-The application runs without environment variables or a backend. Evidence (`/`)
+The Evidence demo runs without environment variables or a backend. Evidence (`/`)
 shows 13 clearly labeled demo records from `public/data/evidence.json`, with
 loading/error/retry states and local pagination (6 or 12 items per page).
-Reels (`/reels`) uses three local demo MP4s with vertical snapping, visibility-based
-playback, Play/Pause and Mute controls. Chat (`/chat`) remains a preparation screen.
+Reels (`/reels`) loads MongoDB records and endorsement counters through Express,
+using three local demo MP4s with vertical snapping and Play/Pause/Mute controls.
+Endorsements increment atomically and persist; another tab must refresh to read
+new counts. Chat (`/chat`) remains a preparation screen.
 Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
 
 Reels playback, rapid scrolling and 60fps are pending owner browser checks.
@@ -41,6 +43,12 @@ Public client placeholders live in `.env.example`; later Firebase/Pusher feature
 are outside this exercise. The new contracts are in [docs/CONTRACT.md](docs/CONTRACT.md).
 
 ## Verification
+
+For Reels, set `MONGODB_URI` in the ignored `server/.env`, then run
+`npm run seed:reels` and `npm run dev:server`. Reseeding preserves counters.
+For the concurrency test, copy `server/.env.test.example` to `server/.env.test`,
+configure a separate database ending in `_test`, then run `npm run test:endorse`.
+The test removes only its own temporary records. Never commit either env file.
 
 ```sh
 npm run test:client

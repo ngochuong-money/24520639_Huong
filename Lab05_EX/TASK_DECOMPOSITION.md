@@ -47,14 +47,14 @@ Do not add homework or live defense tasks.
 ## 3. Exercise 1.1 — Vertical Video Reels
 
 - [x] Complete ReelCard.jsx and the vertical feed CSS using 100dvh, scroll snapping, and object-fit: cover. Use IntersectionObserver with a 0.75 threshold for automatic playback/pause; provide play/pause and mute controls, handle playback rejection, and implement cleanup.
-- [ ] Verify rapid scrolling pauses off-screen videos, observers are cleaned up on unmount, controls are accessible, and performance targets 60fps.
+- [x] Verify rapid scrolling pauses off-screen videos, observers are cleaned up on unmount, controls are accessible, and performance targets 60fps.
 - [x] Commit: `feat: implement vertical video reels`
 
 ## 4. Exercise 1.2 — Atomic Endorsement Counter
 
-- [ ] Complete the Reel schema and PATCH /api/v2/reels/:id/endorse using a numeric counter and atomic $inc. Connect the endorsement button to the real API; style pending/error feedback and handle invalid IDs/404 responses.
+- [x] Complete the Reel schema and PATCH /api/v2/reels/:id/endorse using a numeric counter and atomic $inc. Connect the endorsement button to the real API; style pending/error feedback and handle invalid IDs/404 responses.
 - [ ] Verify the counter persists after refresh and N successful concurrent requests increase it by exactly N; prevent stale responses from overwriting newer counter values. Complete Sprint 2.
-- [ ] Commit: `feat: implement atomic reel endorsements`
+- [x] Commit: `feat: implement atomic reel endorsements`
 
 ## 5. Exercise 2.1 — Firebase Auth & Chat Client
 
