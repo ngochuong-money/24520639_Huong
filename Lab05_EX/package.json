@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "test:endorse": "node --test server/src/reels.integration.mjs",
-    "seed:reels": "node server/src/seedReels.js"
+    "seed:reels": "node server/src/seedReels.js",
+    "test:messages": "node --test server/src/messages.contract.mjs"
   },
   "dependencies": {
     "firebase": "^12.19.0",

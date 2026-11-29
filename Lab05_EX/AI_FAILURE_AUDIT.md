@@ -43,3 +43,9 @@
   the regression and lifecycle tests pass.
 - Lint rejected synchronous initialization-error state updates in the Auth
   effect. Moved external session setup to an asynchronous callback with cleanup.
+
+## Exercise 2.2
+
+- The initial source extraction included the next file heading in firebaseAdmin.js.
+  The contract test caught the syntax error. Corrected the file boundary and
+  reran the contract tests successfully.

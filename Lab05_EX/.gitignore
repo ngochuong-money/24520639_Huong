@@ -32,3 +32,5 @@ dist/
 .env.*
 !.env.example
 !.env.test.example
+server/service-account*.json
+server/*firebase-adminsdk*.json

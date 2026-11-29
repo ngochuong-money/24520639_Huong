@@ -18,7 +18,8 @@ Reels (`/reels`) loads MongoDB records and endorsement counters through Express,
 using three local demo MP4s with vertical snapping and Play/Pause/Mute controls.
 Endorsements increment atomically and persist; another tab must refresh to read
 new counts. Chat (`/chat`) provides Firebase Google sign-in and a Pusher room
-client; history/send backend endpoints will be implemented in Exercise 2.2.
+client; authenticated history/send endpoints and a Change Stream broadcaster
+are implemented on the server.
 Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
 
 Reels playback, rapid scrolling and 60fps are pending owner browser checks.
@@ -49,9 +50,18 @@ For Chat, copy `.env.example` to the ignored `.env.local` and fill the Firebase
 Web app values plus the public Pusher key/cluster. Enable Google sign-in and
 authorize localhost in Firebase, then restart Vite (`npm.cmd run dev`). Never
 place Pusher secrets or Firebase service-account keys in client configuration.
-Missing configuration shows setup guidance; absent Chat endpoints show errors,
-and failed sends preserve the draft. Live Google login and two-session messaging
-have not been verified. Rooms use public Pusher channels, not confidential rooms.
+Missing configuration shows setup guidance, and failed sends preserve the draft.
+Rooms use public Pusher channels, not confidential rooms.
+
+The Chat backend needs an Atlas/replica-set URI plus Firebase service-account
+credentials and Pusher app/key/secret/cluster in `server/.env`. It refuses startup
+on standalone MongoDB or missing configuration. It opens one insert stream before
+listening, retries Pusher publication three times and shuts down on terminal
+stream failure. Run one backend instance. There is no durable broadcast outbox.
+`npm.cmd run test:messages` uses mocked tokens/database; two-session delivery,
+Slow 3G switching and real socket counts still need owner verification.
+Keep any downloaded service account at the ignored `server/service-account.json`;
+never commit credentials or paste private keys into chat.
 
 The dependency override pins gRPC to a [patched version](https://github.com/advisories/GHSA-m9gg-hp2v-232j).
 

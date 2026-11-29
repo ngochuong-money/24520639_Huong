@@ -5,6 +5,7 @@ import { cardsRouter } from './routes/cards.js'
 import { photosRouter } from './routes/photos.js'
 import { swipesRouter } from './routes/swipes.js'
 import { reelsRouter } from './routes/reels.js'
+import { createMessagesRouter } from './routes/messages.js'
 
 export function createApp() {
   const app = express()
@@ -16,6 +17,7 @@ export function createApp() {
   app.use('/api/photos', photosRouter)
   app.use('/api/swipes', swipesRouter)
   app.use('/api/v2/reels', reelsRouter)
+  app.use('/api/v2/rooms', createMessagesRouter())
 
   app.use(notFoundHandler)
   app.use(errorHandler)

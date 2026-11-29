@@ -2,9 +2,10 @@
 
 ## Current scope
 
-Exercises 0.1 through 2.1: shared shell, pure reducers, Split Context, Evidence
-pagination, persisted Reel endorsements, Firebase Auth and a public chat client.
-Chat backend endpoints and real end-to-end messaging are deferred to 2.2.
+Exercises 0.1 through 2.2: shared shell, pure reducers, Split Context, Evidence
+pagination, persisted Reel endorsements, Firebase Auth, verified messaging and
+a public-room Change Stream broadcaster. Live service verification requires
+server credentials and replica-set/sharded MongoDB configuration.
 
 Existing Lab 4 Gallery and Deck remain available at:
 - /gallery

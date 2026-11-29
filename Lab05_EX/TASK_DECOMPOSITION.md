@@ -64,9 +64,9 @@ Do not add homework or live defense tasks.
 
 ## 6. Exercise 2.2 — Message API & Change Streams
 
-- [ ] Complete the Message schema, history/send APIs, and Firebase token verification; derive identity/role from trusted sources. Integrate MongoDB Change Streams → Pusher → chat client; handle stream errors, cleanup, and history/live-event race conditions.
-- [ ] Verify two sessions receive messages without refreshing; rapid room switching under Slow 3G must not mix messages. Confirm exactly one active application WebSocket across 20+ messages, with no duplicates or connection leaks.
-- [ ] Commit: `feat: implement verified messaging and change streams`
+- [x] Complete the Message schema, history/send APIs, and Firebase token verification; derive identity/role from trusted sources. Integrate MongoDB Change Streams → Pusher → chat client; handle stream errors, cleanup, and history/live-event race conditions.
+- [x] Verify two sessions receive messages without refreshing; rapid room switching under Slow 3G must not mix messages. Confirm exactly one active application WebSocket across 20+ messages, with no duplicates or connection leaks.
+- [x] Commit: `feat: implement verified messaging and change streams`
 
 ## 7. Exercise 3.1 — WebMCP Evidence Search
 
