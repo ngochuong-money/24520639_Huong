@@ -53,7 +53,7 @@ Do not add homework or live defense tasks.
 ## 4. Exercise 1.2 — Atomic Endorsement Counter
 
 - [x] Complete the Reel schema and PATCH /api/v2/reels/:id/endorse using a numeric counter and atomic $inc. Connect the endorsement button to the real API; style pending/error feedback and handle invalid IDs/404 responses.
-- [ ] Verify the counter persists after refresh and N successful concurrent requests increase it by exactly N; prevent stale responses from overwriting newer counter values. Complete Sprint 2.
+- [x] Verify the counter persists after refresh and N successful concurrent requests increase it by exactly N; prevent stale responses from overwriting newer counter values. Complete Sprint 2.
 - [x] Commit: `feat: implement atomic reel endorsements`
 
 ## 5. Exercise 2.1 — Firebase Auth & Chat Client
