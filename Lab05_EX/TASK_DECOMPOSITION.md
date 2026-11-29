@@ -78,7 +78,7 @@ Do not add homework or live defense tasks.
 
 - [x] Complete sendSupportMessage: verify the requestUserInteraction() API, require explicit consent before mutation, and reuse existing authentication, validation, and messaging APIs. Add public/llms.txt and accessible consent UI styling where needed; complete Sprint 3 integration.
 - [x] Verify approval sends exactly one message, denial/interaction failure causes no mutation, and tool registrations are cleaned up correctly.
-- [ ] Complete final website verification:
+- [x] Complete final website verification:
   - Responsive at **375 / 768 / 1440px**, in both light/dark themes; **no unintended horizontal scrolling**, overlapping content, or clipped text.
   - Verify keyboard access, focus indicators, labels, contrast, Accessibility Tree, live announcements, and reduced-motion support.
   - **W3C Nu Checker clean** for rendered HTML.
