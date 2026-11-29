@@ -142,3 +142,35 @@ and the Change Stream.
 Tests must cover reducer purity, theme switching, navigation,
 and invalid routes. Browser checks are required before marking
 the shell complete.
+
+## Exercise 1.2— Reel endorsements
+
+GET /api/v2/reels
+200: { data: Reel[] }
+
+PATCH /api/v2/reels/:id/endorse
+Body: none
+200: { data: Reel }
+400: invalid ObjectId or unexpected request body
+404: reel not found
+500: unexpected server/database error
+
+Reel:
+_id, title, player, description, videoUrl, endorsements
+
+endorsements:
+- Number, default 0, non-negative integer.
+- Increment by exactly 1 using atomic $inc.
+- Repeated clicks are allowed; this is an endorsement counter,
+  not a one-vote-per-user system.
+- Return the updated document.
+
+Error:
+{ error: { code: string, message: string } }
+
+Frontend:
+- Load persisted counters through GET on page entry.
+- Disable the endorsement button while its request is pending.
+- Never automatically retry a mutation.
+- Ignore older, lower counter responses.
+- A failed network response does not prove the server did not increment.
