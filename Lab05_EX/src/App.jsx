@@ -6,6 +6,7 @@ import WorkspaceLayout from './components/WorkspaceLayout.jsx'
 import WorkspaceSkeleton from './components/WorkspaceSkeleton.jsx'
 
 const WorkspacePage = lazy(() => import('./pages/WorkspacePage.jsx'))
+const EvidencePage = lazy(() => import('./pages/EvidencePage.jsx'))
 const WorkspaceNotFound = lazy(() => import('./pages/WorkspaceNotFound.jsx'))
 const GalleryPage = lazy(() => import('./features/gallery/GalleryPage.jsx'))
 const DeckPage = lazy(() => import('./features/deck/DeckPage.jsx'))
@@ -18,7 +19,7 @@ export default function App() {
           index
           element={
             <Suspense fallback={<WorkspaceSkeleton />}>
-              <WorkspacePage section="evidence" />
+              <EvidencePage />
             </Suspense>
           }
         />

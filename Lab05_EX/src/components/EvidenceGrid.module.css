@@ -1,0 +1,250 @@
+.archive {
+  container-type: inline-size;
+  container-name: evidence;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.pageSize {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-muted);
+  font-size: 0.85rem;
+}
+
+.pageSize select {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: 10px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+}
+
+.summary {
+  margin: 0 0 20px;
+  color: var(--hub-muted);
+  font-size: 0.85rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.grid > li {
+  min-width: 0;
+}
+
+.card {
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: 18px;
+  background: var(--hub-surface);
+  transition: border-color 160ms ease;
+}
+
+.card:hover {
+  border-color: var(--hub-accent);
+}
+
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--hub-border);
+  background:
+    radial-gradient(circle at 70% 25%, var(--hub-accent-soft), transparent 70%),
+    var(--hub-surface-soft);
+  color: var(--hub-accent);
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 4px 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: 8px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 0.7rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.cardBody {
+  padding: 22px;
+}
+
+.player {
+  margin: 0 0 8px;
+  color: var(--hub-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.cardBody h3 {
+  margin: 0 0 12px;
+  color: var(--hub-text);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 0.85rem;
+}
+
+.demoLabel {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 0.72rem;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 28px;
+  margin-top: 28px;
+  border-top: 1px solid var(--hub-border);
+}
+
+.button,
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--hub-border);
+  border-radius: 10px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.button {
+  padding: 9px 14px;
+}
+
+.pageButton {
+  padding: 9px;
+}
+
+.button:hover:not(:disabled),
+.pageButton:hover {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent-soft);
+}
+
+.pageButton[aria-current="page"] {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent);
+  font-weight: 750;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pageNumbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.state {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 20px;
+  border: 1px dashed var(--hub-border);
+  border-radius: 18px;
+  background: var(--hub-surface);
+  text-align: center;
+}
+
+.state h3,
+.state p {
+  margin: 0;
+}
+
+.state p {
+  max-width: 480px;
+  color: var(--hub-muted);
+  overflow-wrap: anywhere;
+}
+
+.skeleton {
+  min-height: 370px;
+  border: 1px solid var(--hub-border);
+  border-radius: 18px;
+  background: var(--hub-surface-soft);
+}
+
+@container evidence (min-width: 580px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container evidence (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container evidence (max-width: 440px) {
+  .pagination {
+    justify-content: center;
+  }
+
+  .pageNumbers {
+    order: -1;
+    width: 100%;
+  }
+}

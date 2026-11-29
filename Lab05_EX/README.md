@@ -11,8 +11,10 @@ npm --prefix server install
 npm run dev
 ```
 
-The shell runs without environment variables or a backend. Evidence (`/`), Reels
-(`/reels`), and Chat (`/chat`) are preparation screens for later exercises.
+The application runs without environment variables or a backend. Evidence (`/`)
+shows 13 clearly labeled demo records from `public/data/evidence.json`, with
+loading/error/retry states and local pagination (6 or 12 items per page).
+Reels (`/reels`) and Chat (`/chat`) remain preparation screens for later exercises.
 Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
 
 The theme starts dark. The pure reducer holds only `theme`; separate state and
@@ -45,6 +47,12 @@ npm run build
 
 The inherited `npm run test:api` suite additionally requires an explicitly
 configured test database; it is not part of shell verification.
+
+For the Evidence grid, check first/last-page controls, page-size changes, keyboard
+navigation, 375/768/1440px layouts, loading on a slow connection, and retry after
+blocking/unblocking the demo JSON request. In React DevTools Profiler, confirm
+pagination updates EvidenceGrid without rendering ThemeToggle. Browser/DevTools
+verification for Exercise 0.2 is pending the project owner's checks.
 
 Check routing, themes, keyboard navigation, and responsive layouts manually in
 the browser. Screenshots are captured by the project owner.

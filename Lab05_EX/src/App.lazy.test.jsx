@@ -15,7 +15,7 @@ const gates = vi.hoisted(() => {
   return { gallery: createGate(), deck: createGate(), workspace: createGate() }
 })
 
-vi.mock('./pages/WorkspacePage.jsx', async () => {
+vi.mock('./pages/EvidencePage.jsx', async () => {
   await gates.workspace.promise
   const { createElement } = await import('react')
   return { default: () => createElement('h1', null, 'Workspace loaded') }

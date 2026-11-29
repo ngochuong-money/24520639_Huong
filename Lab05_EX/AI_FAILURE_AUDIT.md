@@ -12,3 +12,13 @@
   provider test rejected by the Hooks purity rule. Moved icon destructuring into
   the callback body and used a Vitest render spy. Final lint passes without rule
   suppressions.
+
+## Exercise 0.2 — observed test correction
+
+- An added render-isolation test assumed a Profiler surrounding ThemeToggle
+  would report its context-driven update. The button changed to light while
+  that callback count stayed unchanged, so the assertion failed. Changed the
+  test to count calls to the real ThemeToggle implementation through a Vitest
+  spy, while retaining Profiler checks for grid commits. Pagination leaves the
+  theme render count unchanged, and toggling the theme increases it. The focused
+  suite subsequently passed. No production workaround was added.

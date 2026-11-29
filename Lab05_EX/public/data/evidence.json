@@ -1,0 +1,15 @@
+[
+  {"_id":"ev-01","title":"Handcam review — opening round","player":"Himass","type":"Handcam","description":"Demo evidence record for reviewing mouse and keyboard movement."},
+  {"_id":"ev-02","title":"POV review — final circle","player":"TanVuu","type":"Gameplay","description":"Demo gameplay record for reviewing decisions during the final circle."},
+  {"_id":"ev-03","title":"Handcam review — tracking sequence","player":"TanVuu","type":"Handcam","description":"Demo evidence record for comparing hand movement with the player perspective."},
+  {"_id":"ev-04","title":"POV review — team rotation","player":"Himass","type":"Gameplay","description":"Demo gameplay record for reviewing positioning and rotation."},
+  {"_id":"ev-05","title":"Telemetry review — frame timing","player":"Himass","type":"Telemetry","description":"Demo record representing a frame-timing evidence summary."},
+  {"_id":"ev-06","title":"POV review — close encounter","player":"TanVuu","type":"Gameplay","description":"Demo gameplay record for reviewing a close-range encounter."},
+  {"_id":"ev-07","title":"Handcam review — recoil sequence","player":"Himass","type":"Handcam","description":"Demo record for reviewing a handcam sequence alongside gameplay."},
+  {"_id":"ev-08","title":"Telemetry review — input timeline","player":"TanVuu","type":"Telemetry","description":"Demo record representing an input-event timeline."},
+  {"_id":"ev-09","title":"POV review — defensive position","player":"Himass","type":"Gameplay","description":"Demo gameplay record for reviewing a defensive position."},
+  {"_id":"ev-10","title":"Handcam review — movement sequence","player":"TanVuu","type":"Handcam","description":"Demo evidence record for reviewing a movement sequence."},
+  {"_id":"ev-11","title":"Telemetry review — session summary","player":"Himass","type":"Telemetry","description":"Demo record representing a session-level telemetry summary."},
+  {"_id":"ev-12","title":"POV review — team support","player":"TanVuu","type":"Gameplay","description":"Demo gameplay record for reviewing team support decisions."},
+  {"_id":"ev-13","title":"Handcam review — extended sequence","player":"Himass","type":"Handcam","description":"Demo evidence record for reviewing an extended handcam sequence."}
+]

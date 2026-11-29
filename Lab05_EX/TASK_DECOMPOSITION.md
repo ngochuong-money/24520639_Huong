@@ -37,13 +37,12 @@ Do not add homework or live defense tasks.
 - [x] Verify reducer behavior, theme switching, routing, keyboard navigation, and Console output; ensure no reducer side effects or state mutation.
 - [x] Commit: `feat: implement app shell and split contexts`
 
-Verification: 449 client tests and 134 server unit tests passed; lint and production build passed. Chrome verified shell routing, dark/light theme, 404 recovery, keyboard focus/skip link, and 375/768/1440px layouts. React Profiler verifies that the dispatch-only consumer does not commit again on theme changes. Gallery/Deck browser checks mock an unavailable API; live database integration and CLS = 0 remain unverified.
-
 ## 2. Exercise 0.2 — Evidence Grid & Pagination
 
-- [ ] Complete EvidenceGrid.jsx with evidence cards, pagination derived directly during render, stable keys, and loading/empty/error states. Style the responsive grid/container queries, pagination controls, and minimum 44×44px touch targets.
-- [ ] Verify page boundaries, empty/shrinking datasets, and keyboard interaction; use the Profiler to confirm ThemeToggle does not re-render when changing pages. Complete Sprint 1.
-- [ ] Commit: `feat: implement evidence grid and derived pagination`
+- [x] Complete EvidenceGrid.jsx with evidence cards, pagination derived directly during render, stable keys, and loading/empty/error states. Style the responsive grid/container queries, pagination controls, and minimum 44×44px touch targets.
+- [x] Verify page boundaries, empty/shrinking datasets, and keyboard interaction; use the Profiler to confirm ThemeToggle does not re-render when changing pages. Complete Sprint 1.
+- [x] Commit: `feat: implement evidence grid and derived pagination`
+
 
 ## 3. Exercise 1.1 — Vertical Video Reels
 

@@ -2,8 +2,8 @@
 
 ## Current scope
 
-Exercise 0.1: shared application shell, pure reducer,
-Split Context, navigation, and theme switching.
+Exercises 0.1 and 0.2: shared application shell, pure reducer,
+Split Context, navigation, theme switching, and a demo Evidence archive.
 
 Existing Lab 4 Gallery and Deck remain available at:
 - /gallery
@@ -11,7 +11,7 @@ Existing Lab 4 Gallery and Deck remain available at:
 
 ## Routes
 
-- /: Evidence shell, index route.
+- /: Evidence archive with derived pagination, index route.
 - /reels: Reels shell.
 - /chat: Chat shell.
 - Unknown paths: accessible 404.
@@ -39,6 +39,29 @@ inside an effect and restores the previous value during cleanup.
 
 Reducers contain no DOM operations, requests, storage writes,
 random IDs, or timestamps.
+
+## Evidence demo contract (Exercise 0.2)
+
+The client fetches `data/evidence.json` relative to Vite BASE_URL.
+This static demo is not a backend API. Records and the page identify demo data.
+Each record has a unique, nonempty string `_id` and string `title`, `player`,
+`type`, and `description` fields. Reject malformed or duplicate records.
+
+EvidenceGrid props: clips (default []), loading (default false), error
+(default empty string), and optional onRetry. State precedence is loading,
+error, empty, then records. Errors offer retry when onRetry is provided.
+
+Only requestedPage (initial 1) and pageSize (initial 6, selectable 6 or 12)
+are local grid state. Derive totalPages, clamped page, start, and visibleItems
+during render. A page-size change resets requestedPage to 1. Shrinking data
+clamps the displayed page without effects or render-time state updates;
+the requested page is retained and can become visible again if data grows.
+No pagination is rendered for loading, error, or empty states.
+Cards use `_id` keys. Page controls expose accessible names and current page.
+
+The hook owns loading/error/data/retry and an AbortController per effect.
+Abort obsolete requests during cleanup and ignore aborted results/errors.
+Pagination must not update AppProvider or re-render ThemeToggle.
 
 ## Future API contracts
 
