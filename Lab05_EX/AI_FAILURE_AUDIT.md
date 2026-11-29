@@ -49,3 +49,9 @@
 - The initial source extraction included the next file heading in firebaseAdmin.js.
   The contract test caught the syntax error. Corrected the file boundary and
   reran the contract tests successfully.
+
+## Exercise 3.1
+
+- The first search validator accepted an inherited player alongside an unknown
+  own field. A regression test caught it; requiring an own player property fixes
+  input validation without changing the source data.

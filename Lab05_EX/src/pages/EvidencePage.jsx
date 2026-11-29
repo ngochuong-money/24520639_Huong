@@ -1,9 +1,16 @@
 import EvidenceGrid from '../components/EvidenceGrid.jsx'
 import useEvidence from '../hooks/useEvidence.js'
+import useEvidenceMcp from '../hooks/useEvidenceMcp.js'
 import styles from '../components/Workspace.module.css'
 
 export default function EvidencePage() {
   const { clips, loading, error, retry } = useEvidence()
+
+  const registrationError = useEvidenceMcp({
+    clips,
+    loading,
+    error,
+  })
 
   return (
     <>
@@ -15,6 +22,12 @@ export default function EvidencePage() {
           This archive currently contains clearly labeled demonstration data.
         </p>
       </header>
+
+      {registrationError && (
+        <p role="status" className={styles.description}>
+          Assistant search is unavailable. You can still browse the archive.
+        </p>
+      )}
 
       <EvidenceGrid
         clips={clips}

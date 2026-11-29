@@ -46,6 +46,13 @@ are outside this exercise. The new contracts are in [docs/CONTRACT.md](docs/CONT
 
 ## Verification
 
+Evidence registers the read-only `searchEvidenceClips` WebMCP tool while its page
+is mounted. It searches all loaded records, independent of pagination. The hook
+uses the [current document API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)
+with AbortSignal cleanup and a legacy navigator fallback. Unsupported browsers
+keep ordinary browsing. Native browser integration remains for owner checking;
+mock registration tests do not establish native support.
+
 For Chat, copy `.env.example` to the ignored `.env.local` and fill the Firebase
 Web app values plus the public Pusher key/cluster. Enable Google sign-in and
 authorize localhost in Firebase, then restart Vite (`npm.cmd run dev`). Never

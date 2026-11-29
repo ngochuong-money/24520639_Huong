@@ -70,9 +70,9 @@ Do not add homework or live defense tasks.
 
 ## 7. Exercise 3.1 — WebMCP Evidence Search
 
-- [ ] Verify the supported WebMCP API; create useEvidenceMcp.js to register the read-only searchEvidenceClips tool, search by player, and return structured results from current data. Include feature detection and registration cleanup.
-- [ ] Verify correct search results, no stale state, duplicate registrations, or mutations; keep the website fully usable when the browser does not support WebMCP.
-- [ ] Commit: `feat: expose evidence search through webmcp`
+- [x] Verify the supported WebMCP API; create useEvidenceMcp.js to register the read-only searchEvidenceClips tool, search by player, and return structured results from current data. Include feature detection and registration cleanup.
+- [x] Verify correct search results, no stale state, duplicate registrations, or mutations; keep the website fully usable when the browser does not support WebMCP.
+- [x] Commit: `feat: expose evidence search through webmcp`
 
 ## 8. Exercise 3.2 — Human Consent & Final Polish
 

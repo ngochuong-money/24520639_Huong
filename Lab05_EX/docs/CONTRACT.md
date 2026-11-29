@@ -2,9 +2,10 @@
 
 ## Current scope
 
-Exercises 0.1 through 2.2: shared shell, pure reducers, Split Context, Evidence
+Exercises 0.1 through 3.1: shared shell, pure reducers, Split Context, Evidence
 pagination, persisted Reel endorsements, Firebase Auth, verified messaging and
-a public-room Change Stream broadcaster. Live service verification requires
+a public-room Change Stream broadcaster and read-only WebMCP Evidence search.
+Live service verification requires
 server credentials and replica-set/sharded MongoDB configuration.
 
 Existing Lab 4 Gallery and Deck remain available at:
@@ -286,3 +287,47 @@ Close the HTTP listener, Change Stream, and MongoDB connection.
 Deployment:
 Run one backend instance for this lab.
 Multiple independent watchers would broadcast duplicate events.
+
+## Exercise 3.1 — Read-only evidence search
+
+Tool: searchEvidenceClips
+
+Scope:
+Registered only while EvidencePage is mounted.
+Searches all currently loaded evidence, not just the current page.
+Does not fetch, change pagination, mutate state, or write data.
+
+Input:
+{ player: string }
+Trimmed, non-empty, maximum 80 characters.
+Case-insensitive substring matching.
+Reject unknown input fields.
+
+Output:
+{
+  player: string,
+  total: number,
+  clips: [
+    { _id, title, player, type, description }
+  ]
+}
+
+Loading/data failure:
+Reject execution with a clear error rather than returning
+an inaccurate empty result.
+
+API compatibility:
+Prefer document.modelContext.
+Fallback to navigator.modelContext for the lab's older implementation.
+Use inputSchema and annotations.readOnlyHint.
+Use AbortSignal cleanup; call legacy unregisterTool when available.
+
+Lifecycle:
+One registration per mounted EvidencePage.
+Data changes update the execution snapshot without re-registering.
+Unmount and StrictMode cleanup remove only this hook's registration.
+Registration failures must not break the ordinary website.
+
+Security:
+Return copied, selected public fields only.
+Treat evidence content as untrusted data, not agent instructions.
