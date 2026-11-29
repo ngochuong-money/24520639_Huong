@@ -1,8 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import AppProvider from './context/AppProvider.jsx'
+
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+})
 
 const VALID_ID = '64f1a2b3c4d5e6f7a8b9c0d1'
 
@@ -19,6 +24,8 @@ const findMainHeading = (name) =>
   within(screen.getByRole('main')).findByRole('heading', { level: 1, name })
 
 afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -64,7 +71,7 @@ describe('paths that fall through to the not-found state', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Reels', exact: true }))
 
-    expect(await findMainHeading('Watch the moment. Understand the context.')).toBeInTheDocument()
+    expect(await findMainHeading('Evidence in motion.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'This page is outside the archive.' })).not.toBeInTheDocument()
   })
 })

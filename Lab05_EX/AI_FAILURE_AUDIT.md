@@ -22,3 +22,10 @@
   spy, while retaining Profiler checks for grid commits. Pagination leaves the
   theme render count unchanged, and toggling the theme increases it. The focused
   suite subsequently passed. No production workaround was added.
+
+## Exercise 1.1
+
+- Lint flagged the keyboard scroll region and missing video captions. Kept the
+  labeled, focusable region with narrowly documented lint exceptions. Captions
+  need verified transcripts if the supplied clips contain speech; no dummy track
+  was added. Browser playback and performance remain for owner verification.

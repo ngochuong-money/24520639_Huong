@@ -14,8 +14,12 @@ npm run dev
 The application runs without environment variables or a backend. Evidence (`/`)
 shows 13 clearly labeled demo records from `public/data/evidence.json`, with
 loading/error/retry states and local pagination (6 or 12 items per page).
-Reels (`/reels`) and Chat (`/chat`) remain preparation screens for later exercises.
+Reels (`/reels`) uses three local demo MP4s with vertical snapping, visibility-based
+playback, Play/Pause and Mute controls. Chat (`/chat`) remains a preparation screen.
 Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
+
+Reels playback, rapid scrolling and 60fps are pending owner browser checks.
+If the clips contain speech, add verified WebVTT captions before the final audit.
 
 The theme starts dark. The pure reducer holds only `theme`; separate state and
 dispatch contexts expose it. The provider synchronizes the document theme in an

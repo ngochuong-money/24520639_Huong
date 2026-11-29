@@ -1,8 +1,15 @@
-﻿import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import AppProvider from './context/AppProvider.jsx'
+
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+})
+
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 function LocationProbe() {
   const location = useLocation()
@@ -13,7 +20,7 @@ function renderApp(entries) {
   return render(<MemoryRouter initialEntries={entries}><AppProvider><App /></AppProvider><LocationProbe /></MemoryRouter>)
 }
 const findMainHeading = (name) => within(screen.getByRole('main')).findByRole('heading', { level: 1, name })
-const titles = { Evidence: 'Every perspective deserves context.', Reels: 'Watch the moment. Understand the context.', Chat: 'Make room for a better conversation.' }
+const titles = { Evidence: 'Every perspective deserves context.', Reels: 'Evidence in motion.', Chat: 'Make room for a better conversation.' }
 
 describe('workspace route table', () => {
   it('renders Evidence at the index without redirecting', async () => {

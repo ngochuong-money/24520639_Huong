@@ -46,9 +46,9 @@ Do not add homework or live defense tasks.
 
 ## 3. Exercise 1.1 — Vertical Video Reels
 
-- [ ] Complete ReelCard.jsx and the vertical feed CSS using 100dvh, scroll snapping, and object-fit: cover. Use IntersectionObserver with a 0.75 threshold for automatic playback/pause; provide play/pause and mute controls, handle playback rejection, and implement cleanup.
+- [x] Complete ReelCard.jsx and the vertical feed CSS using 100dvh, scroll snapping, and object-fit: cover. Use IntersectionObserver with a 0.75 threshold for automatic playback/pause; provide play/pause and mute controls, handle playback rejection, and implement cleanup.
 - [ ] Verify rapid scrolling pauses off-screen videos, observers are cleaned up on unmount, controls are accessible, and performance targets 60fps.
-- [ ] Commit: `feat: implement vertical video reels`
+- [x] Commit: `feat: implement vertical video reels`
 
 ## 4. Exercise 1.2 — Atomic Endorsement Counter
 

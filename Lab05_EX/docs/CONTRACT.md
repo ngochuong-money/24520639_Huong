@@ -2,8 +2,8 @@
 
 ## Current scope
 
-Exercises 0.1 and 0.2: shared application shell, pure reducer,
-Split Context, navigation, theme switching, and a demo Evidence archive.
+Exercises 0.1, 0.2 and 1.1: shared application shell, pure reducer,
+Split Context, navigation, theme switching, demo Evidence archive and local Reels.
 
 Existing Lab 4 Gallery and Deck remain available at:
 - /gallery
@@ -12,7 +12,7 @@ Existing Lab 4 Gallery and Deck remain available at:
 ## Routes
 
 - /: Evidence archive with derived pagination, index route.
-- /reels: Reels shell.
+- /reels: local demo video feed.
 - /chat: Chat shell.
 - Unknown paths: accessible 404.
 
@@ -62,6 +62,20 @@ Cards use `_id` keys. Page controls expose accessible names and current page.
 The hook owns loading/error/data/retry and an AbortController per effect.
 Abort obsolete requests during cleanup and ignore aborted results/errors.
 Pagination must not update AppProvider or re-render ThemeToggle.
+
+## Local Reels contract (Exercise 1.1)
+
+Three demo MP4 files live in public/videos, referenced relative to BASE_URL.
+The feed uses native vertical scroll snapping; reels match its 100dvh height.
+ReelCard receives reel metadata and an optional rootRef for its scroll container.
+IntersectionObserver plays only at intersectionRatio >= 0.75. Hidden tabs,
+off-screen reels, manual pause and reduced motion prevent automatic playback.
+Manual Play remains available with reduced motion. Videos start muted.
+Playback failures and media errors use accessible feedback. Cleanup disconnects
+observers, removes listeners, invalidates pending attempts and pauses video.
+No scroll-event React state updates or endorsement API are introduced.
+Keyboard arrows on the feed and previous/next controls scroll between reels.
+Real playback, captions for speech and 60fps require owner verification.
 
 ## Future API contracts
 
