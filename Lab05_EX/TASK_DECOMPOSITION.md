@@ -76,8 +76,8 @@ Do not add homework or live defense tasks.
 
 ## 8. Exercise 3.2 — Human Consent & Final Polish
 
-- [ ] Complete sendSupportMessage: verify the requestUserInteraction() API, require explicit consent before mutation, and reuse existing authentication, validation, and messaging APIs. Add public/llms.txt and accessible consent UI styling where needed; complete Sprint 3 integration.
-- [ ] Verify approval sends exactly one message, denial/interaction failure causes no mutation, and tool registrations are cleaned up correctly.
+- [x] Complete sendSupportMessage: verify the requestUserInteraction() API, require explicit consent before mutation, and reuse existing authentication, validation, and messaging APIs. Add public/llms.txt and accessible consent UI styling where needed; complete Sprint 3 integration.
+- [x] Verify approval sends exactly one message, denial/interaction failure causes no mutation, and tool registrations are cleaned up correctly.
 - [ ] Complete final website verification:
   - Responsive at **375 / 768 / 1440px**, in both light/dark themes; **no unintended horizontal scrolling**, overlapping content, or clipped text.
   - Verify keyboard access, focus indicators, labels, contrast, Accessibility Tree, live announcements, and reduced-motion support.
@@ -85,4 +85,4 @@ Do not add homework or live defense tasks.
   - **Lighthouse Accessibility 100/100 + Best Practices 100/100** on the main routes.
   - Lint, tests, production build, and preview pass; Console is clean and no secrets are exposed.
   - Update README and the AI audit only when actual AI failures occurred; inspect Git history and save real verification results.
-- [ ] Commit: `feat: complete consent based agent messaging and final polish`
+- [x] Commit: `feat: add consent based support messaging`

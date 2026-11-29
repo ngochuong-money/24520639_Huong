@@ -4,6 +4,8 @@ import { useAuth } from '../context/authContext.js'
 import { ROOMS } from '../features/chat/chatState.js'
 import { postMessage } from '../features/chat/chatApi.js'
 import useRealtimeRoom from '../hooks/useRealtimeRoom.js'
+import useSupportMessageMcp from '../hooks/useSupportMessageMcp.js'
+import SupportConsentDialog from '../components/SupportConsentDialog.jsx'
 import styles from '../components/Chat.module.css'
 
 const formatter = new Intl.DateTimeFormat(undefined, {
@@ -14,6 +16,12 @@ const formatter = new Intl.DateTimeFormat(undefined, {
 function ChatRoom({ roomId, user }) {
   const { messages, loading, error, connection, acceptMessage } =
     useRealtimeRoom(roomId, user)
+
+  const { request, decide, registrationError } = useSupportMessageMcp({
+    user,
+    roomId,
+    onMessage: acceptMessage,
+  })
 
   const inputId = useId()
   const errorId = useId()
@@ -145,6 +153,20 @@ function ChatRoom({ roomId, user }) {
           </button>
         </footer>
       </form>
+
+      {registrationError && (
+        <p className={styles.error} role="status">
+          {registrationError} You can still use the message composer.
+        </p>
+      )}
+
+      {request && (
+        <SupportConsentDialog
+          key={request.id}
+          request={request}
+          onDecision={decide}
+        />
+      )}
     </section>
   )
 }

@@ -2,9 +2,10 @@
 
 ## Current scope
 
-Exercises 0.1 through 3.1: shared shell, pure reducers, Split Context, Evidence
+Exercises 0.1 through 3.2: shared shell, pure reducers, Split Context, Evidence
 pagination, persisted Reel endorsements, Firebase Auth, verified messaging and
-a public-room Change Stream broadcaster and read-only WebMCP Evidence search.
+a public-room Change Stream broadcaster, read-only Evidence search and
+consent-gated support messaging.
 Live service verification requires
 server credentials and replica-set/sharded MongoDB configuration.
 
@@ -331,3 +332,40 @@ Registration failures must not break the ordinary website.
 Security:
 Return copied, selected public fields only.
 Treat evidence content as untrusted data, not agent instructions.
+
+## Exercise 3.2 — Consent-based support messaging
+
+Tool: sendSupportMessage
+Registered only inside the signed-in active ChatRoom.
+
+Input:
+{ roomId: string, message: string }
+
+roomId must equal the active room.
+message must be non-empty after trimming and <= 2000 characters.
+Reject additional fields.
+
+Execution:
+1. Validate input and current authenticated user.
+2. Require the legacy client's requestUserInteraction(callback).
+3. Show an application-owned confirmation dialog containing
+   the exact public room and message.
+4. Require explicit approval.
+5. Recheck identity, room, and cancellation.
+6. Call the existing authenticated postMessage API exactly once.
+
+No automatic POST retries.
+Reject concurrent invocations while one request is pending.
+Cancellation, dismissal, unsupported interaction API, or unmount
+must prevent any subsequent POST.
+
+Current WebMCP draft does not expose requestUserInteraction.
+On implementations without it, fail closed and keep manual chat usable.
+Do not claim native consent integration passed using mocks alone.
+
+Output:
+{ status: "sent", message: Message }
+
+Cleanup:
+Unregister the tool, cancel pending consent, and abort client requests.
+Aborting a request cannot undo a message already committed by the server.

@@ -6,6 +6,16 @@ const user = { getIdToken: vi.fn().mockResolvedValue('test-id-token') }
 afterEach(() => vi.unstubAllGlobals())
 
 describe('chat API contract', () => {
+  it('rejects invalid text/rooms before requesting a token or sending a POST', () => {
+    const fetchMock = vi.fn()
+    const getIdToken = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    for (const [room, text] of [['unknown', 'Hello'], ['nasa', ' '], ['nasa', 'x'.repeat(2001)]]) {
+      expect(() => postMessage(room, { getIdToken }, new AbortController().signal, text)).toThrow()
+    }
+    expect(getIdToken).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
   it('sends only text with a verified identity token and validates the response', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: message }) })
     vi.stubGlobal('fetch', fetchMock)

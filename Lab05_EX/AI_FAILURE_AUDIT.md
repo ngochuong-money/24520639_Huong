@@ -55,3 +55,11 @@
 - The first search validator accepted an inherited player alongside an unknown
   own field. A regression test caught it; requiring an own player property fixes
   input validation without changing the source data.
+
+## Exercise 3.2
+
+- Consent tests caught mutable user/room references, truthy non-boolean approval
+  and pending dialogs surviving an interaction failure. Captured the approved
+  identity/room, require true, and abort each invocation during final cleanup.
+- StrictMode dialog cleanup triggered a false cancellation. Ignore cleanup close
+  events and delayed close events on a reopened dialog; the regression now passes.

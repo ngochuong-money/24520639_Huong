@@ -46,6 +46,16 @@ are outside this exercise. The new contracts are in [docs/CONTRACT.md](docs/CONT
 
 ## Verification
 
+Signed-in Chat rooms register `sendSupportMessage` with shared message validation
+and an application approval dialog showing the exact room/text. Approval sends
+one authenticated POST; cancellation, room/user changes and unsupported interaction
+APIs prevent sending. The tool requires the historical
+[`requestUserInteraction(callback)` capability](https://webmachinelearning.github.io/webmcp/docs/proposal.html);
+the current execution API does not provide it, so the tool refuses while manual
+chat remains available. Native legacy consent and two-session delivery are not
+verified. Dialog approval is not independent proof that the actor is human.
+`public/llms.txt` describes both browser tools and their limits.
+
 Evidence registers the read-only `searchEvidenceClips` WebMCP tool while its page
 is mounted. It searches all loaded records, independent of pagination. The hook
 uses the [current document API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)

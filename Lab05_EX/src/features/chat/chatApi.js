@@ -1,4 +1,5 @@
 import { isMessage } from './chatState.js'
+import { validateMessage } from './validateMessage.js'
 
 async function requestMessages(roomId, user, signal, text) {
   const token = await user.getIdToken()
@@ -47,5 +48,6 @@ export function getMessages(roomId, user, signal) {
 }
 
 export function postMessage(roomId, user, signal, text) {
-  return requestMessages(roomId, user, signal, text)
+  const validatedText = validateMessage(roomId, text)
+  return requestMessages(roomId, user, signal, validatedText)
 }
