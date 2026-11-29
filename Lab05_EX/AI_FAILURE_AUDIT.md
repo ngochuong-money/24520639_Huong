@@ -63,3 +63,9 @@
   identity/room, require true, and abort each invocation during final cleanup.
 - StrictMode dialog cleanup triggered a false cancellation. Ignore cleanup close
   events and delayed close events on a reopened dialog; the regression now passes.
+
+## Chat response handling
+
+- An empty API/proxy response exposed a JSON parser error while sending a message.
+  Added readable HTTP/invalid-response errors while preserving cancellation and
+  never retrying a POST automatically. Two regression tests cover empty responses.

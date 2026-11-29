@@ -23,10 +23,24 @@ async function requestMessages(roomId, user, signal, text) {
     },
   )
 
-  const result = await response.json()
+  let result
+  try {
+    result = await response.json()
+  } catch (error) {
+    if (signal.aborted || error?.name === 'AbortError') throw error
+    throw new Error(
+      response.ok
+        ? 'Invalid chat response. Reload the conversation before retrying.'
+        : `Chat service is unavailable (HTTP ${response.status}). Check the backend server and reload the conversation.`,
+    )
+  }
 
   if (!response.ok) {
-    throw new Error(result.error?.message || `Chat request failed (${response.status}).`)
+    throw new Error(result?.error?.message || `Chat request failed (${response.status}).`)
+  }
+
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new Error('Invalid chat response. Reload the conversation before retrying.')
   }
 
   if (sending) {

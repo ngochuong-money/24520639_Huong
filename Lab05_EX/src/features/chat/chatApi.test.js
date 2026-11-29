@@ -6,6 +6,22 @@ const user = { getIdToken: vi.fn().mockResolvedValue('test-id-token') }
 afterEach(() => vi.unstubAllGlobals())
 
 describe('chat API contract', () => {
+  it('explains an empty proxy error without retrying the message', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: async () => { throw new SyntaxError('Unexpected end of JSON input') },
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(postMessage('nasa', user, new AbortController().signal, 'Hello'))
+      .rejects.toThrow('Chat service is unavailable (HTTP 502).')
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
+  it('rejects empty successful responses without exposing a JSON parser error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected end of JSON input') } }))
+    await expect(getMessages('nasa', user, new AbortController().signal)).rejects.toThrow('Invalid chat response.')
+  })
   it('rejects invalid text/rooms before requesting a token or sending a POST', () => {
     const fetchMock = vi.fn()
     const getIdToken = vi.fn()
