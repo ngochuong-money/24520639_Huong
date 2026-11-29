@@ -1,0 +1,53 @@
+# Lab 5 — Evidence Hub
+
+Exercise 0.1 builds on `Lab04_HW/HW1`, preserving the original Lab 4 directory.
+React 19, React Router 7, Vite, Express 5, and Mongoose 8 are retained.
+
+## Run locally
+
+```sh
+npm install
+npm --prefix server install
+npm run dev
+```
+
+The shell runs without environment variables or a backend. Evidence (`/`), Reels
+(`/reels`), and Chat (`/chat`) are preparation screens for later exercises.
+Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
+
+The theme starts dark. The pure reducer holds only `theme`; separate state and
+dispatch contexts expose it. The provider synchronizes the document theme in an
+effect and restores the previous value on cleanup. Navigation comes from the URL.
+
+## Preserved Lab 4 features
+
+`/gallery` and `/deck` retain their existing interfaces, query parameters, and
+API contracts. To use actual database data, copy `server/.env.example` to
+`server/.env`, set `MONGODB_URI` to your MongoDB database, then run:
+
+```sh
+npm run seed
+npm run dev:server
+```
+
+Vite proxies `/api` to port 5000. Never commit `.env` files or private credentials.
+Public client placeholders live in `.env.example`; later Firebase/Pusher features
+are outside this exercise. The new contracts are in [docs/CONTRACT.md](docs/CONTRACT.md).
+
+## Verification
+
+```sh
+npm run test:client
+npm run test:server
+npm run lint
+npm run build
+```
+
+The inherited `npm run test:api` suite additionally requires an explicitly
+configured test database; it is not part of shell verification.
+
+Check routing, themes, keyboard navigation, and responsive layouts manually in
+the browser. Screenshots are captured by the project owner.
+
+The skeleton is a loading foundation; CLS = 0, Lighthouse scores, and W3C Nu
+validation have not been established for this exercise.
