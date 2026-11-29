@@ -227,3 +227,61 @@ Lifecycle:
 - Do not automatically retry message POST requests.
 
 End-to-end backend verification is deferred to Exercise 2.2.
+
+## Exercise 2.2 — Verified messaging and streaming
+
+Room allowlist:
+nasa, esports-tribunal, notNasa
+
+GET /api/v2/rooms/:roomId/messages
+Requires Firebase Bearer token.
+Returns all messages in chronological order for this lab dataset.
+
+POST /api/v2/rooms/:roomId/messages
+Requires Firebase Bearer token.
+Accepts only { text: string }.
+Text must contain non-whitespace content and be <= 2000 characters.
+
+Server derives:
+senderUid: verified token uid
+senderName: verified token name, fallback "Community member"
+role: "member"; clients cannot assign roles
+
+Success:
+GET 200: { data: Message[] }
+POST 201: { data: Message }
+
+Errors:
+400 invalid payload
+401 missing/invalid/revoked Firebase ID token
+404 unknown room
+500 unexpected database error
+
+Format:
+{ error: { code, message } }
+
+Streaming:
+One process-level MongoDB Change Stream watches message inserts.
+Only the Change Stream broadcasts chat-message events.
+POST handlers never broadcast directly.
+
+Event includes:
+_id, roomId, text, senderUid, senderName, role,
+createdAt, updatedAt
+
+Startup:
+Verify replica-set/sharded topology and initialize the stream
+before accepting HTTP requests.
+
+Failure:
+Retry a failed Pusher publish up to three attempts.
+On terminal stream/publish failure, stop the server with an error.
+Restart and history reload recover persisted messages.
+This lab implementation does not provide a durable broadcast outbox.
+
+Shutdown:
+Close the HTTP listener, Change Stream, and MongoDB connection.
+
+Deployment:
+Run one backend instance for this lab.
+Multiple independent watchers would broadcast duplicate events.
