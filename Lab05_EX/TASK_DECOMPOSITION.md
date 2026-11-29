@@ -58,9 +58,9 @@ Do not add homework or live defense tasks.
 
 ## 5. Exercise 2.1 — Firebase Auth & Chat Client
 
-- [ ] Integrate Firebase v10+ modular login/logout and useRealtimeRoom.js. Complete the room selector, message list, composer, and authentication/connection states with their CSS; clean up subscriptions, abort obsolete fetches, and deduplicate messages by _id.
-- [ ] Verify authentication, client lifecycle, and room switching; receiving messages must not recreate the connection. If the backend is not ready, use contract tests and explicitly leave real end-to-end verification for Step 6.
-- [ ] Commit: `feat: implement authenticated realtime chat client`
+- [x] Integrate Firebase v10+ modular login/logout and useRealtimeRoom.js. Complete the room selector, message list, composer, and authentication/connection states with their CSS; clean up subscriptions, abort obsolete fetches, and deduplicate messages by _id.
+- [x] Verify authentication, client lifecycle, and room switching; receiving messages must not recreate the connection. If the backend is not ready, use contract tests and explicitly leave real end-to-end verification for Step 6.
+- [x] Commit: `feat: implement authenticated realtime chat client`
 
 ## 6. Exercise 2.2 — Message API & Change Streams
 

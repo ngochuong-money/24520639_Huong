@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import AppProvider from './context/AppProvider.jsx'
+import AuthProvider from './context/AuthProvider.jsx'
+
+vi.mock('./lib/firebase.js', () => ({ firebaseConfigured: false, getFirebaseAuth: vi.fn() }))
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
@@ -14,7 +17,7 @@ const VALID_ID = '64f1a2b3c4d5e6f7a8b9c0d1'
 function renderApp(path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AppProvider><App /></AppProvider>
+      <AppProvider><AuthProvider><App /></AuthProvider></AppProvider>
     </MemoryRouter>,
   )
 }

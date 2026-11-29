@@ -5,7 +5,7 @@ import Skeleton from './components/Skeleton.jsx'
 import WorkspaceLayout from './components/WorkspaceLayout.jsx'
 import WorkspaceSkeleton from './components/WorkspaceSkeleton.jsx'
 
-const WorkspacePage = lazy(() => import('./pages/WorkspacePage.jsx'))
+const ChatPage = lazy(() => import('./pages/ChatPage.jsx'))
 const EvidencePage = lazy(() => import('./pages/EvidencePage.jsx'))
 const ReelsPage = lazy(() => import('./pages/ReelsPage.jsx'))
 const WorkspaceNotFound = lazy(() => import('./pages/WorkspaceNotFound.jsx'))
@@ -36,7 +36,7 @@ export default function App() {
           path="chat"
           element={
             <Suspense fallback={<WorkspaceSkeleton />}>
-              <WorkspacePage section="chat" />
+              <ChatPage />
             </Suspense>
           }
         />

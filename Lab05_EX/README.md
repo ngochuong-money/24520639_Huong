@@ -17,7 +17,8 @@ loading/error/retry states and local pagination (6 or 12 items per page).
 Reels (`/reels`) loads MongoDB records and endorsement counters through Express,
 using three local demo MP4s with vertical snapping and Play/Pause/Mute controls.
 Endorsements increment atomically and persist; another tab must refresh to read
-new counts. Chat (`/chat`) remains a preparation screen.
+new counts. Chat (`/chat`) provides Firebase Google sign-in and a Pusher room
+client; history/send backend endpoints will be implemented in Exercise 2.2.
 Unknown URLs render an accessible 404. Routes are lazy-loaded in shared layouts.
 
 Reels playback, rapid scrolling and 60fps are pending owner browser checks.
@@ -43,6 +44,16 @@ Public client placeholders live in `.env.example`; later Firebase/Pusher feature
 are outside this exercise. The new contracts are in [docs/CONTRACT.md](docs/CONTRACT.md).
 
 ## Verification
+
+For Chat, copy `.env.example` to the ignored `.env.local` and fill the Firebase
+Web app values plus the public Pusher key/cluster. Enable Google sign-in and
+authorize localhost in Firebase, then restart Vite (`npm.cmd run dev`). Never
+place Pusher secrets or Firebase service-account keys in client configuration.
+Missing configuration shows setup guidance; absent Chat endpoints show errors,
+and failed sends preserve the draft. Live Google login and two-session messaging
+have not been verified. Rooms use public Pusher channels, not confidential rooms.
+
+The dependency override pins gRPC to a [patched version](https://github.com/advisories/GHSA-m9gg-hp2v-232j).
 
 For Reels, set `MONGODB_URI` in the ignored `server/.env`, then run
 `npm run seed:reels` and `npm run dev:server`. Reseeding preserves counters.

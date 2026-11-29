@@ -35,3 +35,11 @@
 - The first body check accepted text/plain payloads because express.json() left
   req.body undefined. A regression test failed (200 instead of 400). Rejecting
   unparsed bodies before the database update fixed the test.
+
+## Exercise 2.1
+
+- A room-switch test found old messages retained by the hook. Added a reducer
+  reset on subscription change and an AbortSignal guard for queued callbacks;
+  the regression and lifecycle tests pass.
+- Lint rejected synchronous initialization-error state updates in the Auth
+  effect. Moved external session setup to an asynchronous callback with cleanup.

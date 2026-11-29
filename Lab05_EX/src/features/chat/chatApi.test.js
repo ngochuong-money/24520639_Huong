@@ -1,0 +1,47 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getMessages, postMessage } from './chatApi.js'
+
+const message = { _id: 'm1', roomId: 'nasa', text: 'Hello', senderUid: 'u1', senderName: 'Demo', role: 'member', createdAt: '2026-11-29T10:00:00.000Z' }
+const user = { getIdToken: vi.fn().mockResolvedValue('test-id-token') }
+afterEach(() => vi.unstubAllGlobals())
+
+describe('chat API contract', () => {
+  it('sends only text with a verified identity token and validates the response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: message }) })
+    vi.stubGlobal('fetch', fetchMock)
+    const signal = new AbortController().signal
+    expect(await postMessage('nasa', user, signal, 'Hello')).toEqual(message)
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/v2/rooms/nasa/messages')
+    expect(options.method).toBe('POST')
+    expect(options.signal).toBe(signal)
+    expect(options.headers.Authorization).toBe('Bearer test-id-token')
+    expect(JSON.parse(options.body)).toEqual({ text: 'Hello' })
+  })
+
+  it('does not send a request when aborted during token retrieval', async () => {
+    let finishToken
+    const waitingUser = { getIdToken: () => new Promise(resolve => { finishToken = resolve }) }
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const controller = new AbortController()
+    const pending = getMessages('nasa', waitingUser, controller.signal)
+    const rejection = expect(pending).rejects.toHaveProperty('name', 'AbortError')
+    controller.abort()
+    finishToken('token')
+    await rejection
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects history from a different room', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [{ ...message, roomId: 'notNasa' }] }) }))
+    await expect(getMessages('nasa', user, new AbortController().signal)).rejects.toThrow('Invalid history response.')
+  })
+
+  it('reports missing backend routes without retrying the POST', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({ error: { message: 'Route not found.' } }) })
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(postMessage('nasa', user, new AbortController().signal, 'Hello')).rejects.toThrow('Route not found.')
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+})

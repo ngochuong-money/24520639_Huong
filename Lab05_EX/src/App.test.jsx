@@ -3,6 +3,9 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 import AppProvider from './context/AppProvider.jsx'
+import AuthProvider from './context/AuthProvider.jsx'
+
+vi.mock('./lib/firebase.js', () => ({ firebaseConfigured: false, getFirebaseAuth: vi.fn() }))
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
@@ -17,10 +20,10 @@ function LocationProbe() {
   return <><p data-testid="pathname">{location.pathname}</p><button type="button" onClick={() => navigate(-1)}>Probe back</button></>
 }
 function renderApp(entries) {
-  return render(<MemoryRouter initialEntries={entries}><AppProvider><App /></AppProvider><LocationProbe /></MemoryRouter>)
+  return render(<MemoryRouter initialEntries={entries}><AppProvider><AuthProvider><App /></AuthProvider></AppProvider><LocationProbe /></MemoryRouter>)
 }
 const findMainHeading = (name) => within(screen.getByRole('main')).findByRole('heading', { level: 1, name })
-const titles = { Evidence: 'Every perspective deserves context.', Reels: 'Evidence in motion.', Chat: 'Make room for a better conversation.' }
+const titles = { Evidence: 'Every perspective deserves context.', Reels: 'Evidence in motion.', Chat: 'A place for every perspective.' }
 
 describe('workspace route table', () => {
   it('renders Evidence at the index without redirecting', async () => {

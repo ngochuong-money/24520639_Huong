@@ -2,8 +2,9 @@
 
 ## Current scope
 
-Exercises 0.1, 0.2 and 1.1: shared application shell, pure reducer,
-Split Context, navigation, theme switching, demo Evidence archive and local Reels.
+Exercises 0.1 through 2.1: shared shell, pure reducers, Split Context, Evidence
+pagination, persisted Reel endorsements, Firebase Auth and a public chat client.
+Chat backend endpoints and real end-to-end messaging are deferred to 2.2.
 
 Existing Lab 4 Gallery and Deck remain available at:
 - /gallery
@@ -13,7 +14,7 @@ Existing Lab 4 Gallery and Deck remain available at:
 
 - /: Evidence archive with derived pagination, index route.
 - /reels: local demo video feed.
-- /chat: Chat shell.
+- /chat: Firebase authentication and room-based chat client.
 - Unknown paths: accessible 404.
 
 Route pages are lazy-loaded inside a shared layout.
@@ -174,3 +175,55 @@ Frontend:
 - Never automatically retry a mutation.
 - Ignore older, lower counter responses.
 - A failed network response does not prove the server did not increment.
+
+## Exercise 2.1 — Authentication and chat client
+
+Authentication:
+Firebase Google popup login and modular signOut.
+Observe authentication state with cleanup.
+
+Rooms:
+nasa, esports-tribunal, notNasa
+
+GET /api/v2/rooms/:roomId/messages
+Authorization: Bearer <Firebase ID token>
+200: { data: Message[] }
+
+POST /api/v2/rooms/:roomId/messages
+Authorization: Bearer <Firebase ID token>
+Body: { text: string }
+201: { data: Message }
+
+Message:
+_id: non-empty string
+roomId: allowed room ID
+text: non-empty string, max 2000 characters
+senderUid: non-empty string
+senderName: non-empty string
+role: non-empty string
+createdAt: valid timestamp
+
+Client sends only text.
+The server derives sender identity and role from trusted sources.
+
+Pusher:
+Channel: room-${roomId}
+Event: chat-message
+Payload: Message
+
+These are public discussion channels, not confidential rooms.
+A protected POST endpoint does not make a public Pusher channel private.
+
+Lifecycle:
+- One hook owns one connection for the current room.
+- Receiving messages never recreates the connection.
+- Subscribe before loading history.
+- Reload history after successful subscription/reconnection.
+- Merge history/live messages by _id.
+- Ignore messages from another room.
+- Reset room state on a subscription change and ignore callbacks after cleanup.
+- Abort obsolete history requests.
+- Unbind, unsubscribe, and disconnect during cleanup.
+- Do not automatically retry message POST requests.
+
+End-to-end backend verification is deferred to Exercise 2.2.
