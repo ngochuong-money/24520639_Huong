@@ -1,7 +1,8 @@
 # Lab 5 Homework
 
 Task 1 sets up React 19, Vite, React Router 7, Express 5 and Mongoose 8.
-The frontend checks `GET /api/v2/health`. Reels, authentication, chat and
+Task 2 adds a shared dashboard with independent theme, evidence and chat
+contexts and lazy-loaded routes. Video, authentication, real-time chat and
 WebMCP features are reserved for later tasks. Firebase and Pusher packages
 are installed but do not need service credentials yet.
 
@@ -62,7 +63,9 @@ npm.cmd run dev:all
 - Frontend: http://localhost:5173/
 - Health API: http://localhost:5000/api/v2/health
 
-The page reports the real API connection status. The server waits for
+The frontend provides `/reels`, `/copilot` and `/chat` workspaces, theme
+switching and room selection. View Task 2 without the backend using
+`npm.cmd run dev`. The Health API remains available separately. The server waits for
 MongoDB before listening; missing or invalid database configuration causes
 startup to fail with a safe message. Stop the development servers with
 Ctrl+C. No Firebase or Pusher services are initialized in Task 1.

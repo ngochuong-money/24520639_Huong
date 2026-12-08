@@ -1,0 +1,180 @@
+.page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  max-width: 700px;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+}
+
+.card h2 {
+  font-size: 1rem;
+  margin: 14px 0 8px;
+}
+
+.card p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.cardIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--active-bg);
+  color: var(--accent);
+}
+
+.workspace {
+  min-height: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 40px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 480px;
+}
+
+.emptyState > svg {
+  color: var(--accent);
+}
+
+.emptyState h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.emptyState p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.roomList {
+  display: grid;
+  gap: 12px;
+}
+
+.roomButton {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.roomButton:hover {
+  background: var(--hover);
+}
+
+.roomButton[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--active-bg);
+  color: var(--accent);
+}
+
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skeleton {
+  min-height: 520px;
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+.skeletonLine,
+.skeletonCard {
+  border-radius: 12px;
+  background: var(--surface-raised);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeletonLine {
+  height: 28px;
+  width: min(100%, 320px);
+}
+
+.skeletonCard {
+  min-height: 320px;
+  width: 100%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonLine,
+  .skeletonCard {
+    animation: none;
+  }
+}

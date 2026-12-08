@@ -40,3 +40,23 @@
 - Deduplicate messages by _id.
 - Keep unrelated form state isolated.
 - Clean up all external effects.
+
+## Shared Architecture Implementation
+
+- Theme, evidence and chat use independent reducer domains.
+- Each domain separates state and dispatch contexts.
+- ThemeToggle subscribes only to theme state.
+- Evidence updates must not trigger chat or theme consumers.
+- Chat updates must not trigger evidence or theme consumers.
+- Reducers return the existing state for unknown actions.
+- All state transitions are immutable and deterministic.
+- Theme synchronization is owned by AppProvider.
+- Route-level components are lazy-loaded.
+
+## Routes
+
+- /: Redirect to /reels.
+- /reels: Evidence Reels workspace.
+- /copilot: Agentic WebMCP workspace.
+- /chat: Community Chat workspace.
+- *: Accessible Not Found page.

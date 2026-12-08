@@ -36,3 +36,39 @@
 - Root cause: Interrupting the parent npm command had not terminated its Vite child on Windows.
 - Corrected diff: Verified the old process command line belonged to Lab05_HW/node_modules/vite, stopped that process only, then restarted dev:all.
 - Verification evidence: Both services started. Chrome verified the connected page without Console errors/warnings or horizontal overflow at all three requested widths.
+
+## TASK2-001
+
+- Task: Shared layout and icon rendering.
+- Failure prompt: Implement the Task 2 UI and run ESLint without disabling rules.
+- Observed failure: ESLint reported three destructured Icon parameters as unused despite their JSX references.
+- Root cause: The ESLint configuration did not mark JSX variable references as used.
+- Corrected diff: Added eslint-plugin-react and enabled react/jsx-uses-vars; retained no-unused-vars.
+- Verification evidence: ESLint passed after the configuration change.
+
+## TASK2-002
+
+- Task: Stable loading layout.
+- Failure prompt: Verify lazy routes and the loading skeleton across mobile, tablet and desktop.
+- Observed failure: Initial mobile layout shift measured 0.0232; after fixing the dashboard frame, reduced-motion testing exposed a further 0.0178 shift from the body's default margin.
+- Root cause: The fallback reserved less space than the loaded content, and global CSS loaded through JavaScript after an initial paint.
+- Corrected diff: Made the dashboard a viewport-height grid with a scrolling main region; loaded global CSS as a stylesheet in the document head.
+- Verification evidence: Delayed-route checks measured CLS 0 at 375, 768 and 1440px with reduced motion; skeleton aria-busy and aria-live attributes were verified.
+
+## TASK2-003
+
+- Task: Verify context isolation with React Profiler.
+- Failure prompt: Ensure unrelated domains and dispatch consumers do not re-render.
+- Observed failure: A probe's state updated but the outer Profiler callback did not register the expected positive-control commit.
+- Root cause: The test instrumented an ancestor of the context subscriber rather than returning the Profiler from the subscribed probe.
+- Corrected diff: Moved each state probe's Profiler inside its context consumer and added a positive-control theme update to the ThemeToggle check.
+- Verification evidence: Both isolation tests passed, checking subscribed updates, unrelated domains and stable dispatch consumers.
+
+## TASK2-004
+
+- Task: Navigation focus and scroll reset.
+- Failure prompt: Keep mobile navigation accessible and reset the main scroll position on navigation.
+- Observed failure: jsdom lacked Element.scrollTo, causing two routing tests to fail before NavLink could navigate.
+- Root cause: The handler assumed a scrolling API that the test DOM did not implement.
+- Corrected diff: Reset scrollTop directly instead of calling scrollTo.
+- Verification evidence: Routing tests passed; Chrome verified keyboard navigation, focus transfer and Escape handling.

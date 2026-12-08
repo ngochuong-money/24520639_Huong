@@ -18,13 +18,12 @@
 - [x] Verify application startup, dependency compatibility, environment configuration, and secret protection.
 - [x] Commit: `chore: setup homework project and define application contracts`
 
-Verification: backend 5/5 and frontend 4/4 tests passed; ESLint and production build passed. Local MongoDB replica set lab05hw-rs on port 27018 verified with a committed transaction and Change Stream event. Both servers ran together; Chrome verified the connected page at 375/768/1440px without Console errors/warnings or horizontal overflow. Environment files and local database data are Git-ignored. No screenshots were created.
 
 ## 2. Shared Architecture & Modern UI
 
-- [ ] Implement AppProvider.jsx with pure useReducer, Split State/Dispatch Context, and isolated state domains where needed. Create shared responsive navigation, theme toggle, lazy-loaded routes, loading states, and accessible 404 handling. Integrate Evidence Reels, AI Copilot, and Community Chat into one consistent, modern interface using CSS Modules.
-- [ ] Verify reducer purity, immutable transitions, routing, theme switching, keyboard navigation, and context render isolation with React Profiler.
-- [ ] Commit: `feat: implement shared architecture and modern application layout`
+- [x] Implement AppProvider.jsx with pure useReducer, Split State/Dispatch Context, and isolated state domains where needed. Create shared responsive navigation, theme toggle, lazy-loaded routes, loading states, and accessible 404 handling. Integrate Evidence Reels, AI Copilot, and Community Chat into one consistent, modern interface using CSS Modules.
+- [x] Verify reducer purity, immutable transitions, routing, theme switching, keyboard navigation, and context render isolation with React Profiler.
+- [x] Commit: `feat: implement shared architecture and modern application layout`
 
 ## 3. Homework 1 — Evidence Data & Filtering
 
