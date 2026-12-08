@@ -116,3 +116,43 @@ Return chronological timeline entries containing:
 - Missing video URLs must remain null.
 - Simulated telemetry must be explicitly labelled.
 - Never present simulated measurements as factual evidence.
+
+## Reel Playback and Telemetry Contract
+
+### Playback
+
+- Vertical feed uses 100dvh and scroll-snap-type: y mandatory.
+- Each reel uses scroll-snap-align: start.
+- Video uses object-fit: cover.
+- IntersectionObserver threshold: 0.75.
+- Off-screen videos must pause.
+- Hidden browser tabs must pause playback.
+- Handle rejected video.play() promises.
+- Disconnect observers and pause videos on cleanup.
+- Playback and mute controls must be keyboard accessible.
+
+### Telemetry
+
+- fps: number | null
+- verticalRecoilDeg: number | null
+- syncOffsetMs: number | null
+- regionalVariance: number | null
+- verificationStatus: verified | unverified | simulated
+
+### Proposed Sync Thresholds
+
+- NOMINAL: absolute sync offset <= 20 ms.
+- MARGINAL: absolute sync offset > 20 and <= 50 ms.
+- DESYNC: absolute sync offset > 50 ms.
+- UNKNOWN: missing or invalid measurement.
+
+These thresholds are application demonstration defaults.
+They are not official tournament verification standards.
+
+### Performance
+
+- Animate the marquee with CSS keyframes and translate3d.
+- Respect prefers-reduced-motion.
+- Avoid JavaScript-driven frame-by-frame layout changes.
+- Target smooth 60fps interaction.
+- Preserve stable video and HUD dimensions.
