@@ -156,3 +156,67 @@ They are not official tournament verification standards.
 - Avoid JavaScript-driven frame-by-frame layout changes.
 - Target smooth 60fps interaction.
 - Preserve stable video and HUD dimensions.
+
+## Atomic Endorsement Contract
+
+### GET /api/v2/voter/session
+
+Initialize a server-signed anonymous voter cookie.
+
+Return HTTP 200.
+
+### PATCH /api/v2/reels/:id/endorse
+
+Create one endorsement for the current voter.
+
+Return HTTP 200 on success.
+
+### POST /api/v2/reels/:id/signatures
+
+Create one appeal signature for the current voter.
+
+Return HTTP 201 on success.
+
+Both mutation endpoints must use the same endorsement service.
+
+### Success Response
+
+{
+  "success": true,
+  "data": {
+    "reelId": "...",
+    "endorsements": 101,
+    "endorsed": true
+  }
+}
+
+### Error Responses
+
+- 400: Invalid reel identifier or unexpected request body.
+- 401: Missing or invalid voter session.
+- 403: Untrusted request origin.
+- 404: Evidence reel not found.
+- 409: Duplicate endorsement (MongoDB E11000).
+- 500: Unexpected database or transaction failure.
+
+### Identity and Consistency
+
+- Derive voter identity on the server.
+- Never trust client-provided voterHash.
+- Unique compound index: { reelId: 1, voterHash: 1 }.
+- Insert signature and increment counter in one transaction.
+- Use atomic $inc for the counter.
+- Duplicate requests must not increment the counter.
+- Roll back both operations when a transaction fails.
+- MongoDB replica set or sharded cluster is required.
+
+### Client Behavior
+
+- Initialize voter session before sending endorsements.
+- Disable the endorsement button while a request is pending.
+- Update the counter using the server response.
+- Never increment the counter optimistically.
+- Display duplicate and error feedback.
+- Preserve the persisted counter after refresh.
+
+Endorsement authentication in Task 5 uses the signed anonymous voter session instead of Firebase Bearer tokens. Clearing cookies or changing browsers creates a new voter identity. Firebase account identity is deferred to Task 6.
