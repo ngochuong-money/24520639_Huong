@@ -28,8 +28,8 @@
 ## 3. Homework 1 — Evidence Data & Filtering
 
 - [ ] Implement the EvidenceReel Mongoose model, required indexes, evidence listing and telemetry APIs, and EvidenceGrid. Prepare source-backed Himass/TanVuu evidence, tournament stages, ban timeline, and telemetry metadata. Implement player/stage filtering and zero-effect derived pagination using stable _id keys and AbortController for obsolete requests.
-- [ ] Verify API validation, data provenance, filtering, pagination boundaries, empty states, shrinking datasets, and request cancellation. Clearly label any simulated or unverified telemetry.
-- [ ] Commit: `feat: implement evidence data and derived filtering`
+- [x] Verify API validation, data provenance, filtering, pagination boundaries, empty states, shrinking datasets, and request cancellation. Clearly label any simulated or unverified telemetry.
+- [x] Commit: `feat: implement evidence data and derived filtering`
 
 ## 4. Homework 1 — Vertical Reels & Telemetry HUD
 

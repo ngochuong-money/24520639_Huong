@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import evidenceRoutes from './routes/evidenceRoutes.js';
 
 const app = express();
 
@@ -22,6 +23,8 @@ app.get('/api/v2/health', (req, res) => {
     },
   });
 });
+
+app.use('/api/v2/reels', evidenceRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

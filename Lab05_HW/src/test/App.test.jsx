@@ -9,6 +9,7 @@ import {
   it,
   expect,
   afterEach,
+  beforeEach,
   vi,
 } from 'vitest';
 
@@ -34,8 +35,16 @@ import {
   useThemeState,
 } from '../context/useAppContext.js';
 
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ success: true, data: [] }),
+  }));
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   localStorage.clear();
   delete document.documentElement.dataset.theme;
 });

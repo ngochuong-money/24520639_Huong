@@ -1,81 +1,58 @@
-import {
-  Clapperboard,
-  Activity,
-  ShieldCheck,
-  Film,
-} from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
-import {
-  useEvidenceState,
-} from '../context/useAppContext.js';
+import useEvidence from '../hooks/useEvidence.js';
+
+import EvidenceGrid from '../components/EvidenceGrid.jsx';
+import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
 
 import styles from '../styles/Page.module.css';
 
-const features = [
-  {
-    title: 'Evidence archive',
-    description: 'Review handcam and gameplay evidence.',
-    icon: Clapperboard,
-  },
-  {
-    title: 'Recoil telemetry',
-    description: 'Inspect frame rate and synchronization metrics.',
-    icon: Activity,
-  },
-  {
-    title: 'Community appeals',
-    description: 'Support evidence-based verification.',
-    icon: ShieldCheck,
-  },
-];
-
 export default function EvidencePage() {
-  const { evidenceList } = useEvidenceState();
+  const { status, error, retry } = useEvidence();
 
   return (
-    <section className={styles.page} aria-labelledby="page-title">
+    <section
+      className={styles.page}
+      aria-labelledby="page-title"
+    >
       <header>
-        <p className={styles.eyebrow}>Evidence workspace</p>
+        <p className={styles.eyebrow}>
+          Evidence workspace
+        </p>
 
         <h1 id="page-title" className={styles.title}>
           Evidence Reels
         </h1>
 
         <p className={styles.description}>
-          Explore evidence, review telemetry and support
-          transparent community appeals.
+          Explore source-backed records, tournament
+          stages and telemetry metadata.
         </p>
       </header>
 
-      <div className={styles.grid}>
-        {features.map(({ title, description, icon: Icon }) => (
-          <article key={title} className={styles.card}>
-            <span className={styles.cardIcon}>
-              <Icon size={22} aria-hidden="true" />
-            </span>
+      {status === 'loading' && <LoadingSkeleton />}
 
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </article>
-        ))}
-      </div>
+      {status === 'error' && (
+        <section className={styles.workspace}>
+          <div className={styles.emptyState}>
+            <AlertCircle size={44} aria-hidden="true" />
 
-      <section
-        className={styles.workspace}
-        aria-labelledby="evidence-heading"
-      >
-        <div className={styles.emptyState}>
-          <Film size={48} aria-hidden="true" />
+            <h2>Unable to load evidence</h2>
 
-          <h2 id="evidence-heading">Evidence workspace</h2>
+            <p role="alert">{error}</p>
 
-          <p role="status">
-            {evidenceList.length === 0
-              ? 'No evidence clips available yet.'
-              : `${evidenceList.length} evidence clips available.`}
-          </p>
-        </div>
-      </section>
+            <button
+              type="button"
+              className={styles.primaryLink}
+              onClick={retry}
+            >
+              Try again
+            </button>
+          </div>
+        </section>
+      )}
+
+      {status === 'success' && <EvidenceGrid />}
     </section>
   );
 }

@@ -72,3 +72,12 @@
 - Root cause: The handler assumed a scrolling API that the test DOM did not implement.
 - Corrected diff: Reset scrollTop directly instead of calling scrollTo.
 - Verification evidence: Routing tests passed; Chrome verified keyboard navigation, focus transfer and Escape handling.
+
+## TASK3-001
+
+- Task: Verify evidence request cancellation.
+- Failure prompt: Run a basic UI smoke check for the new evidence flow.
+- Observed failure: The probe found no Chrome requestfailed event in its 200ms observation window.
+- Root cause: The test assumed intercepted-request events arrived immediately and did not synchronize with the pending fetch.
+- Corrected diff: Waited for the fetch to start and observed its AbortSignal on route unmount instead of relying on Chrome event timing.
+- Verification evidence: The pending request signal was aborted after navigation to Community Chat; no product-code change was needed.
