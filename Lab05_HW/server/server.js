@@ -1,0 +1,66 @@
+import 'dotenv/config';
+import app from './app.js';
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from './config/database.js';
+
+const port = Number(process.env.PORT || 5000);
+
+async function startServer() {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be an integer between 1 and 65535');
+  }
+
+  await connectDatabase();
+
+  const server = app.listen(port, () => {
+    console.info(`Server running at http://localhost:${port}`);
+  });
+
+  let shuttingDown = false;
+
+  function shutdown() {
+    if (shuttingDown) return;
+
+    shuttingDown = true;
+
+    server.close(async () => {
+      try {
+        await disconnectDatabase();
+        process.exitCode = 0;
+      } catch {
+        process.exitCode = 1;
+      }
+    });
+  }
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+
+  server.on('error', async () => {
+    console.error('Server failed to listen');
+
+    try {
+      await disconnectDatabase();
+    } catch {
+      console.error('Database shutdown failed');
+    } finally {
+      process.exitCode = 1;
+    }
+  });
+}
+
+startServer().catch(async () => {
+  console.error(
+    'Server startup failed. Check database and environment configuration.'
+  );
+
+  try {
+    await disconnectDatabase();
+  } catch {
+    console.error('Database shutdown failed');
+  } finally {
+    process.exitCode = 1;
+  }
+});

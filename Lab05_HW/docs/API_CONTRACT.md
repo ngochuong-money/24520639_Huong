@@ -46,6 +46,7 @@ Error: { success: false, error: { code, message } }
 - 403: Forbidden.
 - 404: Not found.
 - 409: Duplicate signature.
+- 413: JSON payload exceeds the 100kb request limit.
 - 429: Rate limit exceeded.
 - 500: Internal server error.
 

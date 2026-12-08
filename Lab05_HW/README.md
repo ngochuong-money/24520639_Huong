@@ -1,0 +1,100 @@
+# Lab 5 Homework
+
+Task 1 sets up React 19, Vite, React Router 7, Express 5 and Mongoose 8.
+The frontend checks `GET /api/v2/health`. Reels, authentication, chat and
+WebMCP features are reserved for later tasks. Firebase and Pusher packages
+are installed but do not need service credentials yet.
+
+## Install
+
+From `Lab05_HW`, using PowerShell and Node.js 24:
+
+```powershell
+npm.cmd ci
+npm.cmd --prefix server ci
+Copy-Item .env.example .env
+Copy-Item server/.env.example server/.env
+```
+
+Copy the environment templates only when the destination files do not
+already exist, to preserve local configuration. Never commit `.env`
+files, database credentials or private service-account files.
+
+## Local MongoDB replica set
+
+MongoDB Server is already installed on this machine. Start the dedicated
+Homework replica set in one terminal:
+
+```powershell
+npm.cmd run db:local
+```
+
+The helper finds MongoDB under `Program Files/MongoDB/Server` on Windows,
+or uses `mongod` from PATH on other systems. Set `MONGOD_PATH` if needed.
+It binds to `127.0.0.1:27018`, initializes `lab05hw-rs`, and keeps running
+until stopped with Ctrl+C. Data and runtime logs stay inside the
+Git-ignored `.mongodb/` directory.
+
+Set this value in `server/.env`:
+
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27018/lab05_homework?replicaSet=lab05hw-rs
+```
+
+The existing MongoDB service on port 27017 and Exercise configuration
+remain independent. A replica set is required for the transactions and
+Change Streams used in later tasks.
+
+MongoDB Atlas is also supported: replace `MONGODB_URI` with your own valid
+Atlas connection string, using the `lab05_homework` database. In that case,
+the local helper is unnecessary. The Atlas URI found in Exercise could not
+connect during setup (system DNS SRV failure, then TLS handshake failure);
+local replica-set verification was used instead.
+
+## Run
+
+With MongoDB running, open a second terminal in `Lab05_HW`:
+
+```powershell
+npm.cmd run dev:all
+```
+
+- Frontend: http://localhost:5173/
+- Health API: http://localhost:5000/api/v2/health
+
+The page reports the real API connection status. The server waits for
+MongoDB before listening; missing or invalid database configuration causes
+startup to fail with a safe message. Stop the development servers with
+Ctrl+C. No Firebase or Pusher services are initialized in Task 1.
+
+## Checks
+
+```powershell
+npm.cmd run test:server
+npm.cmd run test:client
+npm.cmd run lint
+npm.cmd run build
+git check-ignore .env server/.env .mongodb/
+git ls-files -- .env server/.env
+```
+
+The final command must produce no output. Backend tests use Supertest and
+do not require MongoDB. Frontend tests use Vitest, jsdom and Testing Library.
+`test:client` discovers frontend tests only; Node's runner owns backend tests.
+
+## Task 1 verification
+
+- Contracts committed before backend handlers in `5bd3e13`.
+- The initial two backend tests failed for missing health and JSON 404 behavior.
+- Backend tests: 5 passed, including safe 400/413 responses and CORS headers.
+- Frontend tests: 4 passed, including health failures and StrictMode cancellation.
+- ESLint and production build passed.
+- Local replica-set connection, transaction commit and Change Stream event verified;
+  the temporary check collection was removed afterward.
+- Chrome verified the connected page at 375, 768 and 1440px: no horizontal
+  overflow, Console errors, Console warnings or uncaught page errors.
+- No screenshots were created.
+
+The four documents in `docs/` define the proposed API, state, event and
+WebMCP interfaces. Their feature endpoints and tools are not implemented
+by this setup task.

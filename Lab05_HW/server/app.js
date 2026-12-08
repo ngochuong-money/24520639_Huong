@@ -1,0 +1,68 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+
+const app = express();
+
+app.disable('x-powered-by');
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  })
+);
+
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/api/v2/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      status: 'ok',
+    },
+  });
+});
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Endpoint not found',
+    },
+  });
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const status = err.status === 400
+    ? 400
+    : err.status === 413
+      ? 413
+      : 500;
+
+  const errors = {
+    400: {
+      code: 'BAD_REQUEST',
+      message: 'Invalid request',
+    },
+    413: {
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Request payload is too large',
+    },
+    500: {
+      code: 'INTERNAL_ERROR',
+      message: 'Internal server error',
+    },
+  };
+
+  return res.status(status).json({
+    success: false,
+    error: errors[status],
+  });
+});
+
+export default app;
