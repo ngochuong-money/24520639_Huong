@@ -18,6 +18,7 @@ import {
 } from '../utils/evidencePagination.js';
 
 import styles from './EvidenceGrid.module.css';
+import EndorseButton from './EndorseButton.jsx';
 
 function EvidenceCard({ reel }) {
   return (
@@ -74,6 +75,7 @@ function EvidenceCard({ reel }) {
             </dd>
           </div>
         </dl>
+        <EndorseButton reelId={reel._id} endorsements={reel.endorsements ?? 0} />
 
         <a
           href={reel.sourceUrl}

@@ -12,7 +12,7 @@ import {
 } from 'vitest';
 
 import {
-  render,
+  render as renderBase,
   screen,
   fireEvent,
   cleanup,
@@ -20,6 +20,11 @@ import {
 } from '@testing-library/react';
 
 import ReelCard from '../components/ReelCard.jsx';
+import AppProvider from '../context/AppProvider.jsx';
+
+function render(ui) {
+  return renderBase(<AppProvider>{ui}</AppProvider>);
+}
 
 const reel = {
   _id: 'test-reel',

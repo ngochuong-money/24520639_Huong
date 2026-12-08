@@ -20,6 +20,9 @@ Copy-Item server/.env.example server/.env
 Copy the environment templates only when the destination files do not
 already exist, to preserve local configuration. Never commit `.env`
 files, database credentials or private service-account files.
+Set `VOTER_COOKIE_SECRET` and `VOTER_HASH_SECRET` to independent random
+secrets in `server/.env`. Task 5 uses signed anonymous browser sessions;
+clearing cookies creates a new voter identity. Firebase accounts are deferred.
 
 ## Local MongoDB replica set
 

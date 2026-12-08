@@ -11,6 +11,7 @@ import {
 
 import useReelPlayback from '../hooks/useReelPlayback.js';
 import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
+import EndorseButton from './EndorseButton.jsx';
 
 import styles from './ReelCard.module.css';
 
@@ -100,6 +101,7 @@ const ReelCard = memo(function ReelCard({ reel }) {
 
       <div className={styles.details}>
         <RecoilTelemetryHud reel={reel} />
+        <EndorseButton reelId={reel._id} endorsements={reel.endorsements ?? 0} />
 
         <a
           className={styles.sourceLink}

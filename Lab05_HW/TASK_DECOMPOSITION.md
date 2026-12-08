@@ -39,9 +39,9 @@
 
 ## 5. Homework 1 — Idempotent Atomic Endorsements
 
-- [ ] Implement AppealSignature with the compound unique index { reelId, voterHash }. Complete PATCH /api/v2/reels/:id/endorse and POST /api/v2/reels/:id/signatures through shared endorsement logic. Derive voter identity on the server, use atomic $inc, and protect signature insertion and counter updates with a database transaction. Integrate endorsement controls and pending/error feedback.
-- [ ] Verify concurrent endorsements, duplicate requests returning HTTP 409 on E11000, exact counter increments, transaction rollback, and persistence after refresh.
-- [ ] Commit: `feat: implement idempotent atomic reel endorsements`
+- [x] Implement AppealSignature with the compound unique index { reelId, voterHash }. Complete PATCH /api/v2/reels/:id/endorse and POST /api/v2/reels/:id/signatures through shared endorsement logic. Derive voter identity on the server, use atomic $inc, and protect signature insertion and counter updates with a database transaction. Integrate endorsement controls and pending/error feedback.
+- [x] Verify concurrent endorsements, duplicate requests returning HTTP 409 on E11000, exact counter increments, transaction rollback, and persistence after refresh.
+- [x] Commit: `feat: implement idempotent atomic reel endorsements`
 
 ## 6. Homework 3 — Firebase Authentication & Message API
 

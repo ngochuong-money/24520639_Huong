@@ -70,6 +70,16 @@ export function evidenceReducer(state, action) {
           }
         : state;
 
+    case 'UPDATE_ENDORSEMENTS': {
+      const { reelId, endorsements } = action.payload;
+      return {
+        ...state,
+        evidenceList: state.evidenceList.map(reel => reel._id === reelId
+          ? { ...reel, endorsements: Math.max(reel.endorsements ?? 0, endorsements) }
+          : reel),
+      };
+    }
+
     case 'UPDATE_REEL':
       return {
         ...state,

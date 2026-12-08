@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import app from './app.js';
+import AppealSignature from './models/AppealSignature.js';
 import {
   connectDatabase,
   disconnectDatabase,
@@ -13,6 +14,9 @@ async function startServer() {
   }
 
   await connectDatabase();
+  await AppealSignature.init();
+  await AppealSignature.createIndexes();
+  console.info('AppealSignature indexes initialized');
 
   const server = app.listen(port, () => {
     console.info(`Server running at http://localhost:${port}`);

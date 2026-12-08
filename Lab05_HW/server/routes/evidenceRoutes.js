@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 
 import EvidenceReel from '../models/EvidenceReel.js';
+import { requireTrustedOrigin, requireVoterIdentity } from '../middleware/voterIdentity.js';
+import { endorseReel, EndorsementError } from '../services/endorsementService.js';
 
 const router = Router();
 
@@ -127,5 +129,67 @@ router.get('/:id/ban-timeline', async (req, res, next) => {
     next(error);
   }
 });
+
+function handleEndorsement(successStatus) {
+  return async function endorsementHandler(
+    req,
+    res,
+    next
+  ) {
+    try {
+      const body = req.body ?? {};
+
+      if (
+        typeof body !== 'object' ||
+        Array.isArray(body) ||
+        Object.keys(body).length > 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_REQUEST_BODY',
+            message: 'Endorsement body must be empty',
+          },
+        });
+      }
+
+      const result = await endorseReel({
+        reelId: req.params.id,
+        voterHash: req.voterHash,
+      });
+
+      return res.status(successStatus).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      if (error instanceof EndorsementError) {
+        return res.status(error.status).json({
+          success: false,
+          error: {
+            code: error.code,
+            message: error.message,
+          },
+        });
+      }
+
+      next(error);
+    }
+  };
+}
+
+router.patch(
+  '/:id/endorse',
+  requireTrustedOrigin,
+  requireVoterIdentity,
+  handleEndorsement(200)
+);
+
+router.post(
+  '/:id/signatures',
+  requireTrustedOrigin,
+  requireVoterIdentity,
+  handleEndorsement(201)
+);
 
 export default router;

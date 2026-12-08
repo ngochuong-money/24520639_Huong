@@ -1,0 +1,105 @@
+.wrapper {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border, #475569);
+  border-radius: 12px;
+  background: var(--surface, #0f172a);
+  color: var(--text, #f1f5f9);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.counter {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.counter strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.counter span {
+  color: var(--muted, #cbd5e1);
+  font-size: 0.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #1d4ed8;
+  border-radius: 10px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--focus, #60a5fa);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  background: #334155;
+  border-color: #64748b;
+}
+
+.button[aria-pressed="true"] {
+  background: #166534;
+  border-color: #166534;
+}
+
+.message,
+.error {
+  min-height: 2.5em;
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  color: var(--text, #f1f5f9);
+}
+
+.error {
+  color: var(--text, #f1f5f9);
+  font-weight: 600;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

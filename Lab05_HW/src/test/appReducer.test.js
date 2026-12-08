@@ -22,6 +22,15 @@ describe('Theme reducer', () => {
 });
 
 describe('Evidence reducer', () => {
+  it('keeps endorsement counters immutable and ignores older lower totals', () => {
+    const reel = Object.freeze({ _id: 'reel-1', endorsements: 5 });
+    const previous = Object.freeze({ ...initialEvidenceState, evidenceList: Object.freeze([reel]) });
+    const newer = evidenceReducer(previous, { type: 'UPDATE_ENDORSEMENTS', payload: { reelId: 'reel-1', endorsements: 8 } });
+    const older = evidenceReducer(newer, { type: 'UPDATE_ENDORSEMENTS', payload: { reelId: 'reel-1', endorsements: 6 } });
+    expect(reel.endorsements).toBe(5);
+    expect(older.evidenceList[0].endorsements).toBe(8);
+    expect(newer).not.toBe(previous);
+  });
   it('updates evidence without mutating previous state', () => {
     const previous = Object.freeze({
       ...initialEvidenceState,

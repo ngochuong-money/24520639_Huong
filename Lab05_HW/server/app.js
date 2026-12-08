@@ -2,6 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import evidenceRoutes from './routes/evidenceRoutes.js';
+import cookieParser from 'cookie-parser';
+import { initializeVoterSession, requireTrustedOrigin } from './middleware/voterIdentity.js';
 
 const app = express();
 
@@ -9,6 +11,7 @@ app.disable('x-powered-by');
 
 app.use(
   cors({
+    credentials: true,
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
   })
 );
@@ -24,6 +27,13 @@ app.get('/api/v2/health', (req, res) => {
   });
 });
 
+app.use((req, res, next) => {
+  const secret = process.env.VOTER_COOKIE_SECRET;
+  if (!secret) return next(new Error('Voter cookie secret is not configured'));
+  return cookieParser(secret)(req, res, next);
+});
+
+app.get('/api/v2/voter/session', requireTrustedOrigin, initializeVoterSession);
 app.use('/api/v2/reels', evidenceRoutes);
 
 app.use((req, res) => {
