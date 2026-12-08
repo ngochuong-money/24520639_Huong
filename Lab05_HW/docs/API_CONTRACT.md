@@ -1,0 +1,61 @@
+# API Contract
+
+Base URL: /api/v2
+
+## Endpoints
+
+| Method | Endpoint | Auth | Purpose |
+|---|---|---|---|
+| GET | /health | No | Health check |
+| GET | /reels | No | Evidence listing |
+| GET | /reels/:id/telemetry | No | Telemetry data |
+| GET | /reels/:id/ban-timeline | No | Ban timeline |
+| PATCH | /reels/:id/endorse | Yes | Atomic endorsement |
+| POST | /reels/:id/signatures | Yes | Appeal signature |
+| GET | /rooms/:roomId/messages | Yes | Message history |
+| POST | /rooms/:roomId/messages | Yes | Send message |
+| POST | /appeals/drafts | Yes | Stage appeal |
+| POST | /pusher/auth | Yes | Private channel authorization |
+
+## Data Models
+
+- EvidenceReel: title, videoUrl, playerTag, stage, fps,
+  verticalRecoilDeg, syncOffsetMs, endorsements, timestamps.
+- AppealSignature: reelId, voterHash, timestamps.
+- Message: roomId, authorId, authorName, messageContent, timestamps.
+
+## Validation
+
+- Validate ObjectIds, room IDs, query parameters and request bodies.
+- Verify Firebase Bearer tokens for protected endpoints.
+- Derive user identity on the server.
+- Validate message content and evidence references.
+
+## Response Format
+
+Success: { success: true, data: ... }
+
+Error: { success: false, error: { code, message } }
+
+## Status Codes
+
+- 200: Success.
+- 201: Created.
+- 400: Invalid input.
+- 401: Unauthorized.
+- 403: Forbidden.
+- 404: Not found.
+- 409: Duplicate signature.
+- 429: Rate limit exceeded.
+- 500: Internal server error.
+
+## Backend Invariants
+
+- Express 5 and Mongoose 8 async/await.
+- Atomic $inc for endorsements.
+- Unique compound index on reelId and voterHash.
+- Transactional signature insertion and counter updates.
+- Both endorsement endpoints reuse the same logic.
+- Duplicate signatures return HTTP 409 without incrementing.
+- Read-only agent endpoints limited to 100 requests/minute.
+- Never expose secrets or internal stack traces.
