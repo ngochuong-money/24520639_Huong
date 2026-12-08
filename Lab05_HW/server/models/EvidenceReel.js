@@ -14,6 +14,11 @@ const isHttpsUrl = (value) => {
   }
 };
 
+const isVideoUrl = (value) => {
+  if (typeof value === 'string' && /^\/videos\/[a-zA-Z0-9_-]+\.mp4$/.test(value)) return true;
+  return isHttpsUrl(value);
+};
+
 const timelineSchema = new Schema(
   {
     date: {
@@ -75,12 +80,19 @@ const evidenceReelSchema = new Schema(
     videoUrl: {
       type: String,
       default: null,
-      validate: isHttpsUrl,
+      validate: isVideoUrl,
     },
     thumbnailUrl: {
       type: String,
       default: null,
       validate: isHttpsUrl,
+    },
+    captionsUrl: {
+      type: String,
+      default: null,
+      validate: (value) => (
+        typeof value === 'string' && /^\/videos\/[a-zA-Z0-9_-]+\.vtt$/.test(value)
+      ) || isHttpsUrl(value),
     },
     sourceUrl: {
       type: String,
@@ -98,6 +110,11 @@ const evidenceReelSchema = new Schema(
     },
     syncOffsetMs: {
       type: Number,
+      default: null,
+    },
+    regionalVariance: {
+      type: Number,
+      min: 0,
       default: null,
     },
     verificationStatus: {

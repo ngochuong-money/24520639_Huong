@@ -81,3 +81,21 @@
 - Root cause: The test assumed intercepted-request events arrived immediately and did not synchronize with the pending fetch.
 - Corrected diff: Waited for the fetch to start and observed its AbortSignal on route unmount instead of relying on Chrome event timing.
 - Verification evidence: The pending request signal was aborted after navigation to Community Chat; no product-code change was needed.
+
+## TASK4-001
+
+- Task: Accessible video and keyboard scrolling.
+- Failure prompt: Implement ReelCard and a keyboard-accessible vertical feed without disabling ESLint checks.
+- Observed failure: ESLint rejected the video without caption tracks and the focusable section. Adding an explicit region role to the section then triggered no-redundant-roles.
+- Root cause: The supplied markup lacked a caption track and the linter did not recognize the implicit named scroll region as an allowed focus target.
+- Corrected diff: Added captionsUrl validation, a video caption track and a descriptive VTT for silent synthetic demos; used an explicit named region on the scrolling container and allowed region in the tabindex rule.
+- Verification evidence: ESLint and build passed; Chrome verified playback, reduced motion, cleanup and no horizontal overflow at three widths.
+
+## TASK4-002
+
+- Task: Reduced-motion smoke check.
+- Failure prompt: Confirm proximity snapping when reduced motion is enabled.
+- Observed failure: The probe expected computed scroll-snap-type to equal "y proximity" but Chrome returned "y".
+- Root cause: Computed CSS omits the default proximity keyword.
+- Corrected diff: Accepted the equivalent computed values "y" and "y proximity" without changing product behavior.
+- Verification evidence: The corrected Chrome check passed alongside stopped marquee animation and paused videos.

@@ -34,6 +34,7 @@ export default [
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.configs.recommended.rules,
       'react/jsx-uses-vars': 'error',
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'region'] }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

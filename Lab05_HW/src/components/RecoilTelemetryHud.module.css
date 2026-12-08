@@ -1,0 +1,143 @@
+.hud {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #475569;
+  border-radius: 16px;
+  background: #0b1220;
+  color: #f1f5f9;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #67e8f9;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.NOMINAL {
+  color: #86efac;
+  background: #14532d;
+}
+
+.MARGINAL {
+  color: #fde68a;
+  background: #713f12;
+}
+
+.DESYNC {
+  color: #fecaca;
+  background: #7f1d1d;
+}
+
+.UNKNOWN {
+  color: #e2e8f0;
+  background: #334155;
+}
+
+.provenance {
+  color: #fcd34d;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  margin: 10px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.metric {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: #172033;
+}
+
+.metric dt {
+  color: #cbd5e1;
+  font-size: 0.75rem;
+}
+
+.metric dd {
+  margin: 4px 0 0;
+  color: #67e8f9;
+  font-family: ui-monospace, monospace;
+  font-size: clamp(0.9rem, 2vw, 1.2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.marquee {
+  min-width: 0;
+  overflow: hidden;
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: marquee 24s linear infinite;
+}
+
+.track span {
+  flex-shrink: 0;
+  padding-right: 40px;
+  color: #93c5fd;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+    transform: none;
+  }
+}

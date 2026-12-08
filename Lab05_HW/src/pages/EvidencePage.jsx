@@ -1,14 +1,22 @@
-import { AlertCircle } from 'lucide-react';
+import { useState } from 'react';
+
+import {
+  AlertCircle,
+  LayoutGrid,
+  Clapperboard,
+} from 'lucide-react';
 
 import useEvidence from '../hooks/useEvidence.js';
 
 import EvidenceGrid from '../components/EvidenceGrid.jsx';
+import ReelFeed from '../components/ReelFeed.jsx';
 import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
 
 import styles from '../styles/Page.module.css';
 
 export default function EvidencePage() {
   const { status, error, retry } = useEvidence();
+  const [view, setView] = useState('grid');
 
   return (
     <section
@@ -25,8 +33,8 @@ export default function EvidencePage() {
         </h1>
 
         <p className={styles.description}>
-          Explore source-backed records, tournament
-          stages and telemetry metadata.
+          Explore source-backed evidence and
+          recoil telemetry in an immersive workspace.
         </p>
       </header>
 
@@ -52,7 +60,39 @@ export default function EvidencePage() {
         </section>
       )}
 
-      {status === 'success' && <EvidenceGrid />}
+      {status === 'success' && (
+        <>
+          <div
+            className={styles.viewToolbar}
+            role="group"
+            aria-label="Evidence display mode"
+          >
+            <button
+              type="button"
+              className={styles.viewButton}
+              aria-pressed={view === 'grid'}
+              onClick={() => setView('grid')}
+            >
+              <LayoutGrid size={18} aria-hidden="true" />
+              Grid
+            </button>
+
+            <button
+              type="button"
+              className={styles.viewButton}
+              aria-pressed={view === 'reels'}
+              onClick={() => setView('reels')}
+            >
+              <Clapperboard size={18} aria-hidden="true" />
+              Reels
+            </button>
+          </div>
+
+          {view === 'grid'
+            ? <EvidenceGrid />
+            : <ReelFeed />}
+        </>
+      )}
     </section>
   );
 }

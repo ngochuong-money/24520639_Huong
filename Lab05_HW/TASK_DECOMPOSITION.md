@@ -33,9 +33,9 @@
 
 ## 4. Homework 1 — Vertical Reels & Telemetry HUD
 
-- [ ] Complete ReelCard.jsx and RecoilTelemetryHud.jsx with 100dvh vertical scroll snapping, object-fit: cover, IntersectionObserver threshold 0.75, guarded video.play().catch(), and accessible playback/mute controls. Display fps, verticalRecoilDeg, syncOffsetMs, regional variance, and NOMINAL/MARGINAL/DESYNC statuses. Implement CSS @keyframes marquee, translate3d, and reduced-motion support.
+- [x] Complete ReelCard.jsx and RecoilTelemetryHud.jsx with 100dvh vertical scroll snapping, object-fit: cover, IntersectionObserver threshold 0.75, guarded video.play().catch(), and accessible playback/mute controls. Display fps, verticalRecoilDeg, syncOffsetMs, regional variance, and NOMINAL/MARGINAL/DESYNC statuses. Implement CSS @keyframes marquee, translate3d, and reduced-motion support.
 - [ ] Verify playback, off-screen pausing, observer cleanup, telemetry thresholds, stable layouts, accessible controls, and smooth 60fps-target interaction.
-- [ ] Commit: `feat: implement vertical reels and recoil telemetry hud`
+- [x] Commit: `feat: implement vertical reels and recoil telemetry hud`
 
 ## 5. Homework 1 — Idempotent Atomic Endorsements
 

@@ -90,6 +90,7 @@ router.get('/:id/telemetry', async (req, res, next) => {
         fps: reel.fps,
         verticalRecoilDeg: reel.verticalRecoilDeg,
         syncOffsetMs: reel.syncOffsetMs,
+        regionalVariance: reel.regionalVariance ?? null,
         verificationStatus: reel.verificationStatus,
         measurementMethod: reel.measurementMethod,
         sourceUrl: reel.sourceUrl,
