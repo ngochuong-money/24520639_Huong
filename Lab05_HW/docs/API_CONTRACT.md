@@ -60,3 +60,59 @@ Error: { success: false, error: { code, message } }
 - Duplicate signatures return HTTP 409 without incrementing.
 - Read-only agent endpoints limited to 100 requests/minute.
 - Never expose secrets or internal stack traces.
+
+## Evidence Data Contract
+
+### GET /api/v2/reels
+
+Optional query parameters:
+
+- player: Himass | TanVuu
+- stage: Day 1 | Day 2 | Investigation
+
+Return all matching records in a stable order.
+
+Client-side pagination is derived from the returned array.
+Do not store visibleItems or totalPages in React state.
+
+### GET /api/v2/reels/:id/telemetry
+
+Return:
+
+- reelId
+- fps
+- verticalRecoilDeg
+- syncOffsetMs
+- verificationStatus
+- measurementMethod
+- sourceUrl
+
+Unknown measurements must be null.
+
+### GET /api/v2/reels/:id/ban-timeline
+
+Return chronological timeline entries containing:
+
+- date
+- title
+- description
+- sourceUrl
+
+### Validation
+
+- Invalid ObjectId: HTTP 400.
+- Unsupported player or stage: HTTP 400.
+- Unknown reel: HTTP 404.
+- Empty listing: HTTP 200 with an empty array.
+
+### Indexes
+
+- Unique evidenceKey.
+- playerTag + stage + createdAt.
+
+### Data Provenance
+
+- Every record must contain a source URL.
+- Missing video URLs must remain null.
+- Simulated telemetry must be explicitly labelled.
+- Never present simulated measurements as factual evidence.
