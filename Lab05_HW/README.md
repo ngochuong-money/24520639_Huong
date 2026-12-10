@@ -3,7 +3,7 @@
 React19/Vite Evidence Hub combines evidence filtering and vertical reels, atomic endorsements, Firebase-authenticated real-time rooms, and three browser WebMCP tools. Agent appeal drafting requires explicit approval in the website dialog. Demo road footage and synthetic HUD values are labeled SIMULATED; original player footage remains unverified.
 
 Repository: https://github.com/ngochuong-money/24520639_Huong (application: `Lab05_HW`).
-Production frontend/backend: **not deployed yet**; publish status and real URLs will be updated after verification.
+Production frontend: **https://24520639-huong.vercel.app** (Vercel). Backend API: **https://evidence-hub-24520639-api.onrender.com/api/v2/health** (Render free; first request after idle may take ~50s). Database: MongoDB Atlas, database `lab05_homework`.
 
 ## Install
 
@@ -178,7 +178,7 @@ The following two-column map supports the Slides30-32 code discussion. The origi
 
 Production-build Lighthouse checks on `/reels`, `/copilot` and `/chat` measured Accessibility100 and Best Practices100 each. Nu HTML validation passed for all three rendered pages after removing redundant aria-disabled from the disabled Review button. Dark/light layouts were checked at375/768/1440px without horizontal overflow; accessibility landmarks/headings were present. The brand touch area was increased to44px and result links reserve44px.
 
-On this Chrome158 machine, a360-frame Reels scrolling sample after media loading measured average16.99ms, p9517ms and maximum66.6ms (two intervals above33.4ms). A cold sample measured18.56ms average with a283.2ms outlier. This supports the60fps interaction target after loading, not a guarantee of constant60fps on all hardware/networks. Original evidence footage remains pending under Task3. Online deployment/Atlas connectivity and production user-flow checks are still pending.
+On this Chrome158 machine, a360-frame Reels scrolling sample after media loading measured average16.99ms, p9517ms and maximum66.6ms (two intervals above33.4ms). A cold sample measured18.56ms average with a283.2ms outlier. This supports the60fps interaction target after loading, not a guarantee of constant60fps on all hardware/networks. Original evidence footage remains pending under Task3. Online deployment and Atlas connectivity were verified on 2026-12-10 (health, CORS origin, direct deep links, `/api` proxy); interactive production user flows are checked separately.
 
 Backend audit still reports the MongoDB6/Mongoose8 advisory chain. The deployment keeps the assignment's Mongoose8: production rejects SRV URIs, requires TLS and rejects timeoutMS. These apply the advisory's documented workarounds (explicit hosts, no experimental timeoutMS); they do not make npm audit report zero. Before uploading server/.env.production, run `node server/scripts/configure-atlas.js` to resolve and strictly validate the configured Atlas targets into an explicit-host URI without printing credentials. The backend never passes timeoutMS in client/db/collection options.
 
