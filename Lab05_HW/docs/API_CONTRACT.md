@@ -294,3 +294,26 @@ Return HTTP 201 with the persisted message.
 - Deduplicate messages by _id.
 - Clear private chat state when authentication changes.
 - Realtime delivery will be implemented in Task 7.
+
+## Pusher Private Channel Authorization
+
+POST /api/v2/pusher/auth
+
+Authentication:
+Authorization: Bearer Firebase ID Token
+
+Request body:
+- socket_id: valid Pusher socket identifier
+- channel_name: supported private room channel
+
+Responses:
+- 200: Pusher authorization payload
+- 400: Invalid request payload
+- 401: Missing or invalid Firebase ID token
+- 403: Unsupported channel
+- 500: Unexpected authorization failure
+
+Return the native Pusher authorization payload without
+wrapping it in the standard success/data envelope.
+
+The server must never expose the Pusher app secret.
