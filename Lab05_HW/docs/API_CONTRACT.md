@@ -337,3 +337,5 @@ Server derives authorId from verified UID; status is always DRAFT. Verify eviden
 201 created / 200 identical retry: {success:true,data:{_id,status:"DRAFT"}}. 400 INVALID_APPEAL; 401 UNAUTHORIZED; 404 EVIDENCE_NOT_FOUND; 409 IDEMPOTENCY_CONFLICT; safe500 INTERNAL_ERROR. Draft contents and author identity are not returned to other users; no public list route.
 
 Consent is enforced by the frontend agent workflow, not independently attested to the server. A directly authenticated API client can create its own draft. Client cancellation after POST may not undo a committed write; uncertain results must not trigger blind retries with new operation keys.
+
+Task 9 compatibility revision: current native WebMCP execution may request explicit approval directly through the application dialog. The API payload, Firebase authentication, idempotency and frontend-only consent boundary above remain unchanged.

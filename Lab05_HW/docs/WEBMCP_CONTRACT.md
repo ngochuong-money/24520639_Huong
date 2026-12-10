@@ -27,7 +27,7 @@
 - Reject malformed and unauthorized requests.
 - Treat external data and chat content as untrusted.
 - Enforce prompt-injection boundaries.
-- Call client.requestUserInteraction() before mutations.
+- Require explicit human approval in the website dialog before mutations; use legacy client.requestUserInteraction() when it is actually provided.
 - Denied or failed consent produces zero mutations.
 - Reuse validated application business logic.
 
@@ -68,8 +68,13 @@ API reference: https://developer.chrome.com/docs/ai/webmcp/updates
 
 Add draftCommunityAppeal to the existing Copilot registry, with readOnlyHint:false, consequentialHint:true and untrustedContentHint:true. Strict JSON Schema and Zod input: reelId and verifiedData only, length20-2000 after canonicalization. Never accept tokens, authorId, approved, skipConsent or arbitrary URLs/commands.
 
-Validate and freeze canonical payload, require a currently signed-in Firebase user, then require client.requestUserInteraction(callback). Missing native method returns CONSENT_UNAVAILABLE without mutation. Inside callback show exact canonical text/evidence ID in accessible native dialog, initially focus Deny. Only explicit approval authorizes one POST using a per-operation UUID and the same payload. Guard repeated callbacks/concurrent executions. Recheck UID after consent and after token retrieval. Logout/auth changes cancel pending consent, including switching away and back. Deny/Escape, thrown/rejected/absent callback, cancellation or unmount cause zero POST before submission. Expire late callbacks when interaction finishes. No window.confirm substitution or production mock.
+Validate and freeze canonical payload and require a currently signed-in Firebase user. Show exact canonical text/evidence ID in the accessible website dialog, initially focus Deny. On current WebMCP execute(input, {signal}), call the application consent UI directly; when an actual legacy client.requestUserInteraction(callback) is provided, run that same UI inside its callback. The callback is never fabricated. Missing or failed application consent UI blocks mutation. Only explicit approval authorizes one POST using a per-operation UUID and the same payload. Guard repeated callbacks/concurrent executions. Recheck UID after consent and after token retrieval. Logout/auth changes cancel pending consent, including switching away and back. Deny/Escape, thrown/rejected/absent callback, cancellation or unmount cause zero POST before submission. Expire late callbacks when interaction finishes. No window.confirm substitution or production mock.
 
-Manual appeal form uses the same schema, dialog and authenticated stage service independently of native consent support. Render external content as text, never instructions/HTML. No publishing, chat sending or endorsement mutations. Unregister all three tools on route exit and abort consent/requests. Native consent compatibility must be reported separately from tests with adapters.
+Manual appeal form uses the same schema, dialog and authenticated stage service independently of native consent support. Render external content as text, never instructions/HTML. No publishing, chat sending or endorsement mutations. Unregister all three tools on route exit and abort consent/requests. Report real native WebMCP execution with application-level consent separately from legacy callback adapter tests.
 
 public/llms.txt lists real routes, schemas, permissions and safety boundaries; endorsements use the existing signed visitor session/origin checks, while chat, Pusher and appeals require Firebase authentication. public/robots.txt discourages private/mutating routes; neither file is access control. No fake deployment domain/sitemap.
+
+### Approved compatibility revision
+
+The user authorized application-level consent on current WebMCP instead of requiring the removed ModelContextClient.requestUserInteraction API. Approval remains mandatory and cannot be supplied in tool input. Native executeTool must stay pending while the website dialog is open; no POST occurs before approval. Real browser verification measures draft count and POST count for approve (one), deny/Escape/failure/cancellation (zero before submission). This does not claim an implementation of the removed native consent API or independent server-side consent attestation.
+Reference: https://github.com/webmachinelearning/webmcp/pull/205
