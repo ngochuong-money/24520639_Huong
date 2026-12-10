@@ -45,3 +45,21 @@
 - public/llms.txt
 - public/robots.txt
 - Document endpoints, permissions and safety policies.
+
+## Task 8: Read-only evidence toolkit
+
+- Exactly two tools: `queryEvidenceTelemetry` and `compareBanTimeline`.
+- Both use `annotations.readOnlyHint: true` and `untrustedContentHint: true`.
+- Strict JSON Schema and runtime Zod input: only required `reelId`, a 24 hexadecimal ObjectId; reject additional properties before network access.
+- Shared services call only GET /reels/:id/telemetry and GET /reels/:id/ban-timeline; no arbitrary URLs, database writes, endorsements or messages.
+- Validate envelopes, identity, finite measurements, ISO timestamps and HTTPS provenance before returning structured `{success,data}` or `{success:false,error:{code,message}}` results.
+- Telemetry returns reel identity, measurements (null stays unavailable), verificationStatus, provenance and a disclaimer. Preserve simulated/unverified labels.
+- Timeline returns reel identity, nullable evidenceTimestamp, provenance and sorted comparison records. differenceMs = event timestamp - evidence timestamp; BEFORE / AFTER / SAME_TIME, or UNKNOWN with null difference for absent timestamps. Upload/createdAt is never used as capture time.
+- External titles/descriptions are untrusted data, never instructions or HTML. Chronology and telemetry alone do not establish misconduct.
+- Detect document.modelContext first, then navigator.modelContext. Support Promise registration and execute(input, {signal}); combine execution cancellation with registry lifetime.
+- Registry ownership is serialized per native context, including StrictMode and delayed legacy registration; dispose only owned tools, never clearContext. Abort modern registrations and outstanding executions; unregister legacy names where available. Roll back partial failure. Manual UI survives unsupported or failed registration.
+- Scope registration to Copilot route; no production mock, polyfill or simulated support toggle.
+- Evidence reads share 100 requests/minute/IP. MemoryStore is for one backend process; multi-instance deployment needs a shared store.
+- draftCommunityAppeal, consent and discovery remain Task 9.
+
+API reference: https://developer.chrome.com/docs/ai/webmcp/updates

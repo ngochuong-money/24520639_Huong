@@ -317,3 +317,13 @@ Return the native Pusher authorization payload without
 wrapping it in the standard success/data envelope.
 
 The server must never expose the Pusher app secret.
+
+## Task 8: Evidence read quota and provenance
+
+GET /reels, /reels/:id/telemetry and /reels/:id/ban-timeline share a 100 requests / 60 seconds / client IP quota, including invalid requests. Standard RateLimit headers; excess returns 429 and Retry-After:
+`{"success":false,"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Too many evidence requests. Try again later."}}`.
+Endorsement and message routes are excluded.
+
+Telemetry data adds playerTag, title and provenance `{sourceUrl, measurementMethod, verificationStatus}` while retaining existing fields.
+Timeline retains its existing `data` array with date/title/description/sourceUrl. Additive top-level `meta` contains `{reelId, evidenceTimestamp, verificationStatus, provenance}`. evidenceTimestamp is a nullable ISO capture timestamp stored explicitly on EvidenceReel; existing evidence remains null. createdAt is upload time, never a capture-time substitute.
+Malformed ID:400; missing evidence:404; database error:500 using existing safe error envelope. Native tools and human UI validate these exact response shapes and preserve provenance without fabricating measurements.
