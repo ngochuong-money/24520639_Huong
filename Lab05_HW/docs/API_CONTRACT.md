@@ -220,3 +220,77 @@ Both mutation endpoints must use the same endorsement service.
 - Preserve the persisted counter after refresh.
 
 Endorsement authentication in Task 5 uses the signed anonymous voter session instead of Firebase Bearer tokens. Clearing cookies or changing browsers creates a new voter identity. Firebase account identity is deferred to Task 6.
+
+## Firebase Authentication and Messaging Contract
+
+### Authentication
+
+- Firebase v10+ modular SDK.
+- Google OAuth authentication.
+- Firebase ID tokens are sent using Authorization: Bearer.
+- Verify tokens on the Express server using Firebase Admin.
+- Derive author identity from verified token claims.
+- Never trust client-provided authorId, authorName or role.
+- Missing or invalid tokens return HTTP 401.
+- Clean up authentication state listeners on unmount.
+
+### Supported Rooms
+
+- community-appeal-hub
+- hen-ho-nhung-khong-yeu
+
+### GET /api/v2/rooms/:roomId/messages
+
+Authentication required.
+
+Query parameters:
+- limit: integer between 1 and 100, default 50.
+
+Return HTTP 200 with messages ordered chronologically.
+
+### POST /api/v2/rooms/:roomId/messages
+
+Authentication required.
+
+Request body:
+
+{
+  "messageContent": "Example message"
+}
+
+Return HTTP 201 with the persisted message.
+
+### Message Model
+
+- _id: ObjectId
+- roomId: string
+- authorId: verified Firebase UID
+- authorName: verified Firebase display name
+- messageContent: trimmed string, 1-1000 characters
+- createdAt: timestamp
+- updatedAt: timestamp
+
+### Validation
+
+- Reject unsupported rooms.
+- Reject empty or whitespace-only messages.
+- Reject messages longer than 1000 characters.
+- Reject unexpected request fields.
+- Reject invalid pagination parameters.
+- Never return messages belonging to another room.
+
+### Error Responses
+
+- 400: Invalid request payload or query.
+- 401: Missing, invalid or expired token.
+- 404: Unsupported room.
+- 429: Rate limit exceeded.
+- 500: Unexpected server error.
+
+### Lifecycle
+
+- Abort obsolete message history requests.
+- Prevent stale responses from updating another room.
+- Deduplicate messages by _id.
+- Clear private chat state when authentication changes.
+- Realtime delivery will be implemented in Task 7.
