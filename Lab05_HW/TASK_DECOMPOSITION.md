@@ -74,7 +74,7 @@
 - [x] W3C Nu HTML Checker: clean rendered HTML.
 - [x] Responsive layouts: 375px / 768px / 1440px.
 - [x] No unintended horizontal scrolling.
-- [ ] WCAG 2.2 AA: semantic HTML, accessible names, visible focus, minimum 44×44px touch targets, and minimum 4.5:1 text contrast.
+- [x] WCAG 2.2 AA: semantic HTML, accessible names, visible focus, minimum 44×44px touch targets, and minimum 4.5:1 text contrast.
 - [x] Keyboard navigation using Tab, Shift+Tab, Enter, and Space.
 - [x] Accessibility Tree and reduced-motion verification.
 - [x] Console clean: no application errors, React warnings, or unhandled promise rejections.
@@ -87,5 +87,5 @@
 - [x] Review AI_FAILURE_AUDIT.md and retain only genuine documented failures.
 - [x] Inspect Git status, staged changes, commit history, and secret protection.
 - [x] Deploy the full-stack application and verify production functionality.
-- [ ] Complete README, setup instructions, deployed URL, repository link, demo, and two-column code contract references for Slides 30–32.
-- [ ] Commit: `chore: finalize quality checks deployment and documentation`
+- [x] Complete README, setup instructions, deployed URL, repository link, demo, and two-column code contract references for Slides 30–32.
+- [x] Commit: `chore: finalize quality checks deployment and documentation`
