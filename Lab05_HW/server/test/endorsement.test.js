@@ -262,3 +262,30 @@ test('rejects requests from untrusted origins', async () => {
 
   assert.equal(response.status, 403);
 });
+
+test('accepts same-origin proxied voter session without Origin header', async () => {
+  const viaFetchSite = await request(app)
+    .get('/api/v2/voter/session')
+    .set('Sec-Fetch-Site', 'same-origin');
+
+  assert.equal(viaFetchSite.status, 200);
+
+  const viaReferer = await request(app)
+    .get('/api/v2/voter/session')
+    .set('Referer', `${origin}/reels`);
+
+  assert.equal(viaReferer.status, 200);
+});
+
+test('rejects voter session from cross-site referer or missing headers', async () => {
+  const crossSite = await request(app)
+    .get('/api/v2/voter/session')
+    .set('Referer', 'https://untrusted.example/page')
+    .set('Sec-Fetch-Site', 'cross-site');
+
+  assert.equal(crossSite.status, 403);
+
+  const bare = await request(app).get('/api/v2/voter/session');
+
+  assert.equal(bare.status, 403);
+});

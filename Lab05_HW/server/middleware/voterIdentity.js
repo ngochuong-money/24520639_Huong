@@ -5,14 +5,39 @@ import {
 
 const COOKIE_NAME = 'evidence_voter';
 
-export function requireTrustedOrigin(req, res, next) {
+function refererOrigin(referer) {
+  try {
+    return new URL(referer).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+// Browsers omit Origin on same-origin GET requests. Behind the Vercel
+// /api proxy the frontend and API share one origin, so fall back to the
+// browser-controlled Sec-Fetch-Site and Referer headers in that case.
+function isTrustedRequest(req, trustedOrigin) {
   const origin = req.get('Origin');
 
+  if (origin) {
+    return origin === trustedOrigin;
+  }
+
+  const referer = req.get('Referer');
+
+  if (referer) {
+    return refererOrigin(referer) === trustedOrigin;
+  }
+
+  return req.get('Sec-Fetch-Site') === 'same-origin';
+}
+
+export function requireTrustedOrigin(req, res, next) {
   const trustedOrigin =
     process.env.CLIENT_URL ||
     'http://localhost:5173';
 
-  if (origin !== trustedOrigin) {
+  if (!isTrustedRequest(req, trustedOrigin)) {
     return res.status(403).json({
       success: false,
       error: {
