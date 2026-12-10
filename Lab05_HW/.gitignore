@@ -34,3 +34,6 @@ serviceAccountKey.json
 # Local MongoDB replica set data
 .mongodb/
 *-firebase-adminsdk-*.json
+
+# Submission PDF (local only)
+/24520639_Dinh Thi Ngoc Huong_Lab05_HW.pdf
