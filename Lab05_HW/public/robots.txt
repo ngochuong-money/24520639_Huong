@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /chat
+Disallow: /api/v2/rooms/
+Disallow: /api/v2/appeals/
+Disallow: /api/v2/pusher/
+Disallow: /api/v2/reels/*/endorse
+Disallow: /api/v2/reels/*/signatures

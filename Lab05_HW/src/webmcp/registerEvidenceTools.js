@@ -1,3 +1,4 @@
+import { createAppealTool } from './appealTool.js';
 import { createEvidenceTools } from './evidenceTools.js';
 
 const contexts = new WeakMap();
@@ -6,7 +7,7 @@ export function getModelContext() {
     .find(context => typeof context?.registerTool === 'function') ?? null;
 }
 
-export function registerEvidenceTools(context = getModelContext()) {
+export function registerEvidenceTools(context = getModelContext(), { requestConsent } = {}) {
   if (typeof context?.registerTool !== 'function') {
     return { supported: false, ready: Promise.resolve(false), dispose() {} };
   }
@@ -29,7 +30,9 @@ export function registerEvidenceTools(context = getModelContext()) {
     slot.current = owner;
     async function register() {
       try {
-        for (const tool of createEvidenceTools(controller.signal)) {
+        const tools = createEvidenceTools(controller.signal);
+        if (typeof requestConsent === 'function') tools.push(createAppealTool({ requestConsent, lifecycleSignal: controller.signal }));
+        for (const tool of tools) {
           if (controller.signal.aborted) return false;
           await context.registerTool(tool, { signal: controller.signal });
           if (controller.signal.aborted) {

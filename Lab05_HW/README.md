@@ -118,10 +118,26 @@ by this setup task.
 
 Open `/copilot`, choose an evidence record and analyze telemetry or compare the ban timeline. Both the human interface and native agent tools share the same validated GET-only toolkit. Simulated/unverified labels and source URLs are retained; absent measurements display Unavailable. Capture time is stored separately as nullable evidenceTimestamp, never inferred from database createdAt. Existing records without capture time compare as UNKNOWN.
 
-For native tools, use a compatible Chrome build and enable `chrome://flags/#enable-webmcp-testing` locally, then relaunch. The page detects document.modelContext with navigator.modelContext fallback, and registers only queryEvidenceTelemetry and compareBanTimeline while Copilot is mounted. No OpenAI key or chatbot service is needed. Browsers without WebMCP retain manual analysis. Registration failure also leaves manual analysis available.
+For native tools, use a compatible Chrome build and enable `chrome://flags/#enable-webmcp-testing` locally, then relaunch. The page detects document.modelContext with navigator.modelContext fallback, and registers queryEvidenceTelemetry and compareBanTimeline while Copilot is mounted. Task 9 adds the consent-gated draftCommunityAppeal tool to the same registry. No OpenAI key or chatbot service is needed. Browsers without WebMCP retain manual analysis. Registration failure also leaves manual analysis available.
 
 Chrome 158 local native getTools()/executeTool() checks used the experimental WebMCP flag; ordinary Chrome used the manual fallback. Unit-test stubs verify legacy registration/race handling, not actual legacy browser support. Origin-trial enrollment and production deployment are deferred to deployment work.
 
 The three evidence GET endpoints share 100 requests/minute/IP. Rate-limit storage is process-local; configure a trusted proxy and shared store according to the actual hosting topology when deploying multiple instances.
 
 API compatibility and native API changes: [Chrome WebMCP updates](https://developer.chrome.com/docs/ai/webmcp/updates), [local setup](https://developer.chrome.com/docs/ai/webmcp#local-webmcp).
+
+## Agentic consent and private drafts (Task 9)
+
+Sign in and select evidence on `/copilot`. Enter 20-2000 characters in Proposed appeal, choose Review draft and inspect the exact normalized payload. Deny or Escape cancels; Approve draft saves one private DRAFT. Nothing is published or sent to chat. `verifiedData` is the assignment parameter name and does not certify the text as true. Shared validation removes control/bidi formatting characters and renders content as plain text.
+
+The agent tool requires native `client.requestUserInteraction(callback)`; it never substitutes window.confirm or a fake client. Chrome 158 with the WebMCP testing flag exposes all three tools, but its execute callback does not provide requestUserInteraction. A real native invocation returned CONSENT_UNAVAILABLE and made no POST. **Native approval remains unverified on a compatible legacy browser.** Adapter unit tests verify approved/denied/failed interaction behavior; they are not proof of native consent support. Task 9's verification checkbox remains open for this reason.
+
+A temporary, genuinely authenticated Firebase test session verified the manual modal against the local API/MongoDB: approval stored one exact draft, Escape and logout during review made zero additional writes, a synthetic DOM approval click was ignored, and route exit removed all three tools. The temporary test account and its draft were removed. Dialog layout was checked at375/768/1440px, including keyboard and focus restoration; no screenshot files were created.
+
+The backend derives author identity from a verified Firebase token and uses a unique authorId/idempotencyKey index initialized at startup. Same payload/key/author retries return the existing draft; conflicting reuse returns409. Concurrent identical requests were checked against an isolated MongoDB test instance. No public listing, publication or chat integration exists for private drafts.
+
+Consent is enforced by the frontend agent/manual workflow. The backend does not independently attest human consent: a directly authenticated API client can create its own draft. DOM isTrusted checks discourage simple synthetic clicks and do not guarantee protection against browser automation. Aborting a fetch after POST cannot undo a committed write; uncertain submissions are reported without automatic retries.
+
+`public/llms.txt` documents actual tools, endpoints, permissions and trust boundaries. `public/robots.txt` discourages private routes; both are copied into dist. They are crawler guidance, not authentication. No deployment domain or sitemap is invented.
+
+Compatibility reference: [Chrome WebMCP API changes](https://developer.chrome.com/docs/ai/webmcp/updates).

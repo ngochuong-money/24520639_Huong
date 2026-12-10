@@ -1,3 +1,6 @@
+import useAppealConsent from '../hooks/useAppealConsent.js';
+import AppealConsent from '../components/AppealConsent.jsx';
+import AppealDraftForm from '../components/AppealDraftForm.jsx';
 import {
   useEffect,
   useRef,
@@ -165,7 +168,8 @@ function TimelineResult({ result }) {
 }
 
 export default function CopilotPage() {
-  const mcpStatus = useEvidenceMcp();
+  const consent = useAppealConsent();
+  const mcpStatus = useEvidenceMcp(consent.requestConsent);
 
   const [evidence, setEvidence] =
     useState([]);
@@ -314,6 +318,7 @@ export default function CopilotPage() {
       className={styles.page}
       aria-labelledby="copilot-title"
     >
+      {consent.pending && <AppealConsent payload={consent.pending} onApprove={consent.approve} onDeny={consent.deny} />}
       <header className={styles.header}>
         <Bot
           size={36}
@@ -455,6 +460,8 @@ export default function CopilotPage() {
           {error}
         </p>
       )}
+
+      <AppealDraftForm reelId={reelId} requestConsent={consent.requestConsent} />
 
       <section
         className={styles.results}

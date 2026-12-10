@@ -231,3 +231,14 @@ it('cancels an executing tool on disposal and handles agent cancellation', async
     expect(fetchMock).toHaveBeenCalledTimes(1);
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('registers all three tools under one lifecycle when consent UI is available', async () => {
+  const context = { registerTool: vi.fn(), unregisterTool: vi.fn() };
+  const registry = registerEvidenceTools(context, { requestConsent: vi.fn() });
+  await registry.ready;
+  const tools = context.registerTool.mock.calls.map(([tool]) => tool);
+  expect(tools.map(tool => tool.name)).toEqual(['queryEvidenceTelemetry', 'compareBanTimeline', 'draftCommunityAppeal']);
+  expect(tools.map(tool => tool.annotations.readOnlyHint)).toEqual([true, true, false]);
+  expect((await tools[2].execute({}, {})).error.code).toBe('CONSENT_UNAVAILABLE');
+  registry.dispose(); expect(context.unregisterTool).toHaveBeenCalledTimes(3);
+});

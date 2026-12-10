@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import CopilotPage from '../pages/CopilotPage.jsx';
 import { registerEvidenceTools } from '../webmcp/registerEvidenceTools.js';
 
+vi.mock('../context/useAuth.js', () => ({ useAuthState: () => ({ user: null, loading: false }) }));
 vi.mock('../webmcp/registerEvidenceTools.js', () => ({ registerEvidenceTools: vi.fn() }));
 const id = '507f1f77bcf86cd799439011';
 const list = { success: true, data: [{ _id: id, playerTag: 'Himass', title: 'Reference' }] };
