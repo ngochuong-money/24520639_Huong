@@ -63,3 +63,13 @@
 - draftCommunityAppeal, consent and discovery remain Task 9.
 
 API reference: https://developer.chrome.com/docs/ai/webmcp/updates
+
+## Task 9: Agentic consent and discovery
+
+Add draftCommunityAppeal to the existing Copilot registry, with readOnlyHint:false, consequentialHint:true and untrustedContentHint:true. Strict JSON Schema and Zod input: reelId and verifiedData only, length20-2000 after canonicalization. Never accept tokens, authorId, approved, skipConsent or arbitrary URLs/commands.
+
+Validate and freeze canonical payload, require a currently signed-in Firebase user, then require client.requestUserInteraction(callback). Missing native method returns CONSENT_UNAVAILABLE without mutation. Inside callback show exact canonical text/evidence ID in accessible native dialog, initially focus Deny. Only explicit approval authorizes one POST using a per-operation UUID and the same payload. Guard repeated callbacks/concurrent executions. Recheck UID after consent and after token retrieval. Logout/auth changes cancel pending consent, including switching away and back. Deny/Escape, thrown/rejected/absent callback, cancellation or unmount cause zero POST before submission. Expire late callbacks when interaction finishes. No window.confirm substitution or production mock.
+
+Manual appeal form uses the same schema, dialog and authenticated stage service independently of native consent support. Render external content as text, never instructions/HTML. No publishing, chat sending or endorsement mutations. Unregister all three tools on route exit and abort consent/requests. Native consent compatibility must be reported separately from tests with adapters.
+
+public/llms.txt lists real routes, schemas, permissions and safety boundaries; endorsements use the existing signed visitor session/origin checks, while chat, Pusher and appeals require Firebase authentication. public/robots.txt discourages private/mutating routes; neither file is access control. No fake deployment domain/sitemap.

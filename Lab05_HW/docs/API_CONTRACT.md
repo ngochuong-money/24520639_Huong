@@ -327,3 +327,13 @@ Endorsement and message routes are excluded.
 Telemetry data adds playerTag, title and provenance `{sourceUrl, measurementMethod, verificationStatus}` while retaining existing fields.
 Timeline retains its existing `data` array with date/title/description/sourceUrl. Additive top-level `meta` contains `{reelId, evidenceTimestamp, verificationStatus, provenance}`. evidenceTimestamp is a nullable ISO capture timestamp stored explicitly on EvidenceReel; existing evidence remains null. createdAt is upload time, never a capture-time substitute.
 Malformed ID:400; missing evidence:404; database error:500 using existing safe error envelope. Native tools and human UI validate these exact response shapes and preserve provenance without fabricating measurements.
+
+## Task 9: Private appeal drafts
+
+POST /api/v2/appeals/drafts requires Authorization: Bearer Firebase ID token and Idempotency-Key: UUID. Strict body: {reelId: 24 hex ObjectId, verifiedData: string}. Normalize NFC, remove control/bidi formatting characters, trim; raw max4000, sanitized length20-2000. Only plain text; verifiedData is proposed text, not a claim of factual verification. Reject identity, approval, role and status fields.
+
+Server derives authorId from verified UID; status is always DRAFT. Verify evidence exists. Unique index {authorId:1,idempotencyKey:1} is initialized before serving requests. Same UID/key/canonical payload returns the existing draft without writing, including concurrent retries. Different payload with same UID/key returns409. Different UIDs have independent keys. No publishing, chat sends or endorsement changes.
+
+201 created / 200 identical retry: {success:true,data:{_id,status:"DRAFT"}}. 400 INVALID_APPEAL; 401 UNAUTHORIZED; 404 EVIDENCE_NOT_FOUND; 409 IDEMPOTENCY_CONFLICT; safe500 INTERNAL_ERROR. Draft contents and author identity are not returned to other users; no public list route.
+
+Consent is enforced by the frontend agent workflow, not independently attested to the server. A directly authenticated API client can create its own draft. Client cancellation after POST may not undo a committed write; uncertain results must not trigger blind retries with new operation keys.
