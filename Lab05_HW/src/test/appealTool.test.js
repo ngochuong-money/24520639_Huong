@@ -85,11 +85,24 @@ describe('Agentic appeal consent', () => {
     expect(stage).not.toHaveBeenCalled();
   });
 
-  it('rejects unsupported consent APIs', async () => {
-    const { tool, stage } = setup();
+  it('uses the website approval dialog with the current signal-only API', async () => {
+    const { tool, stage, requestConsent } = setup();
+    let approve;
+    requestConsent.mockImplementation(() => new Promise(resolve => { approve = resolve; }));
+    const controller = new AbortController();
+    const pending = tool.execute(input, { signal: controller.signal });
+    expect(requestConsent).toHaveBeenCalledOnce();
+    expect(stage).not.toHaveBeenCalled();
+    approve(true);
+    expect((await pending).success).toBe(true);
+    expect(stage).toHaveBeenCalledOnce();
+  });
 
-    await tool.execute(input, {});
-
+  it('does not save on website denial or failed consent in the current API', async () => {
+    const { tool, stage, requestConsent } = setup();
+    requestConsent.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error('UI failed'));
+    expect((await tool.execute(input, {})).success).toBe(false);
+    expect((await tool.execute(input, {})).success).toBe(false);
     expect(stage).not.toHaveBeenCalled();
   });
 

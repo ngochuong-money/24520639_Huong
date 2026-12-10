@@ -239,6 +239,6 @@ it('registers all three tools under one lifecycle when consent UI is available',
   const tools = context.registerTool.mock.calls.map(([tool]) => tool);
   expect(tools.map(tool => tool.name)).toEqual(['queryEvidenceTelemetry', 'compareBanTimeline', 'draftCommunityAppeal']);
   expect(tools.map(tool => tool.annotations.readOnlyHint)).toEqual([true, true, false]);
-  expect((await tools[2].execute({}, {})).error.code).toBe('CONSENT_UNAVAILABLE');
+  expect((await tools[2].execute({}, {})).error.code).toBe('INVALID_INPUT');
   registry.dispose(); expect(context.unregisterTool).toHaveBeenCalledTimes(3);
 });

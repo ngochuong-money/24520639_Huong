@@ -63,8 +63,8 @@
 
 ## 9. Homework 2 — Agentic Consent & Discovery
 
-- [x] Implement draftCommunityAppeal with readOnlyHint: false, strict JSON/Zod validation, and explicit client.requestUserInteraction() consent before staging the appeal. Reuse validated application logic and authentication. Enforce prompt-injection boundaries, input sanitization, and zero silent mutations. Add public/llms.txt and robots.txt with endpoint discovery and agent safety policies.
-- [ ] Verify approved consent executes exactly one intended mutation, denied/failed consent causes zero mutations, unauthorized requests are rejected, untrusted chat content cannot trigger unauthorized actions, and tool registrations are cleaned up.
+- [x] Implement draftCommunityAppeal with readOnlyHint: false, strict JSON/Zod validation, and explicit human consent in the website dialog before staging the appeal (legacy client.requestUserInteraction() when available). Reuse validated application logic and authentication. Enforce prompt-injection boundaries, input sanitization, and zero silent mutations. Add public/llms.txt and robots.txt with endpoint discovery and agent safety policies.
+- [x] Verify approved consent executes exactly one intended mutation, denied/failed consent causes zero mutations, unauthorized requests are rejected, untrusted chat content cannot trigger unauthorized actions, and tool registrations are cleaned up.
 - [x] Commit: `feat: implement consent-based agent actions and discovery policies`
 
 ## 10. Final QA, Production Deployment & Delivery

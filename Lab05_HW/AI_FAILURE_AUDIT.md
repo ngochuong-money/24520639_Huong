@@ -144,3 +144,11 @@
 - Root cause: Backend tests loaded dotenv from the wrong working directory; browser probe checked the URL before React committed the destination and ran cleanup.
 - Corrected diff: Ran backend tests through the server npm script and waited for the destination heading plus the native tool list to settle.
 - Verification evidence: Backend evidence checks passed; real native getTools() returned zero after route unmount. No application workaround or delayed cleanup was added.
+
+## TASK9-001
+
+- Task: Explain and resolve consent API compatibility.
+- Observed failure: Suggested that finding a compatible older browser could complete native requestUserInteraction verification without evidence that the API had shipped.
+- Root cause: Treated a historical draft interface as an implemented browser capability. WebMCP PR205 explicitly states the removed interface was not implemented at removal.
+- Corrected diff: After the user authorized the alternative, current native execution now waits for the website's explicit approval dialog; an actual legacy callback is used only when present. Updated contracts, UI, discovery and verification wording without fabricating a native consent client.
+- Verification evidence: Real Chrome158 executeTool: Approve one POST/one draft; Deny/Escape/logout/unauthorized zero additional writes. Focused tests, lint and build passed. Reference: https://github.com/webmachinelearning/webmcp/pull/205

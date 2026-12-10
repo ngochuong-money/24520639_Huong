@@ -38,7 +38,7 @@ export async function stageAppeal(input, { expectedUid, idempotencyKey, signal }
 }
 
 export function failure(code, message) { return { success: false, error: { code, message } }; }
-// Shared by explicit manual review and the native-consent adapter. Neither path auto-approves.
+// Shared by manual review and WebMCP execution. Both require explicit approval.
 export function createAppealOperation({ requestConsent, stage = stageAppeal,
   getUser = currentUser, watchUser = watchCurrentUser, lifecycleSignal } = {}) {
   let busy = false;

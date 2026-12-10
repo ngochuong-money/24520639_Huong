@@ -29,7 +29,7 @@ export default function AppealDraftForm({ reelId, requestConsent }) {
   return (
     <section className={styles.results} aria-labelledby="appeal-tool-title">
       <h2 id="appeal-tool-title">Community Appeal Assistant</h2>
-      <p>Agents require native consent support. You can also review a private draft here. Nothing is published or sent to chat.</p>
+      <p>Agent requests open a review dialog for your approval. You can also prepare a private draft here. Nothing is published or sent to chat.</p>
       {!user && <p>Sign in with Google to review and save a draft.</p>}
       <form className={styles.appealForm} onSubmit={submit} aria-busy={saving}>
         <label htmlFor="appeal-text">Proposed appeal</label>
