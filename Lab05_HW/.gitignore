@@ -33,3 +33,4 @@ serviceAccountKey.json
 
 # Local MongoDB replica set data
 .mongodb/
+*-firebase-adminsdk-*.json

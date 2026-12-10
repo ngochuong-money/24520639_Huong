@@ -25,6 +25,11 @@ import { MemoryRouter } from 'react-router';
 import App from '../App.jsx';
 import AppProvider from '../context/AppProvider.jsx';
 
+vi.mock('../context/useAuth.js', () => ({
+  useAuthState: () => ({ user: null, loading: false, busy: false, error: '' }),
+  useAuthActions: () => ({ login: vi.fn(), logout: vi.fn() }),
+}));
+
 import ThemeToggle from '../components/ThemeToggle.jsx';
 
 import {

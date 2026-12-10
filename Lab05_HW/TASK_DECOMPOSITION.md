@@ -45,9 +45,9 @@
 
 ## 6. Homework 3 — Firebase Authentication & Message API
 
-- [ ] Implement Firebase v10+ modular Google OAuth, authentication state handling, login/logout, and listener cleanup. Create verifyFirebaseToken.js, Message schema, room validation, and message history/send APIs. Support Community Appeal Hub and Hen Ho Nhung Khong Yeu rooms. Derive user identity from verified tokens and reject unauthorized operations.
-- [ ] Verify authentication flows, HTTP 401 for missing/invalid tokens, payload validation, room isolation, message persistence, and server-side identity protection.
-- [ ] Commit: `feat: implement firebase authentication and protected messaging`
+- [x] Implement Firebase v10+ modular Google OAuth, authentication state handling, login/logout, and listener cleanup. Create verifyFirebaseToken.js, Message schema, room validation, and message history/send APIs. Support Community Appeal Hub and Hen Ho Nhung Khong Yeu rooms. Derive user identity from verified tokens and reject unauthorized operations.
+- [x] Verify authentication flows, HTTP 401 for missing/invalid tokens, payload validation, room isolation, message persistence, and server-side identity protection.
+- [x] Commit: `feat: implement firebase authentication and protected messaging`
 
 ## 7. Homework 3 — Multi-Room Real-Time Chat
 

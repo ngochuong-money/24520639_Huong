@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import evidenceRoutes from './routes/evidenceRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
 import cookieParser from 'cookie-parser';
 import { initializeVoterSession, requireTrustedOrigin } from './middleware/voterIdentity.js';
 
@@ -35,6 +36,7 @@ app.use((req, res, next) => {
 
 app.get('/api/v2/voter/session', requireTrustedOrigin, initializeVoterSession);
 app.use('/api/v2/reels', evidenceRoutes);
+app.use('/api/v2/rooms', messageRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import AuthButton from '../components/AuthButton.jsx';
 import LoadingSkeleton from '../components/LoadingSkeleton.jsx';
 
 import styles from './AppLayout.module.css';
@@ -102,6 +103,7 @@ export default function AppLayout() {
           </span>
 
           <ThemeToggle />
+          <AuthButton compact />
         </div>
       </header>
 

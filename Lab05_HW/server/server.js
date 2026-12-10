@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import app from './app.js';
 import AppealSignature from './models/AppealSignature.js';
+import Message from './models/Message.js';
+import { initializeFirebaseAdmin } from './config/firebaseAdmin.js';
 import {
   connectDatabase,
   disconnectDatabase,
@@ -14,6 +16,10 @@ async function startServer() {
   }
 
   await connectDatabase();
+  initializeFirebaseAdmin();
+  await Message.init();
+  await Message.createIndexes();
+  console.info('Firebase Admin and Message indexes initialized');
   await AppealSignature.init();
   await AppealSignature.createIndexes();
   console.info('AppealSignature indexes initialized');

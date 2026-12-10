@@ -1,0 +1,137 @@
+.page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.header h1 {
+  margin: 8px 0;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+.header p {
+  color: var(--muted, #475569);
+  line-height: 1.6;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 240px)
+    minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.sidebar {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.sidebar h2 {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+}
+
+.roomList {
+  display: grid;
+  gap: 8px;
+}
+
+.roomButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.roomButton svg {
+  flex-shrink: 0;
+}
+
+.roomButton span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.roomButton:hover {
+  background: var(--hover);
+}
+
+.roomButton[aria-pressed="true"] {
+  background: var(--active-bg, #dbeafe);
+  color: var(--accent, #1d4ed8);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.roomButton:focus-visible {
+  outline: 3px solid var(--focus, #60a5fa);
+  outline-offset: 3px;
+}
+
+.loginPanel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 360px;
+  padding: 24px;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.loginPanel h2,
+.loginPanel p {
+  margin: 0;
+}
+
+.security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted, #475569);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roomList {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .roomList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

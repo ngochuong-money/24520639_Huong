@@ -2,9 +2,8 @@
 
 Task 1 sets up React 19, Vite, React Router 7, Express 5 and Mongoose 8.
 Task 2 adds a shared dashboard with independent theme, evidence and chat
-contexts and lazy-loaded routes. Video, authentication, real-time chat and
-WebMCP features are reserved for later tasks. Firebase and Pusher packages
-are installed but do not need service credentials yet.
+contexts and lazy-loaded routes. Task 6 adds Firebase Google login and
+protected room history/sending. Realtime chat and WebMCP remain deferred.
 
 ## Install
 
@@ -22,7 +21,10 @@ already exist, to preserve local configuration. Never commit `.env`
 files, database credentials or private service-account files.
 Set `VOTER_COOKIE_SECRET` and `VOTER_HASH_SECRET` to independent random
 secrets in `server/.env`. Task 5 uses signed anonymous browser sessions;
-clearing cookies creates a new voter identity. Firebase accounts are deferred.
+clearing cookies creates a new voter identity. Endorsements still use these
+cookies in Task 6. Configure `VITE_FIREBASE_*` from the Firebase Web App and
+the matching `FIREBASE_*` Admin credentials in the ignored environment files.
+Enable Google sign-in and authorize `localhost` in Firebase Authentication.
 
 ## Local MongoDB replica set
 
@@ -71,7 +73,8 @@ switching and room selection. View Task 2 without the backend using
 `npm.cmd run dev`. The Health API remains available separately. The server waits for
 MongoDB before listening; missing or invalid database configuration causes
 startup to fail with a safe message. Stop the development servers with
-Ctrl+C. No Firebase or Pusher services are initialized in Task 1.
+Ctrl+C. Task 6 requires valid Firebase Admin credentials at server startup.
+Messages update after sending or refreshing history; Pusher is reserved for Task 7.
 
 ## Checks
 

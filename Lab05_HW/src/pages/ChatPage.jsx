@@ -1,86 +1,129 @@
-import { MessagesSquare } from 'lucide-react';
+import { useChatState, useChatDispatch } from '../context/useAppContext.js';
 
 import {
-  useChatState,
-  useChatDispatch,
-} from '../context/useAppContext.js';
+  Hash,
+  ShieldCheck,
+  MessageCircle,
+} from 'lucide-react';
 
-import styles from '../styles/Page.module.css';
+import {
+  useAuthState,
+} from '../context/useAuth.js';
 
-const rooms = [
-  {
-    id: 'community-appeal-hub',
-    name: 'Community Appeal Hub',
-  },
-  {
-    id: 'hen-ho-nhung-khong-yeu',
-    name: 'Hen Ho Nhung Khong Yeu',
-  },
-];
+import {
+  CHAT_ROOMS,
+} from '../constants/rooms.js';
+
+import AuthButton from
+  '../components/AuthButton.jsx';
+
+import ChatRoom from
+  '../components/ChatRoom.jsx';
+
+import styles from './ChatPage.module.css';
 
 export default function ChatPage() {
-  const { activeRoom } = useChatState();
+  const {
+    user,
+    loading,
+  } = useAuthState();
+
+  const { activeRoom: activeRoomId } = useChatState();
   const dispatch = useChatDispatch();
 
-  const currentRoom = rooms.find(
-    (room) => room.id === activeRoom
+  const activeRoom = CHAT_ROOMS.find(
+    (room) => room.id === activeRoomId
   );
 
   return (
-    <section className={styles.page} aria-labelledby="page-title">
-      <header>
-        <p className={styles.eyebrow}>Community workspace</p>
+    <section
+      className={styles.page}
+      aria-labelledby="chat-page-title"
+    >
+      <header className={styles.header}>
+        <p className={styles.eyebrow}>
+          Community workspace
+        </p>
 
-        <h1 id="page-title" className={styles.title}>
+        <h1 id="chat-page-title">
           Community Chat
         </h1>
 
-        <p className={styles.description}>
-          Join community discussions and collaborate
-          on evidence verification.
+        <p>
+          Connect with the community through
+          authenticated discussion rooms.
         </p>
       </header>
 
-      <section
-        className={styles.card}
-        aria-labelledby="rooms-heading"
-      >
-        <h2 id="rooms-heading">Discussion rooms</h2>
+      {loading ? (
+        <p role="status">
+          Checking authentication...
+        </p>
+      ) : !user ? (
+        <section className={styles.loginPanel}>
+          <MessageCircle
+            size={48}
+            aria-hidden="true"
+          />
 
-        <div className={styles.roomList}>
-          {rooms.map((room) => (
-            <button
-              key={room.id}
-              type="button"
-              className={styles.roomButton}
-              aria-pressed={activeRoom === room.id}
-              onClick={() =>
-                dispatch({
-                  type: 'SET_ACTIVE_ROOM',
-                  payload: room.id,
-                })
-              }
-            >
-              {room.name}
-            </button>
-          ))}
-        </div>
-      </section>
+          <h2>Join the community</h2>
 
-      <section
-        className={styles.workspace}
-        aria-labelledby="chat-heading"
-      >
-        <div className={styles.emptyState}>
-          <MessagesSquare size={48} aria-hidden="true" />
-
-          <h2 id="chat-heading">{currentRoom?.name}</h2>
-
-          <p role="status">
-            Real-time messaging is not connected yet.
+          <p>
+            Sign in with Google to read and
+            send messages.
           </p>
+
+          <AuthButton />
+
+          <div className={styles.security}>
+            <ShieldCheck
+              size={18}
+              aria-hidden="true"
+            />
+
+            Firebase authenticated access
+          </div>
+        </section>
+      ) : (
+        <div className={styles.workspace}>
+          <aside className={styles.sidebar}>
+            <h2>Chat rooms</h2>
+
+            <div
+              role="group"
+              aria-label="Select chat room"
+              className={styles.roomList}
+            >
+              {CHAT_ROOMS.map((room) => (
+                <button
+                  key={room.id}
+                  type="button"
+                  className={styles.roomButton}
+                  aria-pressed={
+                    activeRoomId === room.id
+                  }
+                  onClick={() =>
+                    dispatch({ type: 'SET_ACTIVE_ROOM', payload: room.id })
+                  }
+                >
+                  <Hash
+                    size={18}
+                    aria-hidden="true"
+                  />
+
+                  <span>{room.name}</span>
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <ChatRoom
+            key={`${user.uid}:${activeRoomId}`}
+            room={activeRoom}
+            user={user}
+          />
         </div>
-      </section>
+      )}
     </section>
   );
 }

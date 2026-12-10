@@ -99,3 +99,12 @@
 - Root cause: Computed CSS omits the default proximity keyword.
 - Corrected diff: Accepted the equivalent computed values "y" and "y proximity" without changing product behavior.
 - Verification evidence: The corrected Chrome check passed alongside stopped marquee animation and paused videos.
+
+## TASK6-001
+
+- Task: Commit the messaging contract before implementation.
+- Failure prompt: Add and commit docs/API_CONTRACT.md, then run the Message API Fail Test.
+- Observed failure: git add could not find docs/API_CONTRACT.md when the command ran from server/.
+- Root cause: Used a frontend-root-relative path with the backend working directory.
+- Corrected diff: Ran the commit command from Lab05_HW; no incorrect files were staged or committed.
+- Verification evidence: Contract commit a05fb69 preceded the Message API implementation and the expected TDD failures.
