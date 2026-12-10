@@ -6,15 +6,7 @@ export const initialEvidenceState = {
   pageSize: 12,
 };
 
-export const initialChatState = {
-  activeRoom: 'community-appeal-hub',
-  messagesByRoom: {},
-};
-
-export const ROOM_IDS = [
-  'community-appeal-hub',
-  'hen-ho-nhung-khong-yeu',
-];
+export { chatReducer, initialChatState, ROOM_IDS } from './chatReducer.js';
 
 export function themeReducer(state, action) {
   switch (action.type) {
@@ -89,68 +81,6 @@ export function evidenceReducer(state, action) {
             : reel
         ),
       };
-
-    default:
-      return state;
-  }
-}
-
-function mergeMessages(previous, incoming) {
-  const messages = new Map(
-    previous.map((message) => [message._id, message])
-  );
-
-  incoming.forEach((message) => {
-    messages.set(message._id, message);
-  });
-
-  return [...messages.values()];
-}
-
-export function chatReducer(state, action) {
-  switch (action.type) {
-    case 'SET_ACTIVE_ROOM':
-      return ROOM_IDS.includes(action.payload)
-        ? { ...state, activeRoom: action.payload }
-        : state;
-
-    case 'SET_MESSAGES': {
-      const { roomId, messages } = action.payload;
-
-      if (!ROOM_IDS.includes(roomId)) return state;
-
-      const previous =
-        state.messagesByRoom[roomId] ?? [];
-
-      return {
-        ...state,
-        messagesByRoom: {
-          ...state.messagesByRoom,
-          [roomId]: mergeMessages(messages, previous),
-        },
-      };
-    }
-
-    case 'APPEND_MESSAGE': {
-      const { roomId, message } = action.payload;
-
-      if (!ROOM_IDS.includes(roomId)) return state;
-
-      const previous =
-        state.messagesByRoom[roomId] ?? [];
-
-      if (previous.some((item) => item._id === message._id)) {
-        return state;
-      }
-
-      return {
-        ...state,
-        messagesByRoom: {
-          ...state.messagesByRoom,
-          [roomId]: [...previous, message],
-        },
-      };
-    }
 
     default:
       return state;

@@ -5,32 +5,19 @@ import {
   useCallback,
 } from 'react';
 
+import { useChatState, useChatDispatch } from '../context/ChatContext.js';
+
 const API_URL =
   import.meta.env.VITE_API_URL ||
   'http://localhost:5000/api/v2';
-
-function mergeMessages(current, incoming) {
-  const messages = new Map();
-
-  for (const message of [
-    ...current,
-    ...incoming,
-  ]) {
-    messages.set(message._id, message);
-  }
-
-  return [...messages.values()].sort(
-    (a, b) =>
-      a.createdAt.localeCompare(b.createdAt) ||
-      a._id.localeCompare(b._id)
-  );
-}
 
 export default function useRoomMessages(
   roomId,
   user
 ) {
-  const [messages, setMessages] = useState([]);
+  const dispatch = useChatDispatch();
+  const { messagesByRoom } = useChatState();
+  const messages = messagesByRoom[roomId] || [];
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [historyError, setHistoryError] =
@@ -81,9 +68,7 @@ export default function useRoomMessages(
         }
 
         if (!controller.signal.aborted) {
-          setMessages((current) =>
-            mergeMessages(current, result.data)
-          );
+          dispatch({ type: 'MERGE_MESSAGES', payload: { roomId, messages: result.data } });
 
           setHistoryError('');
         }
@@ -101,7 +86,7 @@ export default function useRoomMessages(
     void loadHistory();
 
     return () => controller.abort();
-  }, [roomId, user, revision]);
+  }, [roomId, user, revision, dispatch]);
 
   const retry = useCallback(() => {
     setLoading(true);
@@ -166,9 +151,7 @@ export default function useRoomMessages(
       if (
         !controller.signal.aborted
       ) {
-        setMessages((current) =>
-          mergeMessages(current, [result.data])
-        );
+        dispatch({ type: 'MERGE_MESSAGES', payload: { roomId, messages: [result.data] } });
 
         return true;
       }

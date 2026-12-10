@@ -3,7 +3,7 @@
 Task 1 sets up React 19, Vite, React Router 7, Express 5 and Mongoose 8.
 Task 2 adds a shared dashboard with independent theme, evidence and chat
 contexts and lazy-loaded routes. Task 6 adds Firebase Google login and
-protected room history/sending. Realtime chat and WebMCP remain deferred.
+protected room history/sending. Task 7 adds Pusher realtime chat; WebMCP remains deferred.
 
 ## Install
 
@@ -25,6 +25,8 @@ clearing cookies creates a new voter identity. Endorsements still use these
 cookies in Task 6. Configure `VITE_FIREBASE_*` from the Firebase Web App and
 the matching `FIREBASE_*` Admin credentials in the ignored environment files.
 Enable Google sign-in and authorize `localhost` in Firebase Authentication.
+Configure `VITE_PUSHER_KEY` / `VITE_PUSHER_CLUSTER` in the frontend environment
+and `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER` on the server.
 
 ## Local MongoDB replica set
 
@@ -74,7 +76,11 @@ switching and room selection. View Task 2 without the backend using
 MongoDB before listening; missing or invalid database configuration causes
 startup to fail with a safe message. Stop the development servers with
 Ctrl+C. Task 6 requires valid Firebase Admin credentials at server startup.
-Messages update after sending or refreshing history; Pusher is reserved for Task 7.
+Messages are published from a single MongoDB Change Stream to private Pusher
+channels. Each authenticated Chat workspace owns its store and one shared
+Pusher client; logout or navigation releases both. History reconciliation
+runs after subscription/reconnection and every 30 seconds, covering the latest
+100 messages. Resume tokens are in memory; run one stream worker per deployment.
 
 ## Checks
 

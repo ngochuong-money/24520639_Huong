@@ -9,6 +9,8 @@ import {
 
 import useRoomMessages from
   '../hooks/useRoomMessages.js';
+import { useChatState, useChatDispatch } from '../context/ChatContext.js';
+import useRealtimeRoom from '../hooks/useRealtimeRoom.js';
 
 import styles from './ChatRoom.module.css';
 
@@ -19,6 +21,14 @@ export default function ChatRoom({
   const inputId = useId();
 
   const [draft, setDraft] = useState('');
+  const dispatch = useChatDispatch();
+  const { connectionByRoom } = useChatState();
+  useRealtimeRoom(room.id, dispatch);
+  const connectionStatus = connectionByRoom[room.id] || 'connecting';
+  const connectionLabels = {
+    connecting: 'Connecting...', connected: 'Connected · Live',
+    reconnecting: 'Reconnecting...', disconnected: 'Disconnected', error: 'Connection error',
+  };
 
   const {
     messages,
@@ -52,6 +62,10 @@ export default function ChatRoom({
           <div>
             <h2>{room.name}</h2>
             <p>{room.description}</p>
+            <p role="status" className={styles.connection} data-state={connectionStatus}>
+              <span className={styles.connectionDot} aria-hidden="true" />
+              {connectionLabels[connectionStatus]}
+            </p>
           </div>
         </div>
 

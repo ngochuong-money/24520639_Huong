@@ -23,7 +23,15 @@ import {
 import { MemoryRouter } from 'react-router';
 
 import App from '../App.jsx';
-import AppProvider from '../context/AppProvider.jsx';
+import BaseAppProvider from '../context/AppProvider.jsx';
+import ChatProvider from '../context/ChatProvider.jsx';
+
+function AppProvider({ children }) {
+  return <BaseAppProvider><ChatProvider>{children}</ChatProvider></BaseAppProvider>;
+}
+
+vi.mock('../config/firebase.js', () => ({ auth: { currentUser: null } }));
+vi.mock('../config/pusher.js', () => ({ getPusherClient: vi.fn(), disconnectPusher: vi.fn() }));
 
 vi.mock('../context/useAuth.js', () => ({
   useAuthState: () => ({ user: null, loading: false, busy: false, error: '' }),

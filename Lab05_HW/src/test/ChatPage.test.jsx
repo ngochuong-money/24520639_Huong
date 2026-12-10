@@ -5,6 +5,17 @@ import AppProvider from '../context/AppProvider.jsx';
 import { AuthStateContext, AuthActionsContext } from '../context/AuthContext.js';
 import ChatPage from '../pages/ChatPage.jsx';
 
+vi.mock('../config/firebase.js', () => ({
+  auth: { currentUser: { uid: 'test-user', getIdToken: async () => 'test-token' } },
+}));
+vi.mock('../config/pusher.js', () => ({
+  getPusherClient: () => ({
+    subscribe: () => ({ subscribed: false, bind: vi.fn(), unbind: vi.fn() }),
+    unsubscribe: vi.fn(), connection: { bind: vi.fn(), unbind: vi.fn() },
+  }),
+  disconnectPusher: vi.fn(),
+}));
+
 const user = { uid: 'test-user', getIdToken: async () => 'test-token' };
 const actions = { login: vi.fn(), logout: vi.fn() };
 
@@ -24,9 +35,9 @@ function mockHistory() {
   return requests;
 }
 
-function history(text) {
+function history(text, roomId = 'community-appeal-hub') {
   return { ok: true, json: async () => ({ success: true, data: [{
-    _id: text, authorId: 'other-user', authorName: 'Other user',
+    _id: text, roomId, authorId: 'other-user', authorName: 'Other user',
     messageContent: text, createdAt: '2026-12-10T03:00:00.000Z',
   }] }) };
 }
@@ -46,7 +57,7 @@ it('aborts the previous room history and ignores its late response', async () =>
   expect(requests[1].url).toContain('hen-ho-nhung-khong-yeu');
   await act(async () => {
     requests[0].resolve(history('Obsolete room message'));
-    requests[1].resolve(history('Current room message'));
+    requests[1].resolve(history('Current room message', 'hen-ho-nhung-khong-yeu'));
   });
   expect(await screen.findByText('Current room message')).toBeVisible();
   expect(screen.queryByText('Obsolete room message')).not.toBeInTheDocument();

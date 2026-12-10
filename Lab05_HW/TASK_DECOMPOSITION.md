@@ -51,9 +51,9 @@
 
 ## 7. Homework 3 — Multi-Room Real-Time Chat
 
-- [ ] Implement MongoDB Change Streams → Pusher → useRealtimeRoom.js → reducer updates. Complete the chat workspace, room selector, message history, composer, connection states, and adaptive drawer using CSS @container at 600px. Handle deduplication, history/live-event races, AbortController, stream recovery, and subscription cleanup. Keep hook dependencies restricted to roomId and dispatch as required.
-- [ ] Verify live updates across two sessions, exactly one active WebSocket across 20+ messages, rapid room switching under Slow 3G, no duplicate messages, and complete cleanup on unmount.
-- [ ] Commit: `feat: implement leak-free multi-room realtime chat`
+- [x] Implement MongoDB Change Streams → Pusher → useRealtimeRoom.js → reducer updates. Complete the chat workspace, room selector, message history, composer, connection states, and adaptive drawer using CSS @container at 600px. Handle deduplication, history/live-event races, AbortController, stream recovery, and subscription cleanup. Keep hook dependencies restricted to roomId and dispatch as required.
+- [x] Verify live updates across two sessions, exactly one active WebSocket across 20+ messages, rapid room switching under Slow 3G, no duplicate messages, and complete cleanup on unmount.
+- [x] Commit: `feat: implement leak-free multi-room realtime chat`
 
 ## 8. Homework 2 — WebMCP Read-Only Tools
 

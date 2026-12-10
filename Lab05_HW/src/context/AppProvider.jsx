@@ -5,16 +5,12 @@ import {
   ThemeDispatchContext,
   EvidenceStateContext,
   EvidenceDispatchContext,
-  ChatStateContext,
-  ChatDispatchContext,
 } from './AppContext.js';
 
 import {
   themeReducer,
   evidenceReducer,
-  chatReducer,
   initialEvidenceState,
-  initialChatState,
 } from './appReducer.js';
 
 function getInitialTheme() {
@@ -72,28 +68,11 @@ function EvidenceProvider({ children }) {
   );
 }
 
-function ChatProvider({ children }) {
-  const [state, dispatch] = useReducer(
-    chatReducer,
-    initialChatState
-  );
-
-  return (
-    <ChatStateContext.Provider value={state}>
-      <ChatDispatchContext.Provider value={dispatch}>
-        {children}
-      </ChatDispatchContext.Provider>
-    </ChatStateContext.Provider>
-  );
-}
-
 export default function AppProvider({ children }) {
   return (
     <ThemeProvider>
       <EvidenceProvider>
-        <ChatProvider>
-          {children}
-        </ChatProvider>
+        {children}
       </EvidenceProvider>
     </ThemeProvider>
   );

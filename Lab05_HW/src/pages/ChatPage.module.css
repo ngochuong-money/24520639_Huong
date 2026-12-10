@@ -22,15 +22,6 @@
   text-transform: uppercase;
 }
 
-.workspace {
-  display: grid;
-  grid-template-columns:
-    minmax(180px, 240px)
-    minmax(0, 1fr);
-  gap: 20px;
-  min-width: 0;
-}
-
 .sidebar {
   min-width: 0;
   padding: 16px;
@@ -119,19 +110,74 @@
   font-size: 0.75rem;
 }
 
-@media (max-width: 768px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .roomList {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
+.container {
+  container-name: chat-workspace;
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
 }
 
-@media (max-width: 480px) {
+.workspace {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 240px)
+    minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.drawerToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border, #64748b);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--text, #0f172a);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.drawerToggle:focus-visible {
+  outline: 3px solid var(--focus, #60a5fa);
+  outline-offset: 3px;
+}
+
+@container chat-workspace (max-width: 600px) {
+  .workspace {
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .drawerToggle {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .sidebar[data-open="true"] {
+    display: block;
+  }
+
   .roomList {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .roomButton {
+    width: 100%;
+    min-height: 44px;
   }
 }

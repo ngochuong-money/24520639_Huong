@@ -208,3 +208,32 @@
     max-width: 95%;
   }
 }
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+}
+
+.connectionDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.connection[data-state="connected"]
+.connectionDot {
+  background: #16a34a;
+}
+
+.connection[data-state="disconnected"]
+.connectionDot,
+.connection[data-state="error"]
+.connectionDot {
+  background: #dc2626;
+}

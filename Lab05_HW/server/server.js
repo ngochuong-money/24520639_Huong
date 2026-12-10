@@ -3,12 +3,15 @@ import app from './app.js';
 import AppealSignature from './models/AppealSignature.js';
 import Message from './models/Message.js';
 import { initializeFirebaseAdmin } from './config/firebaseAdmin.js';
+import { getPusher } from './config/pusher.js';
+import { startMessageChangeStream } from './services/messageChangeStream.js';
 import {
   connectDatabase,
   disconnectDatabase,
 } from './config/database.js';
 
 const port = Number(process.env.PORT || 5000);
+let stopMessageStream = null;
 
 async function startServer() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -23,6 +26,8 @@ async function startServer() {
   await AppealSignature.init();
   await AppealSignature.createIndexes();
   console.info('AppealSignature indexes initialized');
+  getPusher();
+  stopMessageStream = startMessageChangeStream();
 
   const server = app.listen(port, () => {
     console.info(`Server running at http://localhost:${port}`);
@@ -37,6 +42,7 @@ async function startServer() {
 
     server.close(async () => {
       try {
+        await stopMessageStream?.();
         await disconnectDatabase();
         process.exitCode = 0;
       } catch {
@@ -52,6 +58,7 @@ async function startServer() {
     console.error('Server failed to listen');
 
     try {
+      await stopMessageStream?.();
       await disconnectDatabase();
     } catch {
       console.error('Database shutdown failed');
@@ -67,6 +74,7 @@ startServer().catch(async () => {
   );
 
   try {
+    await stopMessageStream?.();
     await disconnectDatabase();
   } catch {
     console.error('Database shutdown failed');

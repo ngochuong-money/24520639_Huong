@@ -108,3 +108,21 @@
 - Root cause: Used a frontend-root-relative path with the backend working directory.
 - Corrected diff: Ran the commit command from Lab05_HW; no incorrect files were staged or committed.
 - Verification evidence: Contract commit a05fb69 preceded the Message API implementation and the expected TDD failures.
+
+## TASK7-001
+
+- Task: Publish MongoDB inserts through Pusher.
+- Failure prompt: Implement the Change Stream worker and verify live delivery between two sessions.
+- Observed failure: Private subscriptions connected, but the peer did not receive the first message. The worker repeatedly reported an interruption.
+- Root cause: Mongoose 8 Model.watch() returns a wrapper without Symbol.asyncIterator, while the supplied worker used for-await iteration. The initial mock returned an async generator and did not expose this incompatibility.
+- Corrected diff: Switched to model.collection.watch(), which returns the native driver cursor; updated the recovery test fixture to match the collection interface.
+- Verification evidence: Publishing/resume tests passed. Two authenticated browser sessions received 20 live messages, with no duplicates and one active Pusher WebSocket each.
+
+## TASK7-002
+
+- Task: Count actual Pusher WebSockets.
+- Failure prompt: Verify one active socket per authenticated session.
+- Observed failure: The first probe counted zero Pusher sockets despite successful private subscriptions.
+- Root cause: URL matching assumed .pusher.com/ and excluded URLs containing an explicit :443 port.
+- Corrected diff: Parsed the URL and matched its hostname instead.
+- Verification evidence: The corrected probe measured one active socket per session and no new sockets across 20 messages or rapid room changes.
