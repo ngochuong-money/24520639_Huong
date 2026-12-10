@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: evidence-hub-24520639-api
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: Lab05_HW
+    buildCommand: npm --prefix server ci --omit=dev
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/v2/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: PUSHER_APP_ID
+        sync: false
+      - key: PUSHER_KEY
+        sync: false
+      - key: PUSHER_SECRET
+        sync: false
+      - key: PUSHER_CLUSTER
+        sync: false
+      - key: VOTER_COOKIE_SECRET
+        generateValue: true
+      - key: VOTER_HASH_SECRET
+        generateValue: true

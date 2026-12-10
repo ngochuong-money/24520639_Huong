@@ -1,9 +1,9 @@
 # Lab 5 Homework
 
-Task 1 sets up React 19, Vite, React Router 7, Express 5 and Mongoose 8.
-Task 2 adds a shared dashboard with independent theme, evidence and chat
-contexts and lazy-loaded routes. Task 6 adds Firebase Google login and
-protected room history/sending. Task 7 adds Pusher realtime chat; WebMCP remains deferred.
+React19/Vite Evidence Hub combines evidence filtering and vertical reels, atomic endorsements, Firebase-authenticated real-time rooms, and three browser WebMCP tools. Agent appeal drafting requires explicit approval in the website dialog. Demo road footage and synthetic HUD values are labeled SIMULATED; original player footage remains unverified.
+
+Repository: https://github.com/ngochuong-money/24520639_Huong (application: `Lab05_HW`).
+Production frontend/backend: **not deployed yet**; publish status and real URLs will be updated after verification.
 
 ## Install
 
@@ -93,8 +93,7 @@ git check-ignore .env server/.env .mongodb/
 git ls-files -- .env server/.env
 ```
 
-The final command must produce no output. Backend tests use Supertest and
-do not require MongoDB. Frontend tests use Vitest, jsdom and Testing Library.
+The final command must produce no output. Backend integration tests use Supertest and an isolated mongodb-memory-server instance. Install MongoDB locally or let the test helper download its binary; the application database is never used. Frontend tests use Vitest, jsdom and Testing Library.
 `test:client` discovers frontend tests only; Node's runner owns backend tests.
 
 ## Task 1 verification
@@ -143,3 +142,44 @@ Consent is enforced by the frontend agent/manual workflow. The backend does not 
 `public/llms.txt` documents actual tools, endpoints, permissions and trust boundaries. `public/robots.txt` discourages private routes; both are copied into dist. They are crawler guidance, not authentication. No deployment domain or sitemap is invented.
 
 Compatibility reference: [Chrome WebMCP API changes](https://developer.chrome.com/docs/ai/webmcp/updates).
+
+Demo reels use the user-provided Samplelib5s/10s360p downloads in `public/videos/demo-01.mp4` and `demo-02.mp4`. Run `npm --prefix server run seed:demo` in development to update the two existing demo records while retaining their IDs and endorsement counts. Source links point to the corresponding Samplelib downloads. Player/stage tags and HUD measurements are simulated and unrelated to this stock footage; these clips do not verify the original Himass/TanVuu evidence requirement.
+
+## Production deployment (Task 10)
+
+Use Node24. Vercel project root: `Lab05_HW`, frameworkVite, build`npm run build`, output`dist`. Set VITE_API_URL to `/api/v2` and the remaining public VITE_* configuration from `.env.example`. Render service settings are in `render.yaml` (Blueprint path`Lab05_HW/render.yaml`): root`Lab05_HW`, build`npm --prefix server ci --omit=dev`, start`npm --prefix server start`, free plan, one process, health`/api/v2/health`.
+
+Before creating the final Vercel deployment, run `node scripts/configure-vercel.mjs ACTUAL_RENDER_HTTPS_ORIGIN` to generate `vercel.json` using the real service URL. Commit that configuration. Its first rewrite proxies `/api/*` to Render; its second provides SPA deep links. Local `vite preview` also proxies `/api` to the local backend for checking a build with relative API URLs.
+
+Use Atlas with database`lab05_homework`, a database user with appropriate access and a network allowlist covering the backend's outbound addresses. Keep Atlas URI, Firebase Admin key, Pusher secret and both random voter secrets only in Render environment variables. Set NODE_ENV=production, TRUST_PROXY_HOPS=1 for Render's immediate edge and CLIENT_URL to the exact final Vercel origin. Verify proxy IP behavior after deployment. Keep credentials out of GitHub and VITE_* variables. Authorize the deployed frontend hostname in Firebase Authentication; do not add a wildcard or put an Admin key on Vercel.
+
+Seed only public evidence/demo records with the existing upsert scripts against the explicitly selected Atlas homework database. Demo seeding is development-only: use a separate one-off local seed process with NODE_ENV=development, never change the live production server to development. Existing local private messages, drafts and signatures are not migrated implicitly.
+
+Free Render instances may sleep; the first request can be slow. Evidence rate limits and Change Stream resume state are process-local. Run one backend instance; multi-instance coordination is outside this homework. A fetch cancelled after submission cannot roll back a committed draft.
+
+Before calling delivery complete, verify the published URL, refresh `/reels`/`/copilot`/`/chat` directly, Firebase login, signed visitor cookie/endorsement, live room isolation, all three WebMCP tools with approval/denial, and secret protection. `llms.txt`/`robots.txt` are discovery guidance rather than access control. The user captures submission screenshots; no screenshot files are generated by this workflow.
+
+## Code and contract references
+
+The following two-column map supports the Slides30-32 code discussion. The original slide pages were not supplied, so slide-specific labels must be cross-checked against the course handout.
+
+| Contract / requirement | Implementation |
+| --- | --- |
+| Pure reducers, split contexts, derived pagination | `src/context/AppProvider.jsx`, `src/context/appReducer.js`, `src/utils/evidencePagination.js` |
+| Vertical reel ownership and telemetry | `src/hooks/useReelPlayback.js`, `src/components/ReelCard.jsx`, `src/components/RecoilTelemetryHud.jsx` |
+| Atomic idempotent endorsement | `server/services/endorsementService.js`, `server/models/AppealSignature.js` |
+| Authenticated messages and Change Stream events | `server/middleware/verifyFirebaseToken.js`, `server/routes/messageRoutes.js`, `server/services/messageChangeStream.js`, `docs/EVENT_CONTRACT.md` |
+| One socket, active room, cancellation and deduplication | `src/hooks/useRealtimeRoom.js`, `src/config/pusher.js`, `src/context/chatReducer.js` |
+| Read-only tool validation and provenance | `src/services/evidenceToolkit.js`, `src/webmcp/evidenceTools.js`, `docs/WEBMCP_CONTRACT.md` |
+| Approval before one private draft | `src/webmcp/appealTool.js`, `src/hooks/useAppealConsent.js`, `src/services/appealService.js`, `server/services/appealService.js` |
+| API validation, production routing, configuration | `docs/API_CONTRACT.md`, `server/app.js`, `render.yaml`, `scripts/configure-vercel.mjs` |
+
+## Local final QA status
+
+Production-build Lighthouse checks on `/reels`, `/copilot` and `/chat` measured Accessibility100 and Best Practices100 each. Nu HTML validation passed for all three rendered pages after removing redundant aria-disabled from the disabled Review button. Dark/light layouts were checked at375/768/1440px without horizontal overflow; accessibility landmarks/headings were present. The brand touch area was increased to44px and result links reserve44px.
+
+On this Chrome158 machine, a360-frame Reels scrolling sample after media loading measured average16.99ms, p9517ms and maximum66.6ms (two intervals above33.4ms). A cold sample measured18.56ms average with a283.2ms outlier. This supports the60fps interaction target after loading, not a guarantee of constant60fps on all hardware/networks. Original evidence footage remains pending under Task3. Online deployment/Atlas connectivity and production user-flow checks are still pending.
+
+Backend audit still reports the MongoDB6/Mongoose8 advisory chain. The deployment keeps the assignment's Mongoose8: production rejects SRV URIs, requires TLS and rejects timeoutMS. These apply the advisory's documented workarounds (explicit hosts, no experimental timeoutMS); they do not make npm audit report zero. Before uploading server/.env.production, run `node server/scripts/configure-atlas.js` to resolve and strictly validate the configured Atlas targets into an explicit-host URI without printing credentials. The backend never passes timeoutMS in client/db/collection options.
+
+Final local checks:50 backend tests and111 frontend tests passed, plus one focused production-URI guard test after the database security review; ESLint and the production build passed. Frontend Firebase was updated to13.5.0 and its npm audit reported zero vulnerabilities. The backend advisory workarounds above remain necessary under the assignment's Mongoose8 constraint. Production deployment is not yet verified.

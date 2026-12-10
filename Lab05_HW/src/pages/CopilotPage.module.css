@@ -236,3 +236,5 @@
 .appealForm { display: grid; gap: 12px; min-width: 0; }
 .appealForm textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 120px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
 .appealForm textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.results a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -33,7 +33,7 @@ async function startServer() {
   getPusher();
   stopMessageStream = startMessageChangeStream();
 
-  const server = app.listen(port, () => {
+  const server = app.listen(port, '0.0.0.0', () => {
     console.info(`Server running at http://localhost:${port}`);
   });
 

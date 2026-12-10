@@ -46,7 +46,7 @@ export default [
     },
   },
   {
-    files: ['server/**/*.js', 'shared/**/*.js', 'vite.config.js'],
+    files: ['server/**/*.js', 'shared/**/*.js', 'scripts/**/*.mjs', 'vite.config.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: globals.node,

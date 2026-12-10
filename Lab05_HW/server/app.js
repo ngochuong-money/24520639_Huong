@@ -11,6 +11,11 @@ import { initializeVoterSession, requireTrustedOrigin } from './middleware/voter
 const app = express();
 
 app.disable('x-powered-by');
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (!Number.isInteger(proxyHops) || proxyHops < 0 || proxyHops > 5) {
+  throw new Error('TRUST_PROXY_HOPS must be an integer from0 to5');
+}
+app.set('trust proxy', proxyHops);
 
 app.use(
   cors({

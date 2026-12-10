@@ -152,3 +152,19 @@
 - Root cause: Treated a historical draft interface as an implemented browser capability. WebMCP PR205 explicitly states the removed interface was not implemented at removal.
 - Corrected diff: After the user authorized the alternative, current native execution now waits for the website's explicit approval dialog; an actual legacy callback is used only when present. Updated contracts, UI, discovery and verification wording without fabricating a native consent client.
 - Verification evidence: Real Chrome158 executeTool: Approve one POST/one draft; Deny/Escape/logout/unauthorized zero additional writes. Focused tests, lint and build passed. Reference: https://github.com/webmachinelearning/webmcp/pull/205
+
+## TASK10-001
+
+- Task: Verify final HTML and preview behavior.
+- Observed failure: An initial preview on5174 failed CORS against the5173 client configuration, and Nu found aria-disabled on a disabled Review button.
+- Root cause: Preview used the wrong configured origin; the form emitted both native disabled and aria-disabled=false. The online Nu recheck later returned a browser challenge and could not be parsed as JSON.
+- Corrected diff: Used the production build on the configured5173 origin, emitted aria-disabled only for an enabled pending button, and ran the official Nu jar locally via stdin. Read the jar's actual CLI help and used '-' instead of the initially assumed unsupported --stdin option.
+- Verification evidence: Lighthouse100/100 Accessibility/Best Practices on all three pages; local Nu returned zero messages for each page after the HTML correction.
+
+## TASK10-002
+
+- Task: Keep hosting login browser available.
+- Observed failure: A browser inspection disconnected/closed the isolated deployment window, and dashboard URLs alone did not transfer authentication from the user's regular Chrome tabs.
+- Root cause: Assumed an attached automation session could be closed without affecting the shared browser, and initially conflated dashboard links with an authenticated accessible session.
+- Corrected workflow: Reopened the isolated session; honored the user's preference to operate their own authenticated tabs with exact deployment instructions. No personal Chrome profile or login cookies were copied.
+- Verification evidence: No hosting deployment is claimed until actual service URLs and online flows are verified.

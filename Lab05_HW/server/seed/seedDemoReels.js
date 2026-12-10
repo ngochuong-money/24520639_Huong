@@ -21,10 +21,11 @@ async function seedDemoReels() {
     const records = [
       {
         evidenceKey: 'demo-reel-01',
-        title: 'SIMULATED — Playback test 01',
+        title: 'SIMULATED — Samplelib road clip (5s)',
         playerTag: 'Himass',
         stage: 'Day 1',
         videoUrl: '/videos/demo-01.mp4',
+        sourceUrl: 'https://samplelib.com/mp4/sample-5s-360p.mp4',
         fps: 60,
         verticalRecoilDeg: 0.42,
         syncOffsetMs: 12,
@@ -32,10 +33,11 @@ async function seedDemoReels() {
       },
       {
         evidenceKey: 'demo-reel-02',
-        title: 'SIMULATED — Playback test 02',
+        title: 'SIMULATED — Samplelib traffic clip (10s)',
         playerTag: 'TanVuu',
         stage: 'Day 2',
         videoUrl: '/videos/demo-02.mp4',
+        sourceUrl: 'https://samplelib.com/mp4/sample-10s-360p.mp4',
         fps: 60,
         verticalRecoilDeg: 0.85,
         syncOffsetMs: 65,
@@ -51,11 +53,10 @@ async function seedDemoReels() {
             ...record,
             captionsUrl: '/videos/demo-captions.vtt',
             description:
-              'Development fixture only. Not actual player footage.',
+              'Samplelib stock footage for playback demos. Player/stage tags and HUD measurements are simulated; not actual Himass/TanVuu footage.',
             verificationStatus: 'simulated',
             measurementMethod:
-              'Synthetic values for interface testing',
-            sourceUrl: 'https://example.com/',
+              'Synthetic HUD values for interface testing; unrelated to the sample footage or real players',
             banTimeline: [],
           },
           $setOnInsert: {

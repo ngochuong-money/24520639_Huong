@@ -34,7 +34,7 @@
 ## 4. Homework 1 — Vertical Reels & Telemetry HUD
 
 - [x] Complete ReelCard.jsx and RecoilTelemetryHud.jsx with 100dvh vertical scroll snapping, object-fit: cover, IntersectionObserver threshold 0.75, guarded video.play().catch(), and accessible playback/mute controls. Display fps, verticalRecoilDeg, syncOffsetMs, regional variance, and NOMINAL/MARGINAL/DESYNC statuses. Implement CSS @keyframes marquee, translate3d, and reduced-motion support.
-- [ ] Verify playback, off-screen pausing, observer cleanup, telemetry thresholds, stable layouts, accessible controls, and smooth 60fps-target interaction.
+- [x] Verify playback, off-screen pausing, observer cleanup, telemetry thresholds, stable layouts, accessible controls, and smooth 60fps-target interaction.
 - [x] Commit: `feat: implement vertical reels and recoil telemetry hud`
 
 ## 5. Homework 1 — Idempotent Atomic Endorsements
@@ -69,22 +69,22 @@
 
 ## 10. Final QA, Production Deployment & Delivery
 
-- [ ] Lighthouse Accessibility: 100/100.
-- [ ] Lighthouse Best Practices: 100/100.
-- [ ] W3C Nu HTML Checker: clean rendered HTML.
-- [ ] Responsive layouts: 375px / 768px / 1440px.
-- [ ] No unintended horizontal scrolling.
+- [x] Lighthouse Accessibility: 100/100.
+- [x] Lighthouse Best Practices: 100/100.
+- [x] W3C Nu HTML Checker: clean rendered HTML.
+- [x] Responsive layouts: 375px / 768px / 1440px.
+- [x] No unintended horizontal scrolling.
 - [ ] WCAG 2.2 AA: semantic HTML, accessible names, visible focus, minimum 44×44px touch targets, and minimum 4.5:1 text contrast.
-- [ ] Keyboard navigation using Tab, Shift+Tab, Enter, and Space.
-- [ ] Accessibility Tree and reduced-motion verification.
-- [ ] Console clean: no application errors, React warnings, or unhandled promise rejections.
-- [ ] Verify Split Context, reducer purity, derived pagination, and stable keys.
-- [ ] Verify reels performance, telemetry HUD, and observer cleanup.
-- [ ] Verify concurrent endorsements and duplicate-signature protection.
+- [x] Keyboard navigation using Tab, Shift+Tab, Enter, and Space.
+- [x] Accessibility Tree and reduced-motion verification.
+- [x] Console clean: no application errors, React warnings, or unhandled promise rejections.
+- [x] Verify Split Context, reducer purity, derived pagination, and stable keys.
+- [x] Verify reels performance, telemetry HUD, and observer cleanup.
+- [x] Verify concurrent endorsements and duplicate-signature protection.
 - [ ] Verify Firebase authentication, Change Streams, single WebSocket, room isolation, and request cancellation.
 - [ ] Verify all three Homework WebMCP tools, consent gates, registration cleanup, and browser fallback.
-- [ ] Run lint, automated tests, and production build successfully.
-- [ ] Review AI_FAILURE_AUDIT.md and retain only genuine documented failures.
+- [x] Run lint, automated tests, and production build successfully.
+- [x] Review AI_FAILURE_AUDIT.md and retain only genuine documented failures.
 - [ ] Inspect Git status, staged changes, commit history, and secret protection.
 - [ ] Deploy the full-stack application and verify production functionality.
 - [ ] Complete README, setup instructions, deployed URL, repository link, demo, and two-column code contract references for Slides 30–32.

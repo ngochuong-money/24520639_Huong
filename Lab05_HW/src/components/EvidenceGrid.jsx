@@ -35,7 +35,7 @@ function EvidenceCard({ reel }) {
         ) : (
           <>
             <Film size={40} aria-hidden="true" />
-            <span>Clip unavailable</span>
+            <span>{reel.videoUrl ? 'Video available in Reels' : 'Clip unavailable'}</span>
           </>
         )}
       </div>

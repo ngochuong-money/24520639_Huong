@@ -11,6 +11,7 @@ export default function AppealDraftForm({ reelId, requestConsent }) {
   const request = useRef(null);
   const review = useMemo(() => createAppealOperation({ requestConsent }), [requestConsent]);
   const valid = appealInputSchema.safeParse({ reelId, verifiedData: text }).success;
+  const reviewDisabled = !user || loading || !valid;
   useEffect(() => () => request.current?.abort(), []);
   async function submit(event) {
     event.preventDefault();
@@ -37,7 +38,7 @@ export default function AppealDraftForm({ reelId, requestConsent }) {
           value={text} onChange={event => { setText(event.target.value); setFeedback(''); }}
           disabled={loading || !user || saving} aria-describedby="appeal-help" required />
         <p id="appeal-help">20-2000 characters. Review the exact normalized text before saving. Proposed text is not automatically verified evidence.</p>
-        <button type="submit" className={styles.analyzeButton} disabled={!user || loading || !valid} aria-disabled={saving}>
+        <button type="submit" className={styles.analyzeButton} disabled={reviewDisabled} aria-disabled={!reviewDisabled && saving ? true : undefined}>
           {saving ? 'Review in progress...' : 'Review draft'}
         </button>
       </form>
