@@ -81,11 +81,11 @@
 - [x] Verify Split Context, reducer purity, derived pagination, and stable keys.
 - [x] Verify reels performance, telemetry HUD, and observer cleanup.
 - [x] Verify concurrent endorsements and duplicate-signature protection.
-- [ ] Verify Firebase authentication, Change Streams, single WebSocket, room isolation, and request cancellation.
-- [ ] Verify all three Homework WebMCP tools, consent gates, registration cleanup, and browser fallback.
+- [x] Verify Firebase authentication, Change Streams, single WebSocket, room isolation, and request cancellation.
+- [x] Verify all three Homework WebMCP tools, consent gates, registration cleanup, and browser fallback.
 - [x] Run lint, automated tests, and production build successfully.
 - [x] Review AI_FAILURE_AUDIT.md and retain only genuine documented failures.
 - [x] Inspect Git status, staged changes, commit history, and secret protection.
-- [ ] Deploy the full-stack application and verify production functionality.
+- [x] Deploy the full-stack application and verify production functionality.
 - [ ] Complete README, setup instructions, deployed URL, repository link, demo, and two-column code contract references for Slides 30–32.
 - [ ] Commit: `chore: finalize quality checks deployment and documentation`
