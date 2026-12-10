@@ -339,3 +339,11 @@ Server derives authorId from verified UID; status is always DRAFT. Verify eviden
 Consent is enforced by the frontend agent workflow, not independently attested to the server. A directly authenticated API client can create its own draft. Client cancellation after POST may not undo a committed write; uncertain results must not trigger blind retries with new operation keys.
 
 Task 9 compatibility revision: current native WebMCP execution may request explicit approval directly through the application dialog. The API payload, Firebase authentication, idempotency and frontend-only consent boundary above remain unchanged.
+
+## Task 10: Production routing
+
+Serve the frontend on Vercel and Express on Render, using an Atlas replica set. Frontend API calls use same-origin `/api/v2`; Vercel forwards `/api/:path*` to the configured Render HTTPS origin before SPA fallback. This preserves the existing HttpOnly Secure SameSite=Lax visitor cookie and does not require third-party cookies. CLIENT_URL must equal the final frontend origin; Firebase must authorize that domain. Pusher sockets continue connecting directly to Pusher.
+
+Render reads PORT and binds0.0.0.0. TRUST_PROXY_HOPS explicitly configures the trusted proxy hop count (default0); use1 for Render's immediate edge and verify forwarded IP behavior after deployment. Evidence rate limiting stays100/IP/minute in one process. Never set unrestricted trust proxy or enable wildcard credentialed CORS. No new API routes or anonymous mutation privileges.
+
+Production secrets live only in hosting environment settings. Atlas seeding uses the explicit lab05_homework database and only the existing public evidence/demo upserts; local private chats, drafts and signatures are not uploaded implicitly. Demo footage/HUD remain labeled simulated. Deploy verification must record actual URLs and results; do not claim deployment or original evidence verification before it occurs.
