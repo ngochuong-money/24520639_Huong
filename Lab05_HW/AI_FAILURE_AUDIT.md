@@ -126,3 +126,21 @@
 - Root cause: URL matching assumed .pusher.com/ and excluded URLs containing an explicit :443 port.
 - Corrected diff: Parsed the URL and matched its hostname instead.
 - Verification evidence: The corrected probe measured one active socket per session and no new sockets across 20 messages or rapid room changes.
+
+## TASK8-001
+
+- Task: Adapt supplied Task 8 example code.
+- Failure prompt: Extract sample code from the pasted instructions.
+- Observed failure: The extraction initially included explanatory prose in a test file and failed to create a missing services directory; tests could not load.
+- Root cause: Used non-ASCII shell delimiters and overly broad text boundaries without validating extracted code.
+- Corrected diff: Used explicit code boundaries, created directories first and checked extracted tails. No intentional TDD failure is included in this entry.
+- Verification evidence: Toolkit/registry tests and ESLint passed after correction.
+
+## TASK8-002
+
+- Task: Verify read API and native registration cleanup.
+- Failure prompt: Run focused API and Chrome smoke checks.
+- Observed failure: Existing API tests returned 500 when invoked from the frontend root; a browser probe observed two tools immediately after the URL changed.
+- Root cause: Backend tests loaded dotenv from the wrong working directory; browser probe checked the URL before React committed the destination and ran cleanup.
+- Corrected diff: Ran backend tests through the server npm script and waited for the destination heading plus the native tool list to settle.
+- Verification evidence: Backend evidence checks passed; real native getTools() returned zero after route unmount. No application workaround or delayed cleanup was added.

@@ -6,7 +6,24 @@ import EvidenceReel from '../models/EvidenceReel.js';
 import { requireTrustedOrigin, requireVoterIdentity } from '../middleware/voterIdentity.js';
 import { endorseReel, EndorsementError } from '../services/endorsementService.js';
 
+import { evidenceRateLimiter } from '../middleware/evidenceRateLimiter.js';
+
 const router = Router();
+// Run before router.param validation, sharing one quota across all read routes.
+router.use((req, res, next) => {
+  if (['GET', 'HEAD'].includes(req.method) && (
+    req.path === '/' || /^\/[^/]+\/(telemetry|ban-timeline)\/?$/i.test(req.path)
+  )) return evidenceRateLimiter(req, res, next);
+  next();
+});
+
+function provenance(reel) {
+  return {
+    sourceUrl: reel.sourceUrl,
+    measurementMethod: reel.measurementMethod,
+    verificationStatus: reel.verificationStatus,
+  };
+}
 
 const filterSchema = z.object({
   player: z.enum(['Himass', 'TanVuu']).optional(),
@@ -89,6 +106,9 @@ router.get('/:id/telemetry', async (req, res, next) => {
       success: true,
       data: {
         reelId: reel._id,
+        playerTag: reel.playerTag,
+        title: reel.title,
+        provenance: provenance(reel),
         fps: reel.fps,
         verticalRecoilDeg: reel.verticalRecoilDeg,
         syncOffsetMs: reel.syncOffsetMs,
@@ -124,6 +144,12 @@ router.get('/:id/ban-timeline', async (req, res, next) => {
     return res.json({
       success: true,
       data: timeline,
+      meta: {
+        reelId: reel._id,
+        evidenceTimestamp: reel.evidenceTimestamp ?? null,
+        verificationStatus: reel.verificationStatus,
+        provenance: provenance(reel),
+      },
     });
   } catch (error) {
     next(error);

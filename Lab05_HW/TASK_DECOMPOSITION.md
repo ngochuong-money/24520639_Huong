@@ -57,9 +57,9 @@
 
 ## 8. Homework 2 — WebMCP Read-Only Tools
 
-- [ ] Implement the browser-native WebMCP registry with queryEvidenceTelemetry and compareBanTimeline using readOnlyHint: true, strict input schemas, structured outputs, validated evidence APIs, and 100 requests/minute rate limiting. Integrate an accessible human-facing evidence analysis interface. Feature-detect navigator.modelContext and clean up tool registrations on unmount.
-- [ ] Verify tool outputs, timeline comparisons, malformed input rejection, rate limits, registration cleanup, and unsupported-browser fallback.
-- [ ] Commit: `feat: implement readonly webmcp evidence toolkit`
+- [x] Implement the browser-native WebMCP registry with queryEvidenceTelemetry and compareBanTimeline using readOnlyHint: true, strict input schemas, structured outputs, validated evidence APIs, and 100 requests/minute rate limiting. Integrate an accessible human-facing evidence analysis interface. Feature-detect navigator.modelContext and clean up tool registrations on unmount.
+- [x] Verify tool outputs, timeline comparisons, malformed input rejection, rate limits, registration cleanup, and unsupported-browser fallback.
+- [x] Commit: `feat: implement readonly webmcp evidence toolkit`
 
 ## 9. Homework 2 — Agentic Consent & Discovery
 

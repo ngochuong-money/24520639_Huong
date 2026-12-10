@@ -113,3 +113,15 @@ do not require MongoDB. Frontend tests use Vitest, jsdom and Testing Library.
 The four documents in `docs/` define the proposed API, state, event and
 WebMCP interfaces. Their feature endpoints and tools are not implemented
 by this setup task.
+
+## Read-only Evidence Copilot (Task 8)
+
+Open `/copilot`, choose an evidence record and analyze telemetry or compare the ban timeline. Both the human interface and native agent tools share the same validated GET-only toolkit. Simulated/unverified labels and source URLs are retained; absent measurements display Unavailable. Capture time is stored separately as nullable evidenceTimestamp, never inferred from database createdAt. Existing records without capture time compare as UNKNOWN.
+
+For native tools, use a compatible Chrome build and enable `chrome://flags/#enable-webmcp-testing` locally, then relaunch. The page detects document.modelContext with navigator.modelContext fallback, and registers only queryEvidenceTelemetry and compareBanTimeline while Copilot is mounted. No OpenAI key or chatbot service is needed. Browsers without WebMCP retain manual analysis. Registration failure also leaves manual analysis available.
+
+Chrome 158 local native getTools()/executeTool() checks used the experimental WebMCP flag; ordinary Chrome used the manual fallback. Unit-test stubs verify legacy registration/race handling, not actual legacy browser support. Origin-trial enrollment and production deployment are deferred to deployment work.
+
+The three evidence GET endpoints share 100 requests/minute/IP. Rate-limit storage is process-local; configure a trusted proxy and shared store according to the actual hosting topology when deploying multiple instances.
+
+API compatibility and native API changes: [Chrome WebMCP updates](https://developer.chrome.com/docs/ai/webmcp/updates), [local setup](https://developer.chrome.com/docs/ai/webmcp#local-webmcp).

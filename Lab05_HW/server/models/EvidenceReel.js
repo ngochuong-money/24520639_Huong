@@ -99,6 +99,7 @@ const evidenceReelSchema = new Schema(
       required: true,
       validate: isHttpsUrl,
     },
+    evidenceTimestamp: { type: Date, default: null },
     fps: {
       type: Number,
       min: 0,
