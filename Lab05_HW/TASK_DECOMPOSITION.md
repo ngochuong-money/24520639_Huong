@@ -85,7 +85,7 @@
 - [ ] Verify all three Homework WebMCP tools, consent gates, registration cleanup, and browser fallback.
 - [x] Run lint, automated tests, and production build successfully.
 - [x] Review AI_FAILURE_AUDIT.md and retain only genuine documented failures.
-- [ ] Inspect Git status, staged changes, commit history, and secret protection.
+- [x] Inspect Git status, staged changes, commit history, and secret protection.
 - [ ] Deploy the full-stack application and verify production functionality.
 - [ ] Complete README, setup instructions, deployed URL, repository link, demo, and two-column code contract references for Slides 30–32.
 - [ ] Commit: `chore: finalize quality checks deployment and documentation`

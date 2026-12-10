@@ -168,3 +168,11 @@
 - Root cause: Assumed an attached automation session could be closed without affecting the shared browser, and initially conflated dashboard links with an authenticated accessible session.
 - Corrected workflow: Reopened the isolated session; honored the user's preference to operate their own authenticated tabs with exact deployment instructions. No personal Chrome profile or login cookies were copied.
 - Verification evidence: No hosting deployment is claimed until actual service URLs and online flows are verified.
+
+## TASK10-003
+
+- Task: Scan the final QA checkpoint for committed credentials.
+- Observed failure: The scanner first treated the public localhost MongoDB example as a secret, then exceeded the child-process output limit while reading an MP4. The checkpoint commit ran before the corrected scan completed.
+- Root cause: Included credential-free local connection strings in the sensitive-value set, skipped binary files only after reading them, and did not gate the commit on successful scan output.
+- Corrected workflow: Selected credential-bearing MongoDB URIs only, skipped known media before reading content and scanned the exact committed HEAD text with an explicit buffer limit before any push.
+- Verification evidence: All28 checkpoint paths were inside Lab05_HW; all26 text files passed the credential/private-key scan. The two remaining files were the known Samplelib demo videos. No private environment files were tracked and nothing was pushed.
