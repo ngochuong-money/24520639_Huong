@@ -180,6 +180,7 @@ Do not merge changes with failing mandatory CI checks.
 ## 15. Toolchain Notes
 
 - TypeScript is pinned to `~6.0.3`: TypeScript 7 (native) has no JavaScript compiler API, and typescript-eslint supports TypeScript `<6.1`.
+- CI and local development use Node.js 24 (npm 11): lock files are written by npm 11, and npm 10 (Node 22) rejects them in `npm ci`.
 - The client runs both ESLint (`eslint.config.js`, React Hooks rules on) and oxlint.
 - Verified SDK versions: @modelcontextprotocol/server 2.5.0 (v2; never fall back to v1 `@modelcontextprotocol/sdk`), ai 7.1.5, @ai-sdk/mcp 2.0.115, @playwright/mcp 0.0.87, chrome-devtools-mcp 1.16.0.
 
