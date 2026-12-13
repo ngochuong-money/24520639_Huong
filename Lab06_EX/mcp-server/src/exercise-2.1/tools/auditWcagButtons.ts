@@ -1,5 +1,5 @@
-// TypeScript 7 (native) has no JS compiler API; typescript6 is an npm alias of typescript@6.
-import ts from "typescript6";
+// Runtime dependency: typescript@6 provides the JS compiler API (TypeScript 7 does not).
+import ts from "typescript";
 
 import type { AuditFinding, AuditInput, AuditOutput } from "../schemas/audit.schema.js";
 

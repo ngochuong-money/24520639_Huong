@@ -1,5 +1,17 @@
 # AI_FAILURE_AUDIT.md
 
+## Purpose
+
+This document records genuine failures introduced by AI-generated implementations,
+guides or verification scripts during Lab 5 and Lab 6 development. Lab 6 entries start
+at `LAB06-`.
+
+Each entry records the original prompt, the faulty AI output and observed failure,
+the root cause, the verified correction and the evidence.
+
+Synthetic test fixtures and intentional failing tests (the "Fail Test" step of
+Contract → Fail Test → Implement → Refactor) are excluded.
+
 ## BACKEND-SETUP-001
 
 - Task: Initialize the backend package in `server/`.
@@ -261,3 +273,31 @@
 - Root cause: The verification script's pageId regex expected "N: http://..." but list_pages prints "N: EvidenceHub — Lab 6 (http://...)", so it fell back to page 1 (about:blank). Product code was not involved: the agent reads pageId from list_pages itself.
 - Corrected workflow: Matched the actual list_pages format and selected pageId 2.
 - Verification evidence: The rerun traced http://localhost:5173/ (LCP 1041 ms, CLS 0.00, lab/dev mode), listed 31 network requests (all 200/304) and 4 console messages. INP is reported as not measured.
+
+
+## LAB06-TASK10-001
+
+- Task: Add ESLint quality gates for client, server and mcp-server.
+- Failure prompt: Install eslint, @eslint/js, typescript-eslint and globals and lint all packages, as written in the supplied AI-generated Task 10 guide.
+- Faulty output: The guide assumed typescript-eslint works with the installed TypeScript. The packages used typescript@7.0.2, but typescript-eslint@8.75.0 declares the peer range `typescript >=4.8.4 <6.1.0`. TypeScript 7 also has no JavaScript compiler API (see LAB06-TASK8-001), which the typescript-eslint parser needs.
+- Root cause: No check of the installed TypeScript major version against the linter's peer dependency range.
+- Corrected diff: Pin typescript to ~6.0.3 in all three packages. This lets mcp-server import `typescript` directly and drop the `typescript6` alias. Keep strict mode and all tsconfig options unchanged. The only rule option added is `no-namespace` with `allowDeclarations: true`, for the Express `declare global` augmentation.
+- Verification evidence: typecheck, ESLint, Vitest (54/42/46) and builds pass in all three packages. Server gates also pass in a clean copy installed with `npm ci` and no .env file.
+
+## LAB06-TASK10-002
+
+- Task: Run the new Playwright E2E suite against the developer's running Vite server.
+- Failure prompt: Implement the Career, QA Agent and Media pages, then run `playwright test`.
+- Faulty output: The new page files were written with shell redirection while the user's Vite dev server was running. Vite cached an empty transform of CareerPage.tsx (sourcesContent ""), so the app failed with "does not provide an export named 'default'". 25 E2E tests then failed, because `main` never rendered.
+- Root cause: Overwriting through redirection truncates the file before writing. The dev server's watcher transformed the empty intermediate file and served it from cache.
+- Corrected workflow: Confirmed the source was correct (production build passed, and `?t=1` served the export), then touched the new files so Vite re-transformed them. No code change and no server restart were needed.
+- Verification evidence: All 25 Playwright tests passed afterwards: feed, routes, keyboard, 12 responsive, 5 axe and console.
+
+## LAB06-TASK10-003
+
+- Task: Simulate CI (clean checkout, `npm ci`, no .env) for the server package.
+- Failure prompt: Verify the server gates do not depend on local environment files.
+- Faulty output: The first simulation reported typecheck and build failures (tsc printed its help text).
+- Root cause: The simulation's `git archive HEAD:<path>` ran with a repository-relative path from a subdirectory, extracted nothing, and left the copy without tsconfig.json. It was a verification-script error, not a project defect: server/tsconfig.json is tracked.
+- Corrected workflow: Re-ran `git archive HEAD` from inside the package directory, so the copy included tsconfig.json.
+- Verification evidence: The corrected clean copy passed typecheck, lint, 42 tests and build.
