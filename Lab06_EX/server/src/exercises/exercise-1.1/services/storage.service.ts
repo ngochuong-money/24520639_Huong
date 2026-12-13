@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import {
+  GetObjectCommand,
   PutObjectCommand,
   HeadObjectCommand,
   CopyObjectCommand,
@@ -32,15 +33,9 @@ import {
   MediaUpload,
 } from "../models/MediaUpload.js";
 
-export class MediaStorageError extends Error {
-  constructor(
-    message: string,
-    public readonly statusCode: number
-  ) {
-    super(message);
-    this.name = "MediaStorageError";
-  }
-}
+import { MediaStorageError } from "../utils/storage.error.js";
+export { MediaStorageError } from "../utils/storage.error.js";
+import { validateImageContent } from "../../exercise-1.2/utils/imageValidation.js";
 
 function requireUid(uid: string) {
   if (!uid.trim()) {
@@ -198,6 +193,28 @@ export async function completeMediaUpload(
       400
     );
   }
+
+  const pendingObject = await client.send(new GetObjectCommand({
+    Bucket: config.R2_BUCKET_NAME,
+    Key: pendingKey,
+    IfMatch: uploadedObject.ETag,
+  }));
+  if (!pendingObject.Body) {
+    throw new MediaStorageError("Uploaded object is empty.", 400);
+  }
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  for await (const chunk of pendingObject.Body.transformToWebStream()) {
+    totalBytes += chunk.byteLength;
+    if (totalBytes > upload.size) {
+      throw new MediaStorageError("Uploaded object exceeds declared size.", 400);
+    }
+    chunks.push(Buffer.from(chunk));
+  }
+  if (totalBytes !== upload.size) {
+    throw new MediaStorageError("Uploaded object size mismatch.", 400);
+  }
+  await validateImageContent(Buffer.concat(chunks), upload.mimeType);
 
   const copySource = [
     config.R2_BUCKET_NAME,

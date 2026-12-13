@@ -27,10 +27,11 @@ vi.mock("../config/r2.config.js", async () => {
 });
 
 const uploadId = "00000000-0000-4000-8000-000000000001";
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=", "base64");
 function pendingUpload() {
   return {
     uploadId, authorUid: "owner", objectKey: createObjectKey("owner", "image/png"),
-    mimeType: "image/png", size: 3, status: "pending",
+    mimeType: "image/png", size: png.length, status: "pending",
     expiresAt: new Date(Date.now() + 300_000),
   };
 }
@@ -78,11 +79,14 @@ describe("Storage service boundaries", () => {
 
   it("copies the inspected version and verifies the final object before completion", async () => {
     const upload = pendingUpload();
-    const head = { ContentType: "image/png", ContentLength: 3, ETag: '"etag"' };
+    const head = { ContentType: "image/png", ContentLength: png.length, ETag: '"etag"' };
     mocks.findOne.mockResolvedValue(upload);
-    mocks.send.mockResolvedValueOnce(head).mockResolvedValueOnce({}).mockResolvedValueOnce(head);
+    mocks.send.mockResolvedValueOnce(head)
+      .mockResolvedValueOnce({ Body: { transformToWebStream: () => new Response(png).body } })
+      .mockResolvedValueOnce({}).mockResolvedValueOnce(head);
     const result = await completeMediaUpload("owner", { uploadId });
-    const copy = mocks.send.mock.calls[1]?.[0];
+    expect(mocks.send.mock.calls[1]?.[0].input).toMatchObject({ IfMatch: '"etag"' });
+    const copy = mocks.send.mock.calls[2]?.[0];
     expect(copy).toBeInstanceOf(CopyObjectCommand);
     expect(copy.input).toMatchObject({ Key: upload.objectKey, CopySourceIfMatch: '"etag"' });
     expect(mocks.updateOne).toHaveBeenCalledWith(

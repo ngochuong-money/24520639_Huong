@@ -1,8 +1,8 @@
 # Exercise 1.1 — R2 storage contract
 
-Task 5 supplies storage services and the browser PUT helper. Express routes,
-Firebase middleware and database startup belong to Task 6; form integration and
-progress belong to Sprint 2. No HTTP signing/upload endpoint is enabled here.
+Storage services and the browser PUT helper are integrated with the Exercise 1.2
+API, Firebase middleware and MongoDB startup. Form integration and progress
+belong to Sprint 2. See [API contracts](../exercise-1.2/README.md).
 
 ## Configure R2
 
@@ -18,7 +18,7 @@ progress belong to Sprint 2. No HTTP signing/upload endpoint is enabled here.
    with known URLs, including staging objects in this demo bucket. Production
    needs private staging and controlled distribution of approved media.
 5. Fill these existing entries in the ignored `server/.env`, then restart the
-   server when the Task 6 API is connected:
+   server after configuration changes:
 
 ```dotenv
 R2_ACCOUNT_ID=
@@ -30,7 +30,7 @@ R2_PUBLIC_BASE_URL=
 
 No R2 credentials belong in `VITE_*`, the browser bundle or Git.
 
-## Endpoints reserved for Task 6
+## Media API contracts
 
 Both endpoints require `Authorization: Bearer <Firebase ID token>`. The verified
 token supplies the UID. Bodies are strict JSON; client-supplied `authorUid`,
@@ -64,9 +64,10 @@ They check actual local SDK signing, ownership, metadata rejection, conditional
 copy and binary transport. They do not prove real bucket CORS, R2 upload or
 MongoDB persistence. Missing R2 settings are read lazily, so existing pages run.
 
-HeadObject checks metadata, not image bytes. Binary validation, durable handling
-of concurrent completion, expired staging cleanup and private staging must be
-addressed before production use. These are not claimed as verified here.
+HeadObject checks metadata; Exercise 1.2 also reads the inspected object version
+and validates its binary signature before copying. Full image decoding, durable
+concurrent completion, expired staging cleanup and private staging remain
+production work. These are not claimed as verified here.
 
 References: [presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/),
 [S3 compatibility and conditional copy](https://developers.cloudflare.com/r2/api/s3/api/),

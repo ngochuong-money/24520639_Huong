@@ -66,4 +66,13 @@
 
 - R2 setup and signing/completion contracts: server/src/exercises/exercise-1.1/README.md.
 - Backend npm.cmd run lint reuses the installed client oxlint binary; install both workspaces before running checks.
-- Storage tests mock cloud/database calls. Real R2 and MongoDB verification requires configured credentials and the Task 6?7 integration.
+- Storage tests mock cloud/database calls. Real R2 and MongoDB verification requires configured credentials and the Task 6-7 integration.
+
+
+## Exercise 1.2 API
+
+- Start the server only after MongoDB connects and Post/MediaUpload indexes are ready.
+- Use MONGODB_DB_NAME=lab06_ex to keep Lab6 writes separate from Lab5.
+- Multer is pinned to 2.5.0 and used only for the bounded in-memory avatar endpoint.
+- Direct evidence completion reads and validates image signatures before conditional R2 copy.
+- API contracts and integration scope: server/src/exercises/exercise-1.2/README.md.

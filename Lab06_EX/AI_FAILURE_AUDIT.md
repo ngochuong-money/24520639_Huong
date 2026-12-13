@@ -203,3 +203,12 @@
 - Root cause: Incorrect cwd assumption and an unverified SDK endpoint-layout assumption in the test.
 - Corrected workflow: Move generated files into the intended server/src paths and remove only the empty accidental directories. Assert the actual bucket hostname and pending object path while retaining MIME/length signature and expiration checks.
 - Verification evidence: 16 backend tests and 33 frontend tests pass; strict TypeScript, lint and builds pass. No real cloud upload is claimed without R2 configuration. The intentional missing-utility Fail Test is not counted as an AI failure.
+
+
+## LAB06-R2-CONFIG-001
+
+- Task: Configure and verify the user's R2 credentials.
+- Observed failure: The first live bucket check returned HTTP 403 SignatureDoesNotMatch.
+- Root cause: The secret copied from the screenshot contained a transcription error.
+- Corrected workflow: Replace only the ignored server/.env credential fields using the user's exact text, without printing or committing credential values.
+- Verification evidence: Real bucket access, CORS preflight, presigned PUT, metadata/ETag checks, conditional copy and public image retrieval pass. Both temporary test objects were deleted.

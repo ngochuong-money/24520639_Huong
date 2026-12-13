@@ -48,13 +48,13 @@
 - [x] Basic local checks: 16 backend and 33 frontend tests PASS; TypeScript, oxlint and builds PASS. Local SDK signing includes Content-Type and Content-Length. Service and transport checks use mocks.
 - [x] Commit: `feat: implement presigned cloud media storage`
 
-R2 setup is waiting for the user to create the bucket and credentials. Real cloud upload/CORS and MongoDB persistence are not verified. Setup and API contracts: `server/src/exercises/exercise-1.1/README.md`. npm audit reports 2 critical entries in the inherited Mongoose 8/MongoDB driver dependency; the proposed Mongoose 9 upgrade conflicts with the lab version requirement.
+R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigned PUT, MIME/size/ETag verification, conditional copy and public image retrieval. Both temporary test objects were deleted. Express/Firebase integration and MongoDB persistence passed in Task 6; form/progress integration remains for Sprint 2. Setup and API contracts: `server/src/exercises/exercise-1.1/README.md`. npm audit reports 2 critical entries in the inherited Mongoose 8/MongoDB driver dependency; the proposed Mongoose 9 upgrade conflicts with the lab version requirement.
 
 ## 6. Exercise 1.2 — Express 5 Signing API & Media Security
 
-- [ ] Implement Express 5 async error handling, Mongoose 8 Post schema with authorUid, mediaUrl, caption, timestamps, and compound indexes. Build authenticated POST /api/v2/media/sign and POST /api/v2/posts with Firebase Bearer token verification and Zod validation. Restrict uploads to JPEG, PNG, and WebP, maximum 5 MB, signed ContentType, and presigned URL expiration <= 300 seconds where applicable. For avatar proxy uploads, enforce the Lab-specified secure Multer version, 5 MB limit, and binary magic-byte validation.
-- [ ] Verify HTTP 400 for invalid MIME types or oversized requests, HTTP 401 for invalid authentication, signing expiration, actual file-content validation, secure metadata persistence, and centralized error handling.
-- [ ] Commit: `feat: implement secure express media APIs`
+- [x] Implement Express 5 async error handling, Mongoose 8 Post schema with authorUid, mediaUrl, caption, timestamps, and compound indexes. Build authenticated POST /api/v2/media/sign and POST /api/v2/posts with Firebase Bearer token verification and Zod validation. Restrict uploads to JPEG, PNG, and WebP, maximum 5 MB, signed ContentType, and presigned URL expiration <= 300 seconds where applicable. For avatar proxy uploads, enforce the Lab-specified secure Multer version, 5 MB limit, and binary magic-byte validation.
+- [x] Basic checks passed: 36 backend and 33 frontend tests; TypeScript, oxlint and builds. Real isolated-user smoke check passed for Firebase 401/valid auth, invalid MIME 400, 300-second signing, R2 PUT/binary completion, MongoDB persistence/history, Pusher delivery, duplicate uploadId 409 and valid/forged avatar handling. Test user/documents/objects removed. No 300-second expiration wait was performed.
+- [x] Commit: `feat: implement secure express media APIs`
 
 ## 7. Sprint 2 — Signed Direct Media Upload
 
