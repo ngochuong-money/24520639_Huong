@@ -1,0 +1,178 @@
+# AI_FAILURE_AUDIT.md
+
+## BACKEND-SETUP-001
+
+- Task: Initialize the backend package in `server/`.
+- Failure prompt: Set up backend dependencies and npm scripts without implementing handlers.
+- Observed failure: `npm.cmd init -y --prefix server` initialized the frontend package instead of creating `server/package.json`, adding unrelated package metadata.
+- Root cause: Assumed `npm init` would use `--prefix` as its working directory.
+- Corrected diff: Removed the added frontend fields (`description`, `main`, `keywords`, `author`, `license`), then ran `npm.cmd init -y` with the working directory explicitly set to `server/`.
+- Verification evidence: Frontend `package.json` returned to its original 550-byte content; `server/package.json` was created in the intended directory with ES modules and the requested start, dev, and test scripts.
+
+## BACKEND-SETUP-002
+
+- Task: Verify backend dependency imports.
+- Failure prompt: Check that installed backend libraries load successfully.
+- Observed failure: The inline `node -e` verification command lost string quotes through PowerShell's native argument handling and raised a SyntaxError before importing dependencies.
+- Root cause: Used nested quoted JavaScript as a native command argument.
+- Corrected diff: Piped a literal PowerShell here-string to `node --input-type=module` instead; no application changes were needed.
+- Verification evidence: The corrected command exited successfully and printed `import OK` for all nine checked libraries (Express, Mongoose, CORS, dotenv, Firebase Admin, Pusher, Zod, express-rate-limit, supertest).
+
+
+## BACKEND-SETUP-003
+
+- Task: Inspect the Exercise MongoDB configuration for reuse.
+- Failure prompt: Check the existing configuration without exposing credentials.
+- Observed failure: A verification script run from the frontend root could not resolve backend-only dotenv (ERR_MODULE_NOT_FOUND).
+- Root cause: Incorrect working directory for an ESM script importing backend dependencies.
+- Corrected diff: Ran from server/ and adjusted the relative Exercise path; no application changes were needed.
+- Verification evidence: The script loaded the URI without printing it. Atlas checks then reported genuine DNS/TLS failures; the independent Homework replica set passed connection, transaction and Change Stream checks.
+
+## BACKEND-SETUP-004
+
+- Task: Start frontend and backend together.
+- Failure prompt: Stop the previous frontend, then verify npm.cmd run dev:all.
+- Observed failure: Vite refused startup because an earlier Homework Vite child process was still running.
+- Root cause: Interrupting the parent npm command had not terminated its Vite child on Windows.
+- Corrected diff: Verified the old process command line belonged to Lab05_HW/node_modules/vite, stopped that process only, then restarted dev:all.
+- Verification evidence: Both services started. Chrome verified the connected page without Console errors/warnings or horizontal overflow at all three requested widths.
+
+## TASK2-001
+
+- Task: Shared layout and icon rendering.
+- Failure prompt: Implement the Task 2 UI and run ESLint without disabling rules.
+- Observed failure: ESLint reported three destructured Icon parameters as unused despite their JSX references.
+- Root cause: The ESLint configuration did not mark JSX variable references as used.
+- Corrected diff: Added eslint-plugin-react and enabled react/jsx-uses-vars; retained no-unused-vars.
+- Verification evidence: ESLint passed after the configuration change.
+
+## TASK2-002
+
+- Task: Stable loading layout.
+- Failure prompt: Verify lazy routes and the loading skeleton across mobile, tablet and desktop.
+- Observed failure: Initial mobile layout shift measured 0.0232; after fixing the dashboard frame, reduced-motion testing exposed a further 0.0178 shift from the body's default margin.
+- Root cause: The fallback reserved less space than the loaded content, and global CSS loaded through JavaScript after an initial paint.
+- Corrected diff: Made the dashboard a viewport-height grid with a scrolling main region; loaded global CSS as a stylesheet in the document head.
+- Verification evidence: Delayed-route checks measured CLS 0 at 375, 768 and 1440px with reduced motion; skeleton aria-busy and aria-live attributes were verified.
+
+## TASK2-003
+
+- Task: Verify context isolation with React Profiler.
+- Failure prompt: Ensure unrelated domains and dispatch consumers do not re-render.
+- Observed failure: A probe's state updated but the outer Profiler callback did not register the expected positive-control commit.
+- Root cause: The test instrumented an ancestor of the context subscriber rather than returning the Profiler from the subscribed probe.
+- Corrected diff: Moved each state probe's Profiler inside its context consumer and added a positive-control theme update to the ThemeToggle check.
+- Verification evidence: Both isolation tests passed, checking subscribed updates, unrelated domains and stable dispatch consumers.
+
+## TASK2-004
+
+- Task: Navigation focus and scroll reset.
+- Failure prompt: Keep mobile navigation accessible and reset the main scroll position on navigation.
+- Observed failure: jsdom lacked Element.scrollTo, causing two routing tests to fail before NavLink could navigate.
+- Root cause: The handler assumed a scrolling API that the test DOM did not implement.
+- Corrected diff: Reset scrollTop directly instead of calling scrollTo.
+- Verification evidence: Routing tests passed; Chrome verified keyboard navigation, focus transfer and Escape handling.
+
+## TASK3-001
+
+- Task: Verify evidence request cancellation.
+- Failure prompt: Run a basic UI smoke check for the new evidence flow.
+- Observed failure: The probe found no Chrome requestfailed event in its 200ms observation window.
+- Root cause: The test assumed intercepted-request events arrived immediately and did not synchronize with the pending fetch.
+- Corrected diff: Waited for the fetch to start and observed its AbortSignal on route unmount instead of relying on Chrome event timing.
+- Verification evidence: The pending request signal was aborted after navigation to Community Chat; no product-code change was needed.
+
+## TASK4-001
+
+- Task: Accessible video and keyboard scrolling.
+- Failure prompt: Implement ReelCard and a keyboard-accessible vertical feed without disabling ESLint checks.
+- Observed failure: ESLint rejected the video without caption tracks and the focusable section. Adding an explicit region role to the section then triggered no-redundant-roles.
+- Root cause: The supplied markup lacked a caption track and the linter did not recognize the implicit named scroll region as an allowed focus target.
+- Corrected diff: Added captionsUrl validation, a video caption track and a descriptive VTT for silent synthetic demos; used an explicit named region on the scrolling container and allowed region in the tabindex rule.
+- Verification evidence: ESLint and build passed; Chrome verified playback, reduced motion, cleanup and no horizontal overflow at three widths.
+
+## TASK4-002
+
+- Task: Reduced-motion smoke check.
+- Failure prompt: Confirm proximity snapping when reduced motion is enabled.
+- Observed failure: The probe expected computed scroll-snap-type to equal "y proximity" but Chrome returned "y".
+- Root cause: Computed CSS omits the default proximity keyword.
+- Corrected diff: Accepted the equivalent computed values "y" and "y proximity" without changing product behavior.
+- Verification evidence: The corrected Chrome check passed alongside stopped marquee animation and paused videos.
+
+## TASK6-001
+
+- Task: Commit the messaging contract before implementation.
+- Failure prompt: Add and commit docs/API_CONTRACT.md, then run the Message API Fail Test.
+- Observed failure: git add could not find docs/API_CONTRACT.md when the command ran from server/.
+- Root cause: Used a frontend-root-relative path with the backend working directory.
+- Corrected diff: Ran the commit command from Lab05_HW; no incorrect files were staged or committed.
+- Verification evidence: Contract commit a05fb69 preceded the Message API implementation and the expected TDD failures.
+
+## TASK7-001
+
+- Task: Publish MongoDB inserts through Pusher.
+- Failure prompt: Implement the Change Stream worker and verify live delivery between two sessions.
+- Observed failure: Private subscriptions connected, but the peer did not receive the first message. The worker repeatedly reported an interruption.
+- Root cause: Mongoose 8 Model.watch() returns a wrapper without Symbol.asyncIterator, while the supplied worker used for-await iteration. The initial mock returned an async generator and did not expose this incompatibility.
+- Corrected diff: Switched to model.collection.watch(), which returns the native driver cursor; updated the recovery test fixture to match the collection interface.
+- Verification evidence: Publishing/resume tests passed. Two authenticated browser sessions received 20 live messages, with no duplicates and one active Pusher WebSocket each.
+
+## TASK7-002
+
+- Task: Count actual Pusher WebSockets.
+- Failure prompt: Verify one active socket per authenticated session.
+- Observed failure: The first probe counted zero Pusher sockets despite successful private subscriptions.
+- Root cause: URL matching assumed .pusher.com/ and excluded URLs containing an explicit :443 port.
+- Corrected diff: Parsed the URL and matched its hostname instead.
+- Verification evidence: The corrected probe measured one active socket per session and no new sockets across 20 messages or rapid room changes.
+
+## TASK8-001
+
+- Task: Adapt supplied Task 8 example code.
+- Failure prompt: Extract sample code from the pasted instructions.
+- Observed failure: The extraction initially included explanatory prose in a test file and failed to create a missing services directory; tests could not load.
+- Root cause: Used non-ASCII shell delimiters and overly broad text boundaries without validating extracted code.
+- Corrected diff: Used explicit code boundaries, created directories first and checked extracted tails. No intentional TDD failure is included in this entry.
+- Verification evidence: Toolkit/registry tests and ESLint passed after correction.
+
+## TASK8-002
+
+- Task: Verify read API and native registration cleanup.
+- Failure prompt: Run focused API and Chrome smoke checks.
+- Observed failure: Existing API tests returned 500 when invoked from the frontend root; a browser probe observed two tools immediately after the URL changed.
+- Root cause: Backend tests loaded dotenv from the wrong working directory; browser probe checked the URL before React committed the destination and ran cleanup.
+- Corrected diff: Ran backend tests through the server npm script and waited for the destination heading plus the native tool list to settle.
+- Verification evidence: Backend evidence checks passed; real native getTools() returned zero after route unmount. No application workaround or delayed cleanup was added.
+
+## TASK9-001
+
+- Task: Explain and resolve consent API compatibility.
+- Observed failure: Suggested that finding a compatible older browser could complete native requestUserInteraction verification without evidence that the API had shipped.
+- Root cause: Treated a historical draft interface as an implemented browser capability. WebMCP PR205 explicitly states the removed interface was not implemented at removal.
+- Corrected diff: After the user authorized the alternative, current native execution now waits for the website's explicit approval dialog; an actual legacy callback is used only when present. Updated contracts, UI, discovery and verification wording without fabricating a native consent client.
+- Verification evidence: Real Chrome158 executeTool: Approve one POST/one draft; Deny/Escape/logout/unauthorized zero additional writes. Focused tests, lint and build passed. Reference: https://github.com/webmachinelearning/webmcp/pull/205
+
+## TASK10-001
+
+- Task: Verify final HTML and preview behavior.
+- Observed failure: An initial preview on5174 failed CORS against the5173 client configuration, and Nu found aria-disabled on a disabled Review button.
+- Root cause: Preview used the wrong configured origin; the form emitted both native disabled and aria-disabled=false. The online Nu recheck later returned a browser challenge and could not be parsed as JSON.
+- Corrected diff: Used the production build on the configured5173 origin, emitted aria-disabled only for an enabled pending button, and ran the official Nu jar locally via stdin. Read the jar's actual CLI help and used '-' instead of the initially assumed unsupported --stdin option.
+- Verification evidence: Lighthouse100/100 Accessibility/Best Practices on all three pages; local Nu returned zero messages for each page after the HTML correction.
+
+## TASK10-002
+
+- Task: Keep hosting login browser available.
+- Observed failure: A browser inspection disconnected/closed the isolated deployment window, and dashboard URLs alone did not transfer authentication from the user's regular Chrome tabs.
+- Root cause: Assumed an attached automation session could be closed without affecting the shared browser, and initially conflated dashboard links with an authenticated accessible session.
+- Corrected workflow: Reopened the isolated session; honored the user's preference to operate their own authenticated tabs with exact deployment instructions. No personal Chrome profile or login cookies were copied.
+- Verification evidence: No hosting deployment is claimed until actual service URLs and online flows are verified.
+
+## TASK10-003
+
+- Task: Scan the final QA checkpoint for committed credentials.
+- Observed failure: The scanner first treated the public localhost MongoDB example as a secret, then exceeded the child-process output limit while reading an MP4. The checkpoint commit ran before the corrected scan completed.
+- Root cause: Included credential-free local connection strings in the sensitive-value set, skipped binary files only after reading them, and did not gate the commit on successful scan output.
+- Corrected workflow: Selected credential-bearing MongoDB URIs only, skipped known media before reading content and scanned the exact committed HEAD text with an explicit buffer limit before any push.
+- Verification evidence: All28 checkpoint paths were inside Lab05_HW; all26 text files passed the credential/private-key scan. The two remaining files were the known Samplelib demo videos. No private environment files were tracked and nothing was pushed.

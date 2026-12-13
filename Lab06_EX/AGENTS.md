@@ -1,0 +1,62 @@
+# AGENTS.md — Lab 6
+
+## Project Scope
+
+- Build Exercises 0.1–3.2 and Sprints 1–3 as one integrated application.
+- Follow project-rules.md and TASK_DECOMPOSITION.md.
+- Reuse compatible Lab 5 functionality.
+- Exclude Homework 1–3 and Live Defense.
+
+## Workspaces
+
+- `client/` — React 19 + Vite 8, TypeScript strict, React Router 7, Zod 4, Firebase 10, pusher-js.
+- `server/` — Express 5, Mongoose 8, firebase-admin, pusher, Zod 4 (TypeScript, NodeNext).
+- `mcp-server/` — MCP Server v2 and ToolLoopAgent (Exercises 2.1–2.2).
+- Exercise-specific code lives in `exercise-n.n` folders; shared code lives in `shared/`.
+
+## Verified SDK Versions (npm registry)
+
+- @modelcontextprotocol/server 2.5.0 (v2 — do not fall back to v1 `@modelcontextprotocol/sdk`)
+- ai 7.1.5 (ToolLoopAgent)
+- @google/genai 3.9.0
+- @playwright/mcp 0.0.87
+- chrome-devtools-mcp 1.16.0
+
+## Lab 5 Reuse Candidates (JavaScript → port to TypeScript when the matching task needs them)
+
+- server/src/lib/firebaseAdmin.js, server/src/lib/pusher.js
+- server/src/middleware/errorHandler.js, server/src/middleware/requireAuth.js
+- shared/validation.js
+- src/lib/firebase.js, src/api/client.js
+- src/hooks/useRealtimeRoom.js, src/components/Skeleton.jsx
+
+## Development Workflow
+
+- Follow Contract → Fail Test → Implement → Refactor.
+- Complete only the requested task.
+- Verify actual SDK versions and API signatures.
+- Verify each task before committing.
+- Use npm.cmd and npx.cmd for Windows PowerShell commands.
+
+## Security
+
+- Never expose private credentials.
+- Never commit secret-bearing environment files.
+- Validate external inputs.
+- Require explicit human approval for mutating agent operations.
+
+## Verification
+
+- TypeScript strict compilation.
+- Lint (oxlint, Vite template default).
+- Vitest unit tests.
+- Playwright E2E tests.
+- Production build.
+- Accessibility and responsive UI checks.
+
+## AI Failure Audit
+
+- Record only genuine AI failures.
+- Never intentionally generate faulty application code.
+- Never fabricate failures or verification evidence.
+- Keep synthetic test fixtures separate from genuine AI failures.
