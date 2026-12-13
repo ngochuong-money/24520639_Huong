@@ -1,6 +1,8 @@
 import PostCard from "./PostCard";
 
-import type { Post } from "../types/post.types";
+import type {
+  Post,
+} from "../types/post.types";
 
 import styles from "../styles/Feed.module.css";
 
@@ -8,17 +10,21 @@ interface PostStreamProps {
   posts: Post[];
   loading: boolean;
   error: string | null;
+  authenticated: boolean;
+  canVerify: boolean;
 }
 
 export default function PostStream({
   posts,
   loading,
   error,
+  authenticated,
+  canVerify,
 }: PostStreamProps) {
   return (
     <section
       className={styles.stream}
-      aria-label="Evidence posts"
+      aria-label="Community evidence posts"
       aria-busy={loading}
     >
       {loading && (
@@ -52,6 +58,8 @@ export default function PostStream({
         <PostCard
           key={post._id}
           post={post}
+          authenticated={authenticated}
+          canVerify={canVerify}
         />
       ))}
     </section>

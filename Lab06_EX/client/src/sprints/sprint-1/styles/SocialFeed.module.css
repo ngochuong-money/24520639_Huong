@@ -1,0 +1,260 @@
+.storiesSection {
+  margin-bottom: 24px;
+}
+
+.storiesSection h2,
+.uploadCard h2 {
+  margin: 0 0 16px;
+  color: #0f172a;
+  font-size: 1.125rem;
+}
+
+.storiesStrip {
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    minmax(0, 1fr)
+  );
+  gap: 12px;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 150px;
+  padding: 16px;
+  border-radius: 14px;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.story[data-color="blue"] {
+  background: linear-gradient(
+    145deg,
+    #1e40af,
+    #172554
+  );
+}
+
+.story[data-color="purple"] {
+  background: linear-gradient(
+    145deg,
+    #6d28d9,
+    #312e81
+  );
+}
+
+.story[data-color="green"] {
+  background: linear-gradient(
+    145deg,
+    #047857,
+    #064e3b
+  );
+}
+
+.storyCategory {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.story h3 {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+}
+
+.story p {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.uploadCard {
+  min-width: 0;
+  margin-bottom: 24px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+}
+
+.uploadCard header p {
+  margin: 0 0 20px;
+  color: #475569;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.field label {
+  color: #1e293b;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field textarea,
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field input::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field small,
+.counter {
+  color: #475569;
+  font-size: 0.75rem;
+}
+
+.counter {
+  align-self: flex-end;
+}
+
+.preview {
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.preview p {
+  color: #475569;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.secondaryButton {
+  border-color: #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+}
+
+.fieldset:disabled {
+  opacity: 0.65;
+}
+
+.fieldset:disabled button,
+.fieldset:disabled input {
+  cursor: not-allowed;
+}
+
+.uploadCard :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.error,
+.status {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.error {
+  color: #991b1b;
+}
+
+.status {
+  color: #166534;
+}
+
+.error:empty,
+.status:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .storiesStrip {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (max-width: 400px) {
+  .storiesStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .story {
+    min-height: 110px;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}

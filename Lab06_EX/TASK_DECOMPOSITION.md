@@ -38,9 +38,9 @@
 
 ## 4. Sprint 1 — Social Evidence Feed
 
-- [ ] Evolve the Lab 5 Evidence Dashboard into the #JusticeForHimassTanVuu Social Evidence Feed. Implement strictly typed PostProps and StoryProps, StoriesStrip, EvidenceUploadForm, and PostStream. Integrate authentication, usePusherDelta, and accessible Like, Verify, and Share buttons with appropriate dynamic ARIA attributes and authorization.
-- [ ] Verify component contracts, responsive feed layout, keyboard interaction, WCAG 2.2 AA, real-time post insertion, _id deduplication, and zero missing-key warnings.
-- [ ] Commit: `feat: integrate social evidence feed`
+- [x] Evolve the Lab 5 Evidence Dashboard into the #JusticeForHimassTanVuu Social Evidence Feed. Implement strictly typed PostProps and StoryProps, StoriesStrip, EvidenceUploadForm, and PostStream. Integrate authentication, usePusherDelta, and accessible Like, Verify, and Share buttons with appropriate dynamic ARIA attributes and authorization.
+- [x] Basic checks passed: 30 unit tests, strict TypeScript, oxlint and build; browser checks for preview/removal, draft reset, keyboard actions, Share, permissions, real Pusher posts/deduplication and 375/768/1440px layout. No page errors or duplicate-key warnings. Authenticated form checks used component props. Scope: static story categories, draft preparation and local Like; Verify stays disabled until its authorized backend exists.
+- [x] Commit: `feat: integrate social evidence feed`
 
 ## 5. Exercise 1.1 — Presigned Cloud Media Storage
 

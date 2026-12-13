@@ -11,6 +11,8 @@ export type PostDraft = z.infer<typeof postDraftSchema>;
 
 export interface PostProps {
   post: Post;
+  authenticated: boolean;
+  canVerify: boolean;
 }
 
 export interface FeedState {

@@ -226,3 +226,33 @@
     max-width: 100%;
   }
 }
+
+.verification {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.verification[data-verified="true"] {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.actions button:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.actions button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}

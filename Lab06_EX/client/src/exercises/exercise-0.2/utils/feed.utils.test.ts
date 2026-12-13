@@ -10,6 +10,7 @@ const firstPost: Post = {
   authorName: "Student",
   caption: "First evidence report",
   mediaUrl: null,
+  verified: false,
   createdAt: "2026-12-13T08:00:00.000Z",
 };
 

@@ -7,6 +7,7 @@ export const postSchema = z.object({
   caption: z.string().max(2000),
   mediaUrl: z.url().nullable(),
   createdAt: z.iso.datetime(),
+  verified: z.boolean().default(false),
 });
 
 export const postListSchema = z.array(postSchema);

@@ -185,3 +185,12 @@
 - Root cause: A text replacement intended for the context value also spread a session object into the dependency array.
 - Corrected diff: Keep ...session in the context value and use session as one dependency.
 - Verification evidence: The corrected strict TypeScript compilation and production build pass; oxlint passes. All 9 Vitest tests pass. A Chrome smoke check verifies dialog opening, mismatched-password rejection, Escape closing, and no page errors or overflow at 375px.
+
+
+## LAB06-TASK4-001
+
+- Task: Integrate Sprint 1 components with authentication and the delta feed.
+- Observed failure: The browser smoke test reported duplicate React keys for guest components.
+- Root cause: EvidenceUploadForm and PostStream used the same user/guest key while rendered as siblings.
+- Corrected diff: Prefix draft and stream keys separately, preserving draft/Like resets when the authenticated user changes.
+- Verification evidence: Chrome + real Pusher smoke test passes with zero page errors or duplicate-key warnings; strict TypeScript/build and oxlint pass. All 30 unit tests pass.

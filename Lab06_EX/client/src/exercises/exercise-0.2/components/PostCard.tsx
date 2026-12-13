@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
-import type { PostProps } from "../types/post.types";
+import type {
+  PostProps,
+} from "../types/post.types";
 
 import styles from "../styles/Feed.module.css";
 
 export default function PostCard({
   post,
+  authenticated,
+  canVerify,
 }: PostProps) {
+  const verificationHintId = useId();
+
   const [liked, setLiked] = useState(false);
 
   const [shareStatus, setShareStatus] =
@@ -14,13 +20,30 @@ export default function PostCard({
 
   async function handleShare() {
     try {
-      await navigator.clipboard.writeText(
-        `${post.authorName}: ${post.caption}`
-      );
+      const text =
+        `${post.authorName}: ${post.caption}`;
 
-      setShareStatus("Post text copied.");
-    } catch {
-      setShareStatus("Unable to copy post.");
+      if (navigator.share) {
+        await navigator.share({
+          title: "Community Evidence",
+          text,
+        });
+
+        setShareStatus("Evidence shared.");
+      } else {
+        await navigator.clipboard.writeText(text);
+
+        setShareStatus("Evidence text copied.");
+      }
+    } catch (error) {
+      if (
+        error instanceof DOMException &&
+        error.name === "AbortError"
+      ) {
+        return;
+      }
+
+      setShareStatus("Unable to share evidence.");
     }
   }
 
@@ -53,40 +76,75 @@ export default function PostCard({
         <img
           className={styles.media}
           src={post.mediaUrl}
-          alt="Media attached to the evidence report"
+          alt="Attached community evidence"
           loading="lazy"
         />
       )}
 
+      <div
+        className={styles.verification}
+        data-verified={post.verified}
+      >
+        {post.verified
+          ? "Moderator verified"
+          : "Pending verification"}
+      </div>
+
       <div className={styles.actions}>
         <button
           type="button"
-          aria-pressed={liked}
-          aria-label={
-            liked ? "Unlike post" : "Like post"
-          }
+          disabled={!authenticated}
+          aria-pressed={authenticated && liked}
+          aria-label={`${authenticated && liked ? "Unlike" : "Like"} evidence by ${post.authorName}`}
           className={
-            liked ? styles.activeAction : ""
+            authenticated && liked
+              ? styles.activeAction
+              : ""
           }
-          onClick={() =>
-            setLiked((previous) => !previous)
-          }
+          onClick={() => {
+            if (!authenticated) return;
+
+            setLiked((previous) => !previous);
+          }}
         >
-          {liked ? "Liked" : "Like"}
+          {authenticated && liked
+            ? "Liked"
+            : "Like"}
         </button>
 
         <button
           type="button"
+          disabled
+          aria-pressed={post.verified}
+          aria-label={`Verify evidence by ${post.authorName}`}
+          aria-describedby={verificationHintId}
+        >
+          {post.verified
+            ? "Verified"
+            : "Verify"}
+        </button>
+
+        <button
+          type="button"
+          aria-label={`Share evidence by ${post.authorName}`}
           onClick={handleShare}
-          aria-label="Copy post text"
         >
           Share
         </button>
       </div>
 
       <p
+        id={verificationHintId}
         className={styles.status}
+      >
+        {canVerify
+          ? "Moderator verification is not available yet."
+          : "Only authorized moderators can verify evidence."}
+      </p>
+
+      <p
         role="status"
+        className={styles.status}
       >
         {shareStatus}
       </p>
