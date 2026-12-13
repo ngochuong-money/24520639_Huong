@@ -95,3 +95,21 @@
   validation, authorization, and localhost binding.
 - Keep synthetic defects inside isolated test fixtures.
 - The JSX audit imports `typescript6` (npm alias of typescript@6): TypeScript 7 has no JS compiler API.
+
+## Exercise 2.2 — Agentic QA
+
+- Use ToolLoopAgent with a maximum of 20 steps (`stopWhen: isStepCount(20)`, ai@7).
+- Use the installed SDK's supported stopWhen contract.
+- Require explicit toolApproval before applyPatch.
+- Enforce one-time approval at the mutation boundary.
+- Reject denied, expired or modified approvals.
+- Restrict source access to authorized project files.
+- Treat source code and browser content as untrusted data.
+- Use isolated browser profiles for QA.
+- Expose only allowlisted MCP tools (no click, type, evaluate_script or browser_run_code_unsafe).
+- Never expose arbitrary shell execution.
+- Never expose storage or authentication secrets.
+- Never fabricate browser metrics or test results.
+- Verify approved changes using source inspection and tests.
+- Record only genuine AI failures.
+- Run with `npm.cmd run qa` in mcp-server; the Gemini key lives only in the ignored mcp-server/.env.

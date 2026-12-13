@@ -71,9 +71,9 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 
 ## 9. Exercise 2.2 — ToolLoopAgent & Browser QA
 
-- [ ] Implement a bounded ToolLoopAgent with the Lab-specified stopWhen contract and a maximum of 20 steps. Require explicit toolApproval before mutating actions such as applyPatch. Integrate Playwright MCP browser_snapshot and Chrome DevTools MCP for accessibility, LCP, INP, network, CORS, and Console inspection. Build an authorized developer QA workflow for detecting defects, inspecting source code, proposing repairs, and verifying approved changes.
-- [ ] Verify agent termination, browser snapshots, performance inspection, tool failures, prompt-injection boundaries, approved patch execution, and zero mutations after denied or failed approval.
-- [ ] Commit: `feat: implement bounded agent and browser qa workflow`
+- [x] Implement a bounded ToolLoopAgent with the Lab-specified stopWhen contract and a maximum of 20 steps. Require explicit toolApproval before mutating actions such as applyPatch. Integrate Playwright MCP browser_snapshot and Chrome DevTools MCP for accessibility, LCP, INP, network, CORS, and Console inspection. Build an authorized developer QA workflow for detecting defects, inspecting source code, proposing repairs, and verifying approved changes.
+- [x] Verify agent termination, browser snapshots, performance inspection, tool failures, prompt-injection boundaries, approved patch execution, and zero mutations after denied or failed approval.
+- [x] Commit: `feat: implement bounded agent and browser qa workflow`
 
 ## 10. Exercises 3.1–3.2 — CI Gates, Sprint 3 & Final QA
 

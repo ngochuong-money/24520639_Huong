@@ -26,3 +26,31 @@ Verification:
 - Runtime error handling
 - MCP Inspector integration (manual)
 - JSON-RPC protocol integrity
+
+## Exercise 2.2 — ToolLoopAgent & Browser QA
+
+Implementation:
+- mcp-server/src/exercise-2.2/agent/
+- mcp-server/src/exercise-2.2/clients/
+- mcp-server/src/exercise-2.2/security/
+- mcp-server/src/exercise-2.2/schemas/
+- mcp-server/src/exercise-2.2/tools/
+- mcp-server/src/exercise-2.2/runQA.ts
+
+Capabilities:
+- Bounded ToolLoopAgent
+- Custom MCP developer audits
+- Playwright accessibility snapshots
+- Chrome DevTools browser inspection
+- Human-approved source patches
+- Prompt-injection boundaries
+- Post-patch verification
+
+Verification:
+- Agent termination (mock model, exactly 20 steps)
+- Tool registration and execution (real MCP servers)
+- Approval and denial behavior (isolated fixture workspace)
+- Restricted source access
+- Browser performance inspection (LCP/CLS measured; INP needs a real interaction)
+- Network, CORS and Console inspection
+- Live Gemini run: pending API key

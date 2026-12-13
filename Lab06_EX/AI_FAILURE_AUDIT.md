@@ -242,3 +242,22 @@
 - Root cause: The guide assumed the TypeScript 5/6 JavaScript compiler API without checking the installed major version. TypeScript 7 exposes only `unstable/*` subpaths.
 - Corrected diff: Add the runtime dependency `typescript6` (npm alias of typescript@6.0.3, which has the compiler API) and import it in auditWcagButtons.ts. Keep typescript@7 as the build compiler. Also skip buttons with spread props, whose type and label cannot be resolved statically.
 - Verification evidence: typescript6 reports 6.0.3 with createSourceFile available. All 22 MCP tests pass; strict TypeScript and build pass. A real stdio JSON-RPC session listed both read-only tools and called audit_wcag_buttons on 17 workspace files (isError=false, valid structuredContent), with 0 non-JSON stdout lines.
+
+
+## LAB06-TASK9-001
+
+- Task: Connect the QA agent to Chrome DevTools MCP over stdio.
+- Failure prompt: Implement mcpClients.ts from the supplied AI-generated Task 9 guide.
+- Observed failure: The guide launched `node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js`, but the installed chrome-devtools-mcp@1.16.0 declares its bin as `./out/Default/gen/src/bin/chrome-devtools-mcp.js`. The guided path would fail to start the DevTools client.
+- Root cause: The executable path was assumed from an older package layout instead of read from the installed package.json "bin" field.
+- Corrected diff: Use the bin path from the installed package.json. The real tools/list input schemas were also confirmed (pageId, reload, autoStop, pageSize) before writing browserTools.ts.
+- Verification evidence: A live session connected all three MCP servers, and devtools new_page, list_pages, performance_start_trace, list_network_requests and list_console_messages returned isError=false on http://localhost:5173/.
+
+## LAB06-TASK9-002
+
+- Task: Live verification script for browser performance tools.
+- Failure prompt: Measure the EvidenceHub page through Chrome DevTools MCP.
+- Observed failure: The first trace reported "URL: about:blank" and the console/network tools returned no data.
+- Root cause: The verification script's pageId regex expected "N: http://..." but list_pages prints "N: EvidenceHub — Lab 6 (http://...)", so it fell back to page 1 (about:blank). Product code was not involved: the agent reads pageId from list_pages itself.
+- Corrected workflow: Matched the actual list_pages format and selected pageId 2.
+- Verification evidence: The rerun traced http://localhost:5173/ (LCP 1041 ms, CLS 0.00, lab/dev mode), listed 31 network requests (all 200/304) and 4 console messages. INP is reported as not measured.
