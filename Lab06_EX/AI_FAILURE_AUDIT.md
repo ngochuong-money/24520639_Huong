@@ -232,3 +232,13 @@
 - Root cause: The fetch mock used mockResolvedValue with a single Response instance, but a Response body can be read only once and publishEvidence was called twice. The mock was also declared without parameters, so its recorded call tuple was typed as empty.
 - Corrected diff: Create a fresh Response on each call and give the mock the fetch parameter signature (input, init); read init?.body directly. No product code was changed for this failure.
 - Verification evidence: 54 frontend tests and 42 backend tests pass; strict TypeScript, oxlint and both builds pass. A real lab06_ex smoke run created one document from two concurrent same-key requests, returned the same _id on a later retry, still allowed keyless posts, and deleted all 3 temporary documents (0 remaining).
+
+
+## LAB06-TASK8-001
+
+- Task: Implement the audit_wcag_buttons MCP tool with a TypeScript AST.
+- Failure prompt: Implement auditWcagButtons.ts from the supplied AI-generated Task 8 guide, which imports `ts from "typescript"` and states that the installed TypeScript provides the parser.
+- Observed failure: The installed typescript@7.0.2 (native port) exports no classic compiler API. Checking it at runtime printed `createSourceFile undefined` and `isJsxOpeningElement undefined`, so the supplied tool would fail on its first call.
+- Root cause: The guide assumed the TypeScript 5/6 JavaScript compiler API without checking the installed major version. TypeScript 7 exposes only `unstable/*` subpaths.
+- Corrected diff: Add the runtime dependency `typescript6` (npm alias of typescript@6.0.3, which has the compiler API) and import it in auditWcagButtons.ts. Keep typescript@7 as the build compiler. Also skip buttons with spread props, whose type and label cannot be resolved statically.
+- Verification evidence: typescript6 reports 6.0.3 with createSourceFile available. All 22 MCP tests pass; strict TypeScript and build pass. A real stdio JSON-RPC session listed both read-only tools and called audit_wcag_buttons on 17 workspace files (isError=false, valid structuredContent), with 0 non-JSON stdout lines.

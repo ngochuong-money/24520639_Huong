@@ -65,9 +65,9 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 
 ## 8. Exercise 2.1 — Custom MCP Server
 
-- [ ] Implement a TypeScript MCP server using the Lab-specified @modelcontextprotocol/server v2 and zod/v4. Register check_env_leaks and audit_wcag_buttons with strict input/output schemas, structuredContent, authorized workspace access, and redacted secret findings. Enforce stdout JSON-RPC discipline, stderr logging, structured isError responses, and strict Origin validation with localhost binding when using Streamable HTTP.
-- [ ] Verify tool registration, schema validation, structured outputs, synthetic defect detection, restricted filesystem access, protocol integrity, and runtime error handling.
-- [ ] Commit: `feat: implement custom mcp developer audit server`
+- [x] Implement a TypeScript MCP server using the Lab-specified @modelcontextprotocol/server v2 and zod/v4. Register check_env_leaks and audit_wcag_buttons with strict input/output schemas, structuredContent, authorized workspace access, and redacted secret findings. Enforce stdout JSON-RPC discipline, stderr logging, structured isError responses, and strict Origin validation with localhost binding when using Streamable HTTP.
+- [x] Verify tool registration, schema validation, structured outputs, synthetic defect detection, restricted filesystem access, protocol integrity, and runtime error handling.
+- [x] Commit: `feat: implement custom mcp developer audit server`
 
 ## 9. Exercise 2.2 — ToolLoopAgent & Browser QA
 
