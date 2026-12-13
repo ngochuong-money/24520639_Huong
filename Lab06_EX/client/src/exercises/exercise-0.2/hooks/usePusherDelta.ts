@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   createPusherClient,
@@ -11,11 +11,15 @@ import { fetchPosts } from "../services/feed.service";
 
 import { postSchema } from "../schemas/post.schema";
 
-import { mergePosts } from "../utils/feed.utils";
+import {
+  mergePosts,
+  mergePublishedPost,
+} from "../utils/feed.utils";
 
 import type {
   FeedState,
   ConnectionStatus,
+  Post,
 } from "../types/post.types";
 
 export function usePusherDelta() {
@@ -27,6 +31,15 @@ export function usePusherDelta() {
 
   const [connectionStatus, setConnectionStatus] =
     useState<ConnectionStatus>(pusherConfigured ? "connecting" : "unavailable");
+
+  // Shared by HTTP 201 (publisher) and Pusher (everyone else):
+  // the same post may arrive twice, so it is merged by _id.
+  const insertPost = useCallback((post: Post) => {
+    setFeed((previous) => ({
+      ...previous,
+      posts: mergePublishedPost(previous.posts, post),
+    }));
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,13 +87,7 @@ export function usePusherDelta() {
 
       if (!result.success) return;
 
-      setFeed((previous) => ({
-        ...previous,
-        posts: mergePosts(
-          previous.posts,
-          [result.data]
-        ),
-      }));
+      insertPost(result.data);
     }
 
     const pusher = createPusherClient();
@@ -178,10 +185,11 @@ export function usePusherDelta() {
 
       pusher.disconnect();
     };
-  }, []);
+  }, [insertPost]);
 
   return {
     ...feed,
     connectionStatus,
+    insertPost,
   };
 }

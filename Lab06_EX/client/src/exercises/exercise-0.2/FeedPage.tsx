@@ -59,6 +59,7 @@ export default function FeedPage() {
     loading,
     error,
     connectionStatus,
+    insertPost,
   } = usePusherDelta();
 
   useEffect(() => {
@@ -149,12 +150,8 @@ export default function FeedPage() {
 
       <EvidenceUploadForm
         key={`draft-${user?.uid ?? "guest"}`}
-        authenticated={authenticated}
-        authorName={
-          user?.displayName ??
-          user?.email ??
-          null
-        }
+        user={user}
+        onPublished={insertPost}
       />
 
       <div className={styles.summary}>

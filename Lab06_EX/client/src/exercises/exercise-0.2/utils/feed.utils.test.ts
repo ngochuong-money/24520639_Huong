@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mergePosts } from "./feed.utils";
+import { mergePosts, mergePublishedPost } from "./feed.utils";
 
 import type { Post } from "../types/post.types";
 
@@ -89,5 +89,68 @@ describe("Delta feed synchronization", () => {
     );
 
     expect(result[0]).toEqual(firstPost);
+  });
+});
+
+describe("Published post synchronization", () => {
+  const post: Post = {
+    _id: "post-001",
+    authorUid: "user-001",
+    authorName: "Test Member",
+    caption: "Test evidence",
+    mediaUrl: null,
+    verified: false,
+    createdAt: "2026-12-13T08:00:00.000Z",
+  };
+
+  it("inserts a newly published post", () => {
+    expect(
+      mergePublishedPost([], post)
+    ).toEqual([post]);
+  });
+
+  it("deduplicates HTTP and Pusher responses", () => {
+    const first = mergePublishedPost(
+      [],
+      post
+    );
+
+    const second = mergePublishedPost(
+      first,
+      post
+    );
+
+    expect(second).toHaveLength(1);
+  });
+
+  it("does not mutate the previous array", () => {
+    const previous: Post[] = [];
+
+    const next = mergePublishedPost(
+      previous,
+      post
+    );
+
+    expect(previous).toHaveLength(0);
+    expect(next).toHaveLength(1);
+    expect(next).not.toBe(previous);
+  });
+
+  it("sorts newest posts first", () => {
+    const newer: Post = {
+      ...post,
+      _id: "post-002",
+      createdAt:
+        "2026-12-13T09:00:00.000Z",
+    };
+
+    const result = mergePublishedPost(
+      [post],
+      newer
+    );
+
+    expect(result[0]?._id).toBe(
+      "post-002"
+    );
   });
 });

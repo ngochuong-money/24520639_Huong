@@ -1,256 +1,177 @@
-import {
-  useEffect,
-  useId,
-  useState,
-} from "react";
+import { useId, useState } from "react";
 
 import type { FormEvent } from "react";
+import type { User } from "firebase/auth";
 
-import {
-  createPostFormData,
-} from "../../../exercises/exercise-0.2/utils/formData.utils";
+import { postDraftSchema } from "../../../exercises/exercise-0.2/schemas/post.schema";
 
-import {
-  postDraftSchema,
-} from "../../../exercises/exercise-0.2/schemas/post.schema";
+import type { Post } from "../../../exercises/exercise-0.2/types/post.types";
 
-import {
-  validateEvidenceImage,
-} from "../utils/evidence.utils";
+import ImageUpload from "../../sprint-2/components/ImageUpload";
+
+import { useMediaUpload } from "../../sprint-2/hooks/useMediaUpload";
+
+import { UPLOAD_LABELS } from "../../sprint-2/types/upload.types";
 
 import styles from "../styles/SocialFeed.module.css";
 
+import uploadStyles from "../../sprint-2/styles/ImageUpload.module.css";
+
 interface EvidenceUploadFormProps {
-  authenticated: boolean;
-  authorName: string | null;
+  user: User | null;
+  onPublished: (post: Post) => void;
 }
 
 export default function EvidenceUploadForm({
-  authenticated,
-  authorName,
+  user,
+  onPublished,
 }: EvidenceUploadFormProps) {
   const captionId = useId();
-  const imageId = useId();
-  const errorId = useId();
+  const captionErrorId = useId();
+  const statusId = useId();
 
   const [caption, setCaption] = useState("");
+  const [captionError, setCaptionError] = useState("");
+  const [file, setFile] = useState<File | null>(null);
 
-  const [selection, setSelection] = useState<{
-    file: File;
-    url: string;
-  } | null>(null);
-  const image = selection?.file ?? null;
-  const previewUrl = selection?.url ?? null;
-  const [error, setError] = useState("");
-  const [errorField, setErrorField] = useState<"caption" | "image" | null>(null);
-  const [status, setStatus] = useState("");
+  const { state, submit, cancel, reset, busy, canCancel } = useMediaUpload(user);
 
-  useEffect(() => {
-    if (!previewUrl) return;
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
-
-  function handleImageChange(
-    file: File | undefined
-  ) {
-    setError("");
-    setErrorField(null);
-    setStatus("");
-
-    if (!file) {
-      setSelection(null);
-      return;
-    }
-
-    const validationError =
-      validateEvidenceImage(file);
-
-    if (validationError) {
-      setSelection(null);
-      setErrorField("image");
-      setError(validationError);
-      return;
-    }
-
-    setSelection({ file, url: URL.createObjectURL(file) });
-  }
-
-  function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setError("");
-    setErrorField(null);
-    setStatus("");
-
-    if (!authenticated) {
-      setError("Please sign in first.");
+    if (!user || busy) {
       return;
     }
 
-    const result = postDraftSchema.safeParse({
-      caption,
-    });
+    const draft = postDraftSchema.safeParse({ caption });
 
-    if (!result.success) {
-      setErrorField("caption");
-      setError(
-        result.error.issues[0]?.message ??
-          "Invalid evidence caption."
-      );
-
+    if (!draft.success) {
+      setCaptionError(draft.error.issues[0]?.message ?? "Invalid evidence caption.");
       return;
     }
 
-    if (image) {
-      const validationError =
-        validateEvidenceImage(image);
+    const post = await submit(draft.data.caption, file);
 
-      if (validationError) {
-        setErrorField("image");
-        setError(validationError);
-        return;
-      }
-    }
-
-    const formData = createPostFormData(
-      result.data,
-      image ?? undefined
-    );
-
-    if (!formData.has("caption")) {
-      setError("Unable to prepare evidence.");
+    if (!post) {
+      // Caption and image are kept so the user can retry.
       return;
     }
 
-    setStatus(
-      "Evidence draft checked. Uploading and publishing are not available yet."
-    );
+    setCaption("");
+    setFile(null);
+    onPublished(post);
   }
 
+  function handleFileChange(selected: File | null) {
+    setFile(selected);
+    reset();
+  }
+
+  const showProgress = busy || state.phase === "completed";
+  const statusText = state.phase === "idle" ? "" : UPLOAD_LABELS[state.phase];
+
   return (
-    <section
-      className={styles.uploadCard}
-      aria-label="Evidence submission"
-    >
+    <section className={styles.uploadCard} aria-label="Evidence submission">
       <header>
         <h2>Submit Community Evidence</h2>
 
         <p>
-          {authenticated
-            ? `Posting as ${authorName ?? "Member"}`
+          {user
+            ? `Posting as ${user.displayName ?? user.email ?? "Community Member"}`
             : "Sign in to submit community evidence."}
         </p>
       </header>
 
-      <form onSubmit={handleSubmit}>
-        <fieldset
-          className={styles.fieldset}
-          disabled={!authenticated}
-        >
+      <form onSubmit={handleSubmit} aria-busy={busy}>
+        <fieldset className={styles.fieldset} disabled={!user || busy}>
           <div className={styles.field}>
-            <label htmlFor={captionId}>
-              Evidence caption
-            </label>
+            <label htmlFor={captionId}>Evidence caption</label>
 
             <textarea
               id={captionId}
               name="caption"
-              aria-invalid={errorField === "caption" || undefined}
-              aria-describedby={errorField === "caption" ? errorId : undefined}
               value={caption}
               maxLength={2000}
               rows={4}
               required
               placeholder="Describe your evidence..."
+              aria-invalid={captionError ? true : undefined}
+              aria-describedby={captionError ? captionErrorId : undefined}
               onChange={(event) => {
                 setCaption(event.target.value);
-                if (errorField === "caption") {
-                  setError("");
-                  setErrorField(null);
-                }
-                setStatus("");
+                setCaptionError("");
+                reset();
               }}
             />
 
-            <span className={styles.counter}>
-              {caption.length}/2000
-            </span>
+            <span className={styles.counter}>{caption.length}/2000</span>
+
+            <p id={captionErrorId} role="alert" className={uploadStyles.error}>
+              {captionError}
+            </p>
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor={imageId}>
-              Evidence image
-            </label>
-
-            <input
-              id={imageId}
-              name="media"
-              aria-invalid={errorField === "image" || undefined}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              aria-describedby={errorField === "image" ? errorId : undefined}
-              onChange={(event) => {
-                handleImageChange(
-                  event.target.files?.[0]
-                );
-
-                event.target.value = "";
-              }}
-            />
-
-            <small>
-              JPEG, PNG, WebP — maximum 5 MB.
-            </small>
-          </div>
-
-          {image && previewUrl && (
-            <div className={styles.preview}>
-              <img
-                src={previewUrl}
-                alt="Preview of selected evidence"
-              />
-
-              <p>{image.name}</p>
-
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() => {
-                  setSelection(null);
-                  setStatus("");
-                }}
-              >
-                Remove image
-              </button>
-            </div>
-          )}
-
-          <div
-            id={errorId}
-            role="alert"
-            className={styles.error}
-          >
-            {error}
-          </div>
-
-          <div className={styles.formActions}>
-            <button
-              type="submit"
-              className={styles.primaryButton}
-            >
-              Prepare submission
-            </button>
-          </div>
+          <ImageUpload file={file} disabled={!user || busy} onChange={handleFileChange} />
         </fieldset>
 
+        {showProgress && (
+          <div className={uploadStyles.progressPanel}>
+            <div className={uploadStyles.progressHeader}>
+              <span>{UPLOAD_LABELS[state.phase]}</span>
+              <span>{state.progress}%</span>
+            </div>
+
+            <div
+              className={uploadStyles.progressTrack}
+              role="progressbar"
+              aria-label="Image upload progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={state.progress}
+              aria-valuetext={`${UPLOAD_LABELS[state.phase]} ${state.progress}%`}
+            >
+              <div
+                className={uploadStyles.progressFill}
+                data-completed={state.phase === "completed"}
+                style={{ width: `${state.progress}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         <p
+          id={statusId}
           role="status"
-          className={styles.status}
+          className={state.phase === "completed" ? uploadStyles.success : uploadStyles.status}
         >
-          {status}
+          {statusText}
         </p>
+
+        <p role="alert" className={uploadStyles.error}>
+          {state.error}
+        </p>
+
+        {/* Outside the disabled fieldset so Cancel stays usable while busy. */}
+        <div className={uploadStyles.actions}>
+          {canCancel && (
+            <button type="button" className={uploadStyles.cancelButton} onClick={cancel}>
+              Cancel upload
+            </button>
+          )}
+
+          <button
+            type="submit"
+            className={styles.primaryButton}
+            disabled={!user || busy || !caption.trim()}
+            aria-describedby={statusId}
+          >
+            {busy
+              ? "Publishing..."
+              : state.phase === "error" || state.phase === "cancelled"
+                ? "Retry submission"
+                : "Publish evidence"}
+          </button>
+        </div>
       </form>
     </section>
   );
