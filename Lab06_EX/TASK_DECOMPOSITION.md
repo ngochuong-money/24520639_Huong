@@ -103,7 +103,7 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 - [x] ToolLoopAgent terminates within 20 steps.
 - [x] Mutating actions require explicit human approval.
 - [x] Denied approval causes zero mutations.
-- [ ] Playwright MCP and Chrome DevTools MCP verification is completed.
+- [x] Playwright MCP and Chrome DevTools MCP verification is completed.
 
 ### Automated Verification
 
@@ -123,7 +123,7 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 - [x] No horizontal scrolling.
 - [x] Keyboard navigation using Tab and Enter.
 - [x] Accessible forms, dialogs, buttons, and status feedback.
-- [ ] Console free of application errors and React warnings.
+- [x] Console free of application errors and React warnings.
 
 ### Documentation & Delivery
 
