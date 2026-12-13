@@ -176,3 +176,12 @@
 - Root cause: Included credential-free local connection strings in the sensitive-value set, skipped binary files only after reading them, and did not gate the commit on successful scan output.
 - Corrected workflow: Selected credential-bearing MongoDB URIs only, skipped known media before reading content and scanned the exact committed HEAD text with an explicit buffer limit before any push.
 - Verification evidence: All28 checkpoint paths were inside Lab05_HW; all26 text files passed the credential/private-key scan. The two remaining files were the known Samplelib demo videos. No private environment files were tracked and nothing was pushed.
+
+
+## LAB06-TASK2-001
+
+- Task: Implement Exercise 0.1 authentication in EvidenceHub.
+- Observed failure: The first production build reported TS2488 in AuthProvider's useMemo dependency array.
+- Root cause: A text replacement intended for the context value also spread a session object into the dependency array.
+- Corrected diff: Keep ...session in the context value and use session as one dependency.
+- Verification evidence: The corrected strict TypeScript compilation and production build pass; oxlint passes. All 9 Vitest tests pass. A Chrome smoke check verifies dialog opening, mismatched-password rejection, Escape closing, and no page errors or overflow at 375px.

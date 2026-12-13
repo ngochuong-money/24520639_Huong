@@ -21,14 +21,15 @@
 ## 1. Project Setup & Shared Architecture
 
 - [x] Inspect and reuse compatible Lab 5 functionality. Configure React 19 + Vite, TypeScript Strict Mode, Zod v4, React Router v7, Express 5, Mongoose 8, Firebase v10+, MongoDB, and Pusher. Prepare MCP Server v2, ToolLoopAgent, Vitest, and Playwright. Establish exercise-based folder organization, API contracts, shared navigation, responsive layout, environment configuration, and development scripts.
-- [ ] Verify application startup, dependency compatibility, TypeScript compilation, routing, responsive layout, keyboard navigation, and Console cleanliness.
+- [x] Verify application startup, dependency compatibility, TypeScript compilation, routing, responsive layout, keyboard navigation, and Console cleanliness.
 - [x] Commit: `chore: setup lab6 workspace and shared architecture`
 
 ## 2. Exercise 0.1 — React 19, TypeScript Strict & Auth Hygiene
 
-- [ ] Use React 19 createRoot and StrictMode, strict TypeScript interfaces, and Zod schemas for credentials and registration. Modernize Firebase authentication using the modular SDK, eliminate keystroke-triggered auth subscriptions, and implement accessible native dialog forms with useId(), linked labels, native onSubmit, and secure environment configuration.
-- [ ] Verify authentication, schema validation, listener stability and cleanup, accessible dialogs, keyboard submission, and zero exposed secrets or legacy runtime APIs.
-- [ ] Commit: `feat: implement strict types and authentication hygiene`
+- [x] Use React 19 createRoot and StrictMode, strict TypeScript interfaces, and Zod schemas for credentials and registration. Modernize Firebase authentication using the modular SDK, eliminate keystroke-triggered auth subscriptions, and implement accessible native dialog forms with useId(), linked labels, native onSubmit, and secure environment configuration.
+- [x] Basic verification: 9 Vitest tests PASS (7 authentication schemas), strict TypeScript + production build PASS, oxlint PASS. Browser smoke check PASS: Firebase initialization, native dialog, mismatched-password rejection, Escape close, no page errors or horizontal overflow at 375px. Source review confirms stable auth effect and unsubscribe cleanup; no any or legacy auth/render APIs. client/.env is ignored; only public Firebase Web Config reused from Lab05_HW.
+- [ ] Manual follow-up: real registration/login/logout, wrong-password response, refresh session persistence, listener lifecycle instrumentation, full keyboard/responsive checks and Lighthouse. Screenshots are captured by the user.
+- [x] Commit: `feat: implement strict types and authentication hygiene`
 
 ## 3. Exercise 0.2 — Native FormData & Delta Feed Sync
 

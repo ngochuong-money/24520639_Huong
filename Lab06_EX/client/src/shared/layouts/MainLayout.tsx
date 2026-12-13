@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
+import AuthButton from "../../exercises/exercise-0.1/components/AuthButton";
+
 const navigation = [
   { to: "/", label: "Social Feed" },
   { to: "/media", label: "Media Upload" },
@@ -19,7 +21,7 @@ export default function MainLayout() {
           EvidenceHub
         </NavLink>
 
-        <span className="lab-label">LAB 06</span>
+        <AuthButton />
       </header>
 
       <div className="app-layout">
