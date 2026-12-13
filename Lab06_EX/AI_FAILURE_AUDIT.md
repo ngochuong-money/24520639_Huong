@@ -212,3 +212,13 @@
 - Root cause: The secret copied from the screenshot contained a transcription error.
 - Corrected workflow: Replace only the ignored server/.env credential fields using the user's exact text, without printing or committing credential values.
 - Verification evidence: Real bucket access, CORS preflight, presigned PUT, metadata/ETag checks, conditional copy and public image retrieval pass. Both temporary test objects were deleted.
+
+
+## LAB06-TASK7-001
+
+- Task: Implement Sprint 2 ImageUpload preview for the direct media upload pipeline.
+- Failure prompt: Implement ImageUpload from the supplied AI-generated Task 7 guide (validation, preview and Remove image).
+- Observed failure: The supplied component created the preview object URL inside useEffect and called setPreview synchronously in that effect. oxlint reported react(set-state-in-effect) at ImageUpload.tsx:29 ("Calling setState synchronously within an effect can trigger cascading renders").
+- Root cause: The generated code used an effect to derive render state from the file prop instead of creating the preview in the event that selected the file.
+- Corrected diff: Create the object URL in selectFile together with onChange; keep the effect only to revoke the previous URL when the preview changes or the component unmounts. This matches the pattern already verified in Sprint 1.
+- Verification evidence: oxlint passes with no warnings; strict TypeScript and production build pass; all 53 frontend tests pass (20 new Task 7 tests). Browser preview behavior is still part of the pending Task 7 manual verification.
