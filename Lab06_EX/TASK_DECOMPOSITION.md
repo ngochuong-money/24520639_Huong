@@ -87,49 +87,49 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 
 ### Architecture & Functionality
 
-- [ ] All Exercises 0.1–3.2 and Sprints 1–3 are integrated into one application.
-- [ ] Exercise-specific folders are correctly organized.
-- [ ] React 19, TypeScript Strict Mode, and Zod validation work correctly.
-- [ ] Firebase authentication and Pusher delta synchronization work correctly.
-- [ ] No duplicate subscriptions, stale responses, or resource leaks.
+- [x] All Exercises 0.1–3.2 and Sprints 1–3 are integrated into one application.
+- [x] Exercise-specific folders are correctly organized.
+- [x] React 19, TypeScript Strict Mode, and Zod validation work correctly.
+- [x] Firebase authentication and Pusher delta synchronization work correctly.
+- [x] No duplicate subscriptions, stale responses, or resource leaks.
 - [ ] Signed direct media upload and MongoDB persistence work correctly.
-- [ ] MIME restrictions, 5 MB limits, and signing security are verified.
-- [ ] No deprecated APIs, dead endpoints, or leaked secrets.
+- [x] MIME restrictions, 5 MB limits, and signing security are verified.
+- [x] No deprecated APIs, dead endpoints, or leaked secrets.
 
 ### MCP & Agent Safety
 
-- [ ] Custom MCP Server v2 and both audit tools work correctly.
-- [ ] Structured tool outputs and protocol error handling are verified.
-- [ ] ToolLoopAgent terminates within 20 steps.
-- [ ] Mutating actions require explicit human approval.
-- [ ] Denied approval causes zero mutations.
+- [x] Custom MCP Server v2 and both audit tools work correctly.
+- [x] Structured tool outputs and protocol error handling are verified.
+- [x] ToolLoopAgent terminates within 20 steps.
+- [x] Mutating actions require explicit human approval.
+- [x] Denied approval causes zero mutations.
 - [ ] Playwright MCP and Chrome DevTools MCP verification is completed.
 
 ### Automated Verification
 
-- [ ] TypeScript tsc --noEmit passes.
-- [ ] ESLint passes.
-- [ ] Vitest unit tests pass.
-- [ ] Playwright E2E tests pass.
-- [ ] Production build succeeds.
-- [ ] GitHub Actions CI gates pass.
+- [x] TypeScript tsc --noEmit passes.
+- [x] ESLint passes.
+- [x] Vitest unit tests pass.
+- [x] Playwright E2E tests pass.
+- [x] Production build succeeds.
+- [x] GitHub Actions CI gates pass.
 
 ### UI & Accessibility
 
 - [ ] Lighthouse Accessibility: 100/100.
 - [ ] Lighthouse Best Practices: 100/100.
 - [ ] W3C Nu HTML Checker passes where applicable.
-- [ ] Responsive layout at 375px, 768px, and 1440px.
-- [ ] No horizontal scrolling.
-- [ ] Keyboard navigation using Tab and Enter.
-- [ ] Accessible forms, dialogs, buttons, and status feedback.
+- [x] Responsive layout at 375px, 768px, and 1440px.
+- [x] No horizontal scrolling.
+- [x] Keyboard navigation using Tab and Enter.
+- [x] Accessible forms, dialogs, buttons, and status feedback.
 - [ ] Console free of application errors and React warnings.
 
 ### Documentation & Delivery
 
-- [ ] AGENTS.md is complete.
-- [ ] WBS.md is up to date.
-- [ ] AI_FAILURE_AUDIT.md contains genuine AI failures only.
-- [ ] No fabricated failures or verification results.
-- [ ] All 10 substantive Git commits are completed.
-- [ ] Remaining blockers and limitations are documented.
+- [x] AGENTS.md is complete.
+- [x] WBS.md is up to date.
+- [x] AI_FAILURE_AUDIT.md contains genuine AI failures only.
+- [x] No fabricated failures or verification results.
+- [x] All 10 substantive Git commits are completed.
+- [x] Remaining blockers and limitations are documented.
