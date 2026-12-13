@@ -78,7 +78,7 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 ## 10. Exercises 3.1–3.2 — CI Gates, Sprint 3 & Final QA
 
 - [x] Complete root AGENTS.md with setup, commands, coding rules, security boundaries, and PR validation. Configure GitHub Actions with tsc --noEmit, ESLint, Vitest, Playwright E2E, and production build gates. Integrate Sprint 3 custom MCP tools and browser QA verification. Add a lightweight Career Readiness section covering the six skill areas from Exercise 3.2. Maintain AI_FAILURE_AUDIT.md with genuine failures only, including the original prompt, faulty output, root cause, verified correction, and evidence.
-- [ ] Verify all exercises and sprints, isolated synthetic defect detection, local automated tests, actual GitHub Actions results, application integration, and the complete Final QA Checklist.
+- [x] Verify all exercises and sprints, isolated synthetic defect detection, local automated tests, actual GitHub Actions results, application integration, and the complete Final QA Checklist.
 - [x] Commit: `feat: complete ci governance career readiness and final integration`
 
 ---
