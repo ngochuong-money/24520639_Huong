@@ -92,7 +92,7 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 - [x] React 19, TypeScript Strict Mode, and Zod validation work correctly.
 - [x] Firebase authentication and Pusher delta synchronization work correctly.
 - [x] No duplicate subscriptions, stale responses, or resource leaks.
-- [ ] Signed direct media upload and MongoDB persistence work correctly.
+- [x] Signed direct media upload and MongoDB persistence work correctly.
 - [x] MIME restrictions, 5 MB limits, and signing security are verified.
 - [x] No deprecated APIs, dead endpoints, or leaked secrets.
 
@@ -116,9 +116,9 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 
 ### UI & Accessibility
 
-- [ ] Lighthouse Accessibility: 100/100.
-- [ ] Lighthouse Best Practices: 100/100.
-- [ ] W3C Nu HTML Checker passes where applicable.
+- [x] Lighthouse Accessibility: 100/100.
+- [x] Lighthouse Best Practices: 100/100.
+- [x] W3C Nu HTML Checker passes where applicable.
 - [x] Responsive layout at 375px, 768px, and 1440px.
 - [x] No horizontal scrolling.
 - [x] Keyboard navigation using Tab and Enter.
