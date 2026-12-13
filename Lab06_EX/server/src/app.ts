@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import feedRoutes from "./exercises/exercise-0.2/feed.routes.js";
 
 const app = express();
 
@@ -17,5 +18,7 @@ app.get("/api/v2/health", (_req, res) => {
     service: "Lab 6 API",
   });
 });
+
+app.use("/api/v2", feedRoutes);
 
 export default app;

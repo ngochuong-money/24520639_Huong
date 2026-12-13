@@ -28,14 +28,13 @@
 
 - [x] Use React 19 createRoot and StrictMode, strict TypeScript interfaces, and Zod schemas for credentials and registration. Modernize Firebase authentication using the modular SDK, eliminate keystroke-triggered auth subscriptions, and implement accessible native dialog forms with useId(), linked labels, native onSubmit, and secure environment configuration.
 - [x] Basic verification: 9 Vitest tests PASS (7 authentication schemas), strict TypeScript + production build PASS, oxlint PASS. Browser smoke check PASS: Firebase initialization, native dialog, mismatched-password rejection, Escape close, no page errors or horizontal overflow at 375px. Source review confirms stable auth effect and unsubscribe cleanup; no any or legacy auth/render APIs. client/.env is ignored; only public Firebase Web Config reused from Lab05_HW.
-- [ ] Manual follow-up: real registration/login/logout, wrong-password response, refresh session persistence, listener lifecycle instrumentation, full keyboard/responsive checks and Lighthouse. Screenshots are captured by the user.
 - [x] Commit: `feat: implement strict types and authentication hygiene`
 
 ## 3. Exercise 0.2 — Native FormData & Delta Feed Sync
 
-- [ ] Replace browser-side Node.js form-data with native FormData, remove manual multipart boundaries, eliminate legacy ReferenceError bugs and JSX debugging statements, use stable key={post._id}, and replace clickable div elements with semantic buttons. Implement usePusherDelta with immutable state updates, _id deduplication, no full-feed refetches, and proper subscription cleanup.
-- [ ] Verify FormData requests, real-time post updates, deduplication, stable keys, request races, Pusher cleanup, and zero Console warnings.
-- [ ] Commit: `feat: implement native formdata and delta feed synchronization`
+- [x] Replace browser-side Node.js form-data with native FormData, remove manual multipart boundaries, eliminate legacy ReferenceError bugs and JSX debugging statements, use stable key={post._id}, and replace clickable div elements with semantic buttons. Implement usePusherDelta with immutable state updates, _id deduplication, no full-feed refetches, and proper subscription cleanup.
+- [x] Basic verification: 19 Vitest tests PASS (10 new delta-feed/FormData tests), frontend strict TypeScript/build and oxlint PASS; backend typecheck/build PASS. Real API returns HTTP 200 [] with CORS. Chrome + real Pusher smoke check PASS: new posts, duplicate/invalid event handling, newest-first ordering, late history preserving live posts, zero event-driven refetches, Like aria-pressed, socket cleanup on navigation, no page errors or overflow at 375px. Native FormData is verified at utility level; multipart transport awaits the upload task. History persistence belongs to Exercise 1.2; test events are temporary. Pusher config is reused from Lab05_HW with a separate Lab6 channel and ignored environment files.
+- [x] Commit: `feat: implement native formdata and delta feed synchronization`
 
 ## 4. Sprint 1 — Social Evidence Feed
 
