@@ -9,6 +9,8 @@ export const createPostSchema = z
       .max(2000),
 
     uploadId: z.uuid().optional(),
+
+    clientRequestId: z.uuid().optional(),
   })
   .strict();
 

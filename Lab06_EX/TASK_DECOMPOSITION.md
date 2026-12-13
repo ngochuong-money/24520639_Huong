@@ -59,8 +59,9 @@ R2 is configured. Live HTTP checks PASS: bucket access, CORS preflight, presigne
 ## 7. Sprint 2 — Signed Direct Media Upload
 
 - [x] Implement ImageUpload and integrate it with EvidenceUploadForm. Connect authenticated signing, direct cloud upload, and post metadata persistence using native fetch or XMLHttpRequest. Add image previews, animated progress, cancellation, retry, accessible feedback, and real-time feed synchronization without full collection refetches.
-- [ ] Verify end-to-end cloud upload, invalid file rejection, authentication protection, upload progress, failure recovery, MongoDB persistence, live feed updates, and zero leaked storage credentials.
+- [x] Verify end-to-end cloud upload, invalid file rejection, authentication protection, upload progress, failure recovery, MongoDB persistence, live feed updates, and zero leaked storage credentials.
 - [x] Commit: `feat: integrate authenticated direct media upload pipeline`
+- [x] Follow-up: server-side idempotency key (clientRequestId) prevents duplicate posts when Retry follows a lost 201 response.
 
 ## 8. Exercise 2.1 — Custom MCP Server
 

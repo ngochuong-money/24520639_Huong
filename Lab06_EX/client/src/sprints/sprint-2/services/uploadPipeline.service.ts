@@ -43,6 +43,8 @@ type SignedUpload = z.infer<typeof signedUploadSchema>;
 interface PublishOptions {
   caption: string;
   file: File | null;
+  /** Idempotency key: the same value on every retry of one draft. */
+  requestId: string;
   getToken: () => Promise<string>;
   signal: AbortSignal;
   onProgress: (progress: UploadProgress) => void;
@@ -215,6 +217,7 @@ function uploadBinary(
 export async function publishEvidence({
   caption,
   file,
+  requestId,
   getToken,
   signal,
   onProgress,
@@ -278,6 +281,7 @@ export async function publishEvidence({
     {
       caption: draft.caption,
       ...(uploadId ? { uploadId } : {}),
+      clientRequestId: requestId,
     },
     getToken,
     signal

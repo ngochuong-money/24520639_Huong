@@ -9,6 +9,7 @@ export interface IPost {
   caption: string;
   mediaUrl: string | null;
   mediaUploadId?: string;
+  clientRequestId?: string;
   verified: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -44,6 +45,10 @@ const postSchema = new Schema<IPost>(
       type: String,
     },
 
+    clientRequestId: {
+      type: String,
+    },
+
     verified: {
       type: Boolean,
       default: false,
@@ -72,6 +77,20 @@ postSchema.index(
   {
     unique: true,
     sparse: true,
+  }
+);
+
+// One post per author per idempotency key (retries return the saved post).
+postSchema.index(
+  {
+    authorUid: 1,
+    clientRequestId: 1,
+  },
+  {
+    unique: true,
+    partialFilterExpression: {
+      clientRequestId: { $type: "string" },
+    },
   }
 );
 

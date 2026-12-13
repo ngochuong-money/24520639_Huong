@@ -29,6 +29,10 @@ import {
 } from "../../exercise-1.1/services/storage.service.js";
 
 import {
+  createPostOnce,
+} from "../services/post.service.js";
+
+import {
   getPusherServer,
 } from "../config/pusher.config.js";
 
@@ -58,52 +62,71 @@ router.post(
     const input =
       createPostSchema.parse(req.body);
 
-    let mediaUrl: string | null = null;
+    const { post, created } = await createPostOnce({
+      // A retry with the same key returns the post the first request saved.
+      findExisting: () =>
+        input.clientRequestId
+          ? Post.findOne({
+              authorUid: user.uid,
+              clientRequestId: input.clientRequestId,
+            })
+          : Promise.resolve(null),
 
-    if (input.uploadId) {
-      const upload =
-        await MediaUpload.findOne({
-          uploadId: input.uploadId,
-          authorUid: user.uid,
-          status: "completed",
-        });
+      create: async () => {
+        let mediaUrl: string | null = null;
 
-      if (
-        !upload ||
-        !isOwnedObject(
-          upload.objectKey,
-          user.uid
-        )
-      ) {
-        throw new MediaStorageError(
-          "Completed media upload not found.",
-          404
-        );
-      }
+        if (input.uploadId) {
+          const upload =
+            await MediaUpload.findOne({
+              uploadId: input.uploadId,
+              authorUid: user.uid,
+              status: "completed",
+            });
 
-      const config = getR2Config();
-
-      mediaUrl = createPublicMediaUrl(
-        config.R2_PUBLIC_BASE_URL,
-        upload.objectKey
-      );
-    }
-
-    const authorName = (typeof user.name === "string" && user.name.trim()
-      ? user.name.trim() : "Community Member").slice(0, 200);
-
-    const post = await Post.create({
-      authorUid: user.uid,
-      authorName,
-      caption: input.caption,
-      mediaUrl,
-      verified: false,
-
-      ...(input.uploadId
-        ? {
-            mediaUploadId: input.uploadId,
+          if (
+            !upload ||
+            !isOwnedObject(
+              upload.objectKey,
+              user.uid
+            )
+          ) {
+            throw new MediaStorageError(
+              "Completed media upload not found.",
+              404
+            );
           }
-        : {}),
+
+          const config = getR2Config();
+
+          mediaUrl = createPublicMediaUrl(
+            config.R2_PUBLIC_BASE_URL,
+            upload.objectKey
+          );
+        }
+
+        const authorName = (typeof user.name === "string" && user.name.trim()
+          ? user.name.trim() : "Community Member").slice(0, 200);
+
+        return Post.create({
+          authorUid: user.uid,
+          authorName,
+          caption: input.caption,
+          mediaUrl,
+          verified: false,
+
+          ...(input.uploadId
+            ? {
+                mediaUploadId: input.uploadId,
+              }
+            : {}),
+
+          ...(input.clientRequestId
+            ? {
+                clientRequestId: input.clientRequestId,
+              }
+            : {}),
+        });
+      },
     });
 
     const payload = {
@@ -115,6 +138,12 @@ router.post(
       verified: post.verified,
       createdAt: post.createdAt.toISOString(),
     };
+
+    if (!created) {
+      // Already published and broadcast by the original request.
+      res.status(200).json(payload);
+      return;
+    }
 
     try {
       await getPusherServer().trigger(

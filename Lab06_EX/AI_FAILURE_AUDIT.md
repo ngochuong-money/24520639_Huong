@@ -222,3 +222,13 @@
 - Root cause: The generated code used an effect to derive render state from the file prop instead of creating the preview in the event that selected the file.
 - Corrected diff: Create the object URL in selectFile together with onChange; keep the effect only to revoke the previous URL when the preview changes or the component unmounts. This matches the pattern already verified in Sprint 1.
 - Verification evidence: oxlint passes with no warnings; strict TypeScript and production build pass; all 53 frontend tests pass (20 new Task 7 tests). Browser preview behavior is still part of the pending Task 7 manual verification.
+
+
+## LAB06-TASK7-002
+
+- Task: Add a server-side idempotency key so Retry cannot duplicate a post whose 201 response was lost.
+- Failure prompt: Write the client Fail Test proving every retry sends the same clientRequestId.
+- Observed failure: After the implementation, the test still failed with "TypeError: Body is unusable: Body has already been read". Fixing that then exposed strict TypeScript errors TS2493/TS2352 in the test's mock call typing.
+- Root cause: The fetch mock used mockResolvedValue with a single Response instance, but a Response body can be read only once and publishEvidence was called twice. The mock was also declared without parameters, so its recorded call tuple was typed as empty.
+- Corrected diff: Create a fresh Response on each call and give the mock the fetch parameter signature (input, init); read init?.body directly. No product code was changed for this failure.
+- Verification evidence: 54 frontend tests and 42 backend tests pass; strict TypeScript, oxlint and both builds pass. A real lab06_ex smoke run created one document from two concurrent same-key requests, returned the same _id on a later retry, still allowed keyless posts, and deleted all 3 temporary documents (0 remaining).

@@ -34,6 +34,14 @@ export default function EvidenceUploadForm({
   const [captionError, setCaptionError] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
+  // One idempotency key per draft: Retry reuses it, so a post the server
+  // saved before the response was lost is returned instead of duplicated.
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+
+  function startNewDraft() {
+    setRequestId(crypto.randomUUID());
+  }
+
   const { state, submit, cancel, reset, busy, canCancel } = useMediaUpload(user);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +58,7 @@ export default function EvidenceUploadForm({
       return;
     }
 
-    const post = await submit(draft.data.caption, file);
+    const post = await submit(draft.data.caption, file, requestId);
 
     if (!post) {
       // Caption and image are kept so the user can retry.
@@ -59,11 +67,13 @@ export default function EvidenceUploadForm({
 
     setCaption("");
     setFile(null);
+    startNewDraft();
     onPublished(post);
   }
 
   function handleFileChange(selected: File | null) {
     setFile(selected);
+    startNewDraft();
     reset();
   }
 
@@ -100,6 +110,7 @@ export default function EvidenceUploadForm({
               onChange={(event) => {
                 setCaption(event.target.value);
                 setCaptionError("");
+                startNewDraft();
                 reset();
               }}
             />

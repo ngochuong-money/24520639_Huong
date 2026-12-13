@@ -32,7 +32,11 @@ export function useMediaUpload(user: User | null) {
     setState(next);
   }
 
-  async function submit(caption: string, file: File | null): Promise<Post | null> {
+  async function submit(
+    caption: string,
+    file: File | null,
+    requestId: string
+  ): Promise<Post | null> {
     if (controllerRef.current) {
       return null;
     }
@@ -53,6 +57,7 @@ export function useMediaUpload(user: User | null) {
       const post = await publishEvidence({
         caption,
         file,
+        requestId,
         getToken: () => user.getIdToken(),
         signal: controller.signal,
         onProgress: ({ phase, progress }) => {
