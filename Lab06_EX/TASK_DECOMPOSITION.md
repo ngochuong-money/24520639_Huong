@@ -44,9 +44,11 @@
 
 ## 5. Exercise 1.1 — Presigned Cloud Media Storage
 
-- [ ] Replace legacy GridFS and local persistent media storage with signed direct uploads using Cloudflare R2 or Cloudinary. Define authenticated signing, direct binary transport, and lightweight JSON metadata persistence. Implement secure storage services, server-controlled object identifiers, trusted CDN references, and upload completion verification.
-- [ ] Verify signed upload authorization, expiration, direct cloud transport, object ownership, metadata validation, and zero storage-secret exposure.
-- [ ] Commit: `feat: implement presigned cloud media storage`
+- [x] Implement the R2 storage layer: media schemas, 300-second signed pending keys, metadata model, ownership/completion checks and direct binary upload helper. API/auth middleware and form integration belong to Tasks 6?7.
+- [x] Basic local checks: 16 backend and 33 frontend tests PASS; TypeScript, oxlint and builds PASS. Local SDK signing includes Content-Type and Content-Length. Service and transport checks use mocks.
+- [x] Commit: `feat: implement presigned cloud media storage`
+
+R2 setup is waiting for the user to create the bucket and credentials. Real cloud upload/CORS and MongoDB persistence are not verified. Setup and API contracts: `server/src/exercises/exercise-1.1/README.md`. npm audit reports 2 critical entries in the inherited Mongoose 8/MongoDB driver dependency; the proposed Mongoose 9 upgrade conflicts with the lab version requirement.
 
 ## 6. Exercise 1.2 — Express 5 Signing API & Media Security
 

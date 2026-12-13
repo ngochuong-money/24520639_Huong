@@ -194,3 +194,12 @@
 - Root cause: EvidenceUploadForm and PostStream used the same user/guest key while rendered as siblings.
 - Corrected diff: Prefix draft and stream keys separately, preserving draft/Like resets when the authenticated user changes.
 - Verification evidence: Chrome + real Pusher smoke test passes with zero page errors or duplicate-key warnings; strict TypeScript/build and oxlint pass. All 30 unit tests pass.
+
+
+## LAB06-TASK5-001
+
+- Task: Implement Exercise 1.1 storage services on the existing Lab06_EX workspace.
+- Observed failures: A generation command ran with the server directory as cwd while using workspace-relative paths, creating an unintended server/server subtree. The first signing test also assumed a path-style bucket URL, while the installed SDK uses virtual-hosted bucket addressing.
+- Root cause: Incorrect cwd assumption and an unverified SDK endpoint-layout assumption in the test.
+- Corrected workflow: Move generated files into the intended server/src paths and remove only the empty accidental directories. Assert the actual bucket hostname and pending object path while retaining MIME/length signature and expiration checks.
+- Verification evidence: 16 backend tests and 33 frontend tests pass; strict TypeScript, lint and builds pass. No real cloud upload is claimed without R2 configuration. The intentional missing-utility Fail Test is not counted as an AI failure.

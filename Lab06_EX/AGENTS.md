@@ -60,3 +60,10 @@
 - Never intentionally generate faulty application code.
 - Never fabricate failures or verification evidence.
 - Keep synthetic test fixtures separate from genuine AI failures.
+
+
+## Exercise 1.1 storage
+
+- R2 setup and signing/completion contracts: server/src/exercises/exercise-1.1/README.md.
+- Backend npm.cmd run lint reuses the installed client oxlint binary; install both workspaces before running checks.
+- Storage tests mock cloud/database calls. Real R2 and MongoDB verification requires configured credentials and the Task 6?7 integration.
