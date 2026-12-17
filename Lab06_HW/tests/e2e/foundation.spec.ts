@@ -1,13 +1,16 @@
-import { expect, test } from '@playwright/test';
+import {
+  expect,
+  test,
+} from '@playwright/test';
 
-test('renders the integrated application foundation', async ({
+test('renders the integrated application', async ({
   page,
 }) => {
   await page.goto('/');
 
   await expect(
     page.getByRole('heading', {
-      name: 'S3T Pulse',
+      name: 'Platform overview',
       exact: true,
     }),
   ).toBeVisible();
@@ -15,12 +18,14 @@ test('renders the integrated application foundation', async ({
   await expect(
     page.getByRole('heading', {
       name: 'Justice Hub',
+      exact: true,
     }),
   ).toBeVisible();
 
   await expect(
     page.getByRole('heading', {
       name: 'Man Dan FC',
+      exact: true,
     }),
   ).toBeVisible();
 
@@ -29,7 +34,7 @@ test('renders the integrated application foundation', async ({
   ).toBeVisible();
 });
 
-test('renders an accessible not-found page', async ({
+test('renders the not-found page', async ({
   page,
 }) => {
   await page.goto('/unknown-route');
@@ -47,7 +52,7 @@ test('renders an accessible not-found page', async ({
   await expect(page).toHaveURL('/');
 });
 
-test('supports keyboard navigation', async ({
+test('supports skip-to-content navigation', async ({
   page,
 }) => {
   await page.goto('/');
@@ -78,12 +83,11 @@ for (const width of [375, 768, 1440]) {
 
     await page.goto('/');
 
-    const hasOverflow = await page.evaluate(() => {
-      return (
+    const hasOverflow = await page.evaluate(
+      () =>
         document.documentElement.scrollWidth >
-        document.documentElement.clientWidth
-      );
-    });
+        document.documentElement.clientWidth,
+    );
 
     expect(hasOverflow).toBe(false);
   });

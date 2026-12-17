@@ -59,3 +59,17 @@ The student captures screenshot evidence after implementation. Disable automatic
 Commit and push only when requested by the user. Inspect staged files for secrets and unrelated lab changes.
 Record genuine AI failures with original instructions, faulty output, root cause, verified correction and evidence.
 Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_AUDIT.md.
+
+## Shared UI Architecture
+
+- Reuse components from apps/web/src/components/ui.
+- Use CSS Modules for component styles and shared theme tokens for colors and spacing.
+- Preserve Split Context and the deterministic, immutable UI reducer.
+- Keep transient dialog and form state local.
+- Use native dialog, preserve keyboard access and return focus after unmount.
+- Preserve minimum 44x44 CSS pixel interactive targets and reduced-motion support.
+- Validate dynamic route parameters using Zod.
+- Provide accessible loading, empty, error and 404 states.
+- Do not fabricate business data for incomplete features.
+- Preserve AbortController cleanup and StrictMode compatibility.
+- Browser tests start the compiled API and wait for its health endpoint before Vite.

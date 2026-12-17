@@ -11,10 +11,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@s3t/shared": "1.0.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",
-    "zod": "^4.0.0",
-    "@s3t/shared": "1.0.0"
+    "zod": "^4.0.0"
   }
 }

@@ -35,13 +35,19 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: 'npm run dev',
-
-    url: 'http://127.0.0.1:5173',
-
-    reuseExistingServer: false,
-
-    timeout: 120000,
-  },
+  webServer: [
+    {
+      command: 'npm run build -w @s3t/shared && npm run build -w @s3t/api && node apps/api/dist/server.js',
+      url: 'http://127.0.0.1:3000/api/v2/health',
+      env: { NODE_ENV: 'test', MONGODB_URI: '', DATABASE_URL: '' },
+      reuseExistingServer: false,
+      timeout: 120000,
+    },
+    {
+      command: 'npm run dev -w @s3t/web',
+      url: 'http://127.0.0.1:5173',
+      reuseExistingServer: false,
+      timeout: 120000,
+    },
+  ],
 });

@@ -64,3 +64,45 @@ Verified locally on 2026-12-17 with Node 24.21.0 and npm 11.19.0.
 - npm audit was reviewed and still reports two critical dependency entries through Mongoose 8.24.15 and MongoDB driver 6.20.0. Security remediation and production deployment remain pending. See README.md for advisories and the required-major constraint.
 - Real MongoDB/PostgreSQL and external provider connections were not exercised. The database scope for Task 1 is connection infrastructure.
 - Screenshot evidence is captured by the student after implementation.
+
+## Task 2 - Shared UI, Routing & State Architecture
+
+Paths in the implementation column are relative to apps/web/src unless indicated otherwise.
+
+| Requirement | Implementation | Verification |
+| --- | --- | --- |
+| Shared shell, desktop navigation and mobile drawer | layouts/RootLayout.tsx, components/navigation/Navigation.tsx | navigation.spec.ts, responsive.spec.ts |
+| Both storylines, direct URLs, history and active links | App.tsx, components/navigation/navigation.config.ts | navigation.spec.ts |
+| Validated /dossier/:id and accessible 404 | utils/route-validation.ts, features/justice/pages/DossierDetailPage.tsx, pages/NotFoundPage.tsx | route-validation.test.ts, navigation.spec.ts, foundation.spec.ts |
+| Split Context and immutable reducer | contexts/ui.context.ts, ui.reducer.ts, hooks/useUI.ts | ui-reducer.test.ts |
+| Persistent theme, storage fallback and derived state | contexts/UIProvider.tsx, pages/HomePage.tsx | preferences.spec.ts, foundation.spec.ts |
+| Shared tokens and CSS Modules | styles/tokens.css, styles/global.css, component .module.css files | theme-contrast.test.ts, accessibility.spec.ts |
+| Button, Card, PageHeader and honest feature placeholders | components/ui, features/justice/pages, features/football/pages | navigation.spec.ts, feedback.spec.ts |
+| Native dialog, form labels, Zod validation, focus return | components/ui/Dialog.tsx, components/navigation/PreferencesDialog.tsx | preferences.spec.ts, accessibility.spec.ts, Nu validation |
+| Health loading, errors, malformed responses, retry and cancellation | hooks/useHealth.ts, existing services/health.service.ts | feedback.spec.ts, foundation.spec.ts |
+| Skip link, keyboard access, reduced motion and visible focus | layouts/RootLayout.tsx, styles/global.css | foundation.spec.ts, accessibility.spec.ts |
+| Responsive layouts and 44px touch targets | layouts/RootLayout.module.css, styles/Page.module.css | responsive.spec.ts at 375px, 768px and 1440px |
+| Reliable real local API readiness | root playwright.config.ts | Compiled API health endpoint before web server; no provider credentials |
+
+### Previous lab reuse in Task 2
+
+- Reinspected ../Lab05_EX/src/context/appReducer.js: adapted its immutable dark/light toggle into the typed UI reducer, adding explicit SET_THEME and no-op identity preservation.
+- Reinspected ../Lab_03_HW/lab3/src/homeworks/SituationshipAnalyzer/situationshipReducer.js: retained pure state transitions and returning the original state for unchanged values; domain-specific state was not copied.
+- Reinspected ../Lab_04_EX/src/AppNav.jsx: adapted declarative NavLink active navigation into grouped navigation shared by sidebar and drawer.
+- Retained Task 1 getHealth service, Zod response validation, guarded createRoot and AbortController cleanup; extended the hook with retry.
+
+### Task 2 verification
+
+Verification date: 2026-12-17. Node 24.21.0, npm 11.19.0. Contract: docs/contracts/shared-ui.md.
+
+- Baseline Task 1 typecheck, 10 unit tests and all production builds passed before Task 2 changes.
+- Test-first evidence: reducer and route-validation suites failed on missing implementation imports; the existing tests and 13 contrast cases passed. Expected failures are excluded from the AI audit.
+- Final npm.cmd run verify completed with exit code 0: strict compilation, ESLint, all 33 Vitest tests, production builds for all four workspaces and all 46 Chromium E2E tests passed. The final run used approved execution outside the sandbox because sandboxed Windows server teardown stalled after the assertions passed.
+- Machine-readable Lighthouse and Nu result summary: docs/verification/task2.json.
+- Lighthouse 13.9.0 measured the local overview using isolated headless Chromium, in mobile/desktop and dark/light configurations: Accessibility 100/100 and Best Practices 100/100 in all four runs. Screenshot audits and full-page screenshots were disabled. Reports remain in ignored .tmp/lighthouse-*.json.
+- Nu HTML Checker 26.12.17 (70eb67a), run locally using Java 25: 12 production-rendered HTML documents passed with zero messages and exit code 0. Coverage includes all ten route cases (including valid/invalid dossier and 404), open preferences and open mobile drawer. Raw result: ignored .tmp/nu-production.json. Local checking avoided uploading HTML to an external validator.
+- Nu initially identified a required-select placeholder error; corrected with an empty disabled option. Generic Cards now render neutral div containers, with named region semantics only when labelled. Production validation has no development-only Vite style warnings.
+- Native dialog keyboard checks cover Tab and Shift+Tab. Chromium can send focus to browser chrome (document.hasFocus() is false); while document focus is active, the test requires focus inside the modal. Escape restores the trigger. No manual focus trap is introduced.
+- Screenshots remain disabled; screenshot evidence is captured by the student.
+- Backend handlers and shared API contracts are unchanged. Firebase, storage, petition, football data and runtime AI agents remain for subsequent tasks. No business data is fabricated.
+- Lighthouse and Nu results describe the measured shell and states; they do not establish full WCAG conformance for future business features.

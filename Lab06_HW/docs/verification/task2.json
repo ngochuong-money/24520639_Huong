@@ -1,0 +1,50 @@
+{
+  "lighthouse": [
+    {
+      "scenario": "desktop-dark",
+      "version": "13.9.0",
+      "measuredAt": "2026-12-17T15:37:15.168Z",
+      "url": "http://127.0.0.1:5173/",
+      "scores": {
+        "accessibility": 100,
+        "best-practices": 100
+      }
+    },
+    {
+      "scenario": "desktop-light",
+      "version": "13.9.0",
+      "measuredAt": "2026-12-17T15:38:16.509Z",
+      "url": "http://127.0.0.1:5173/",
+      "scores": {
+        "accessibility": 100,
+        "best-practices": 100
+      }
+    },
+    {
+      "scenario": "mobile-dark",
+      "version": "13.9.0",
+      "measuredAt": "2026-12-17T15:39:16.674Z",
+      "url": "http://127.0.0.1:5173/",
+      "scores": {
+        "accessibility": 100,
+        "best-practices": 100
+      }
+    },
+    {
+      "scenario": "mobile-light",
+      "version": "13.9.0",
+      "measuredAt": "2026-12-17T15:37:55.270Z",
+      "url": "http://127.0.0.1:5173/",
+      "scores": {
+        "accessibility": 100,
+        "best-practices": 100
+      }
+    }
+  ],
+  "nu": {
+    "version": "26.12.17 (70eb67a)",
+    "input": "12 production-rendered documents: ten routes, preferences dialog and mobile navigation drawer",
+    "messages": [],
+    "exitCode": 0
+  }
+}

@@ -1,33 +1,72 @@
-import { useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 
 import { getHealth } from '../services/health.service';
 
-import type { HealthResponse } from '@s3t/shared';
+import type {
+  HealthResponse,
+} from '@s3t/shared';
 
 type HealthState =
   | { status: 'loading' }
-  | { status: 'success'; data: HealthResponse }
-  | { status: 'error'; message: string };
+  | {
+      status: 'success';
+      data: HealthResponse;
+    }
+  | {
+      status: 'error';
+      message: string;
+    };
 
-export function useHealth(): HealthState {
-  const [state, setState] = useState<HealthState>({
-    status: 'loading',
-  });
+interface HealthResult {
+  state: HealthState;
+  retry: () => void;
+}
+
+export function useHealth(): HealthResult {
+  const [state, setState] =
+    useState<HealthState>({
+      status: 'loading',
+    });
+
+  const [requestVersion, setRequestVersion] =
+    useState(0);
+
+  const retry = useCallback(() => {
+    setState({
+      status: 'loading',
+    });
+
+    setRequestVersion(
+      (previous) => previous + 1,
+    );
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
 
     void getHealth(controller.signal)
       .then((data) => {
-        if (!controller.signal.aborted) {
-          setState({
-            status: 'success',
-            data,
-          });
-        }
-      })
-      .catch(() => {
         if (controller.signal.aborted) {
+          return;
+        }
+
+        setState({
+          status: 'success',
+          data,
+        });
+      })
+      .catch((error: unknown) => {
+        if (
+          controller.signal.aborted ||
+          (
+            error instanceof Error &&
+            error.name === 'AbortError'
+          )
+        ) {
           return;
         }
 
@@ -40,7 +79,10 @@ export function useHealth(): HealthState {
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [requestVersion]);
 
-  return state;
+  return {
+    state,
+    retry,
+  };
 }

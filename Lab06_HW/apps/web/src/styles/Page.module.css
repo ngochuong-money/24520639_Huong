@@ -1,0 +1,88 @@
+.grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: var(--space-6);
+}
+
+.featureCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  min-width: 0;
+}
+
+.featureIcon {
+  display: grid;
+  place-items: center;
+
+  width: 56px;
+  height: 56px;
+
+  background: var(--color-active);
+  color: var(--color-primary);
+
+  border-radius: var(--radius-md);
+}
+
+.eyebrow {
+  margin-bottom: 0;
+
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.featureCard h2 {
+  margin: 8px 0;
+}
+
+.description {
+  flex: 1;
+
+  color: var(--color-muted);
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: var(--space-2);
+
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+
+  padding: 10px 14px;
+
+  color: var(--color-active-text);
+  background: var(--color-active);
+
+  border-radius: var(--radius-sm);
+
+  font-weight: 600;
+}
+
+.actionLink:hover {
+  text-decoration: underline;
+}
+
+.statusCard {
+  margin-top: var(--space-6);
+}
+
+.success {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}

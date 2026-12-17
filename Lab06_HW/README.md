@@ -45,7 +45,7 @@ After building, start the compiled API with `npm.cmd run start -w @s3t/api`.
 
 ## Scope and remaining integrations
 
-Task 1 provides a working foundation. Domain features, Firebase authentication, R2 uploads, Pusher, PostgreSQL/Prisma, runtime MCP, approval enforcement, Sentry, CI and production deployment belong to subsequent tasks.
+Tasks 1 and 2 provide the application foundation, shared responsive shell, persistent dark/light theme, Split Context, native dialogs and validated routes for both storylines. Domain features, Firebase authentication, R2 uploads, Pusher, PostgreSQL/Prisma, runtime MCP, approval enforcement, Sentry, CI and production deployment belong to subsequent tasks.
 Database infrastructure verification in Task 1 covers types and startup behavior. A real MongoDB connection requires local configuration.
 Agent configuration tests verify configuration values. Runtime bounds and approval enforcement require Tasks 10–11.
 
@@ -59,3 +59,14 @@ Production deployment remains blocked by the unresolved dependency findings and 
 The SRV issue affects mongodb+srv connections. The advisory documents mongodb host lists as a workaround for that issue. Other driver findings remain subject to their own conditions. [SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm), [OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj).
 
 See project-rules.md, TASK_DECOMPOSITION.md, AGENTS.md, HOMEWORK_MAPPING.md and AI_FAILURE_AUDIT.md for requirements, progress and traceability.
+
+
+## Shared UI and routes
+
+The overview is at `/`. Justice Hub uses `/justice`, `/justice/reels`, `/justice/dossiers` and `/dossier/:id` (24 hexadecimal characters). Man Dan FC uses `/football`, `/football/standings` and `/football/reactions`. Unknown routes render the shared 404 page. Business pages clearly indicate services that are not connected yet.
+
+Components use CSS Modules and shared tokens. Theme preference is persisted locally; blocked storage falls back to in-memory state. Desktop navigation becomes a native dialog drawer below 1024px. Display preferences are available from the header.
+
+E2E builds and starts the real API in test mode, waits for its health endpoint, then starts Vite. Provider database variables are empty in that process. This avoids tsx watch's Windows sandbox account-lookup failure and prevents a frontend-only readiness check from hiding API startup failures.
+
+Task 2 verification details, measured Lighthouse scores and local Nu HTML results are in HOMEWORK_MAPPING.md.
