@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials
+*service-account*.json
+*serviceAccount*.json
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+playwright-report/
+test-results/
+playwright/.cache/
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+.tmp/
+.cache/

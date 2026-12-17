@@ -1,0 +1,44 @@
+{
+  "name": "s3t-pulse-capstone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @s3t/shared && concurrently -k -n WEB,API \"npm run dev -w @s3t/web\" \"npm run dev -w @s3t/api\"",
+    "dev:web": "npm run build -w @s3t/shared && npm run dev -w @s3t/web",
+    "dev:api": "npm run build -w @s3t/shared && npm run dev -w @s3t/api",
+    "typecheck": "npm run build -w @s3t/shared && npm run typecheck --workspaces --if-present && tsc --noEmit -p tsconfig.tools.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "build": "npm run build -w @s3t/shared && npm run build -w @s3t/api && npm run build -w @s3t/web && npm run build -w @s3t/mcp-audit",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
