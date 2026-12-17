@@ -34,7 +34,7 @@
 
 - [x] Implement a consistent application shell, navigation, responsive layouts, theme tokens, reusable UI components, accessible native dialogs, and routes for both storylines. Preserve compatible Split Context, pure useReducer patterns, custom hooks, CSS Modules or Tailwind CSS, derived state, and AbortController request cleanup. Include accessible loading, empty, error, and 404 states.
 - [x] Verify route navigation, keyboard interaction, visible focus, semantic HTML, form accessibility, reduced-motion support, 44×44px touch targets, minimum required contrast, and responsive layouts at 375px, 768px, and 1440px without horizontal overflow.
-- [ ] Commit: `feat: implement shared accessible ui and routing architecture`
+- [x] Commit: `feat: implement shared accessible ui and routing architecture`
 
 ## 3. Authentication, Polyglot Database & RBAC — Bonus A2
 

@@ -21,3 +21,44 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause was applying Node-only library assumptions to a test file containing browser-executed callbacks.
 - Correction added DOM to tsconfig.tools.json compilerOptions.lib while preserving strict checks.
 - Verification uses npm.cmd run typecheck and npm.cmd run verify after the correction. Final results are recorded in HOMEWORK_MAPPING.md.
+
+## Task 2 - Truncated declarations during source transfer
+
+- Date: 2026-12-17.
+- Original prompt: "Task 2 — Shared UI, Routing & State Architecture", including the supplied UIAction and navigationGroups declarations.
+- Faulty AI output: ui.types.ts stopped after UIState, and navigation.config.ts stopped after NavigationGroup, omitting UIAction and the navigationGroups array.
+- Observed failure: source inspection found the missing action union; typecheck reported TS2724 for the missing navigationGroups export and implicit parameter types in Navigation.tsx.
+- Root cause: a generated text-transfer script treated only selected unindented closing tokens as complete code boundaries. It discarded declarations ending with indented braces or array brackets.
+- Correction: restored the full declarations, retained strict typing and checked every extracted module through compilation and ESLint. No compiler checks were suppressed.
+- Verification: npm.cmd run verify; ui-reducer.test.ts, route-validation.test.ts and navigation.spec.ts. Remediation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1.
+
+## Task 2 - Conditional dialog removal lost focus
+
+- Date: 2026-12-17.
+- Original prompt: "Dialog focus management and Escape" and "Accessible native dialog" in the Task 2 checklist.
+- Faulty AI output: Dialog synchronized showModal/close only while mounted; closePreferences called trigger.focus() while the modal still made the shell inert.
+- Observed failure: Escape removed preferences but document.activeElement became BODY. preferences.spec.ts failed its trigger-focus assertion. A standalone Chromium probe reproduced it.
+- Root cause: assuming native focus restoration survives React detaching the dialog before passive cleanup, and attempting focus restoration before removing modal inertness.
+- Correction: Dialog captures the opener and closes/restores focus during cleanup; ignores stale close events after StrictMode reopening. RootLayout no longer attempts premature focus restoration.
+- A separate test assumption was corrected after observing Chromium: Tab can visit browser chrome, where document.hasFocus() is false. The test still requires modal containment whenever the document has focus and verifies Tab, Shift+Tab and Escape.
+- Verification: preferences.spec.ts keyboard containment and trigger-focus assertion; navigation.spec.ts drawer focus return; npm.cmd run verify. Remediation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1.
+
+## Task 2 - Invalid required select markup
+
+- Date: 2026-12-17.
+- Original prompt: "Accessible preferences form" and "W3C Nu verification" in Task 2.
+- Faulty AI output: a required single-select began with <option value="dark">Dark</option>, without an empty placeholder option.
+- Observed failure: Nu Checker exited 1 for production-preferences.html, requiring an empty first option value for this select configuration. The initial section-based Card also caused heading warnings on content without a heading.
+- Root cause: relying on browser rendering and axe checks alone to assess HTML conformance, and assigning section semantics to a generic container.
+- Correction: added an empty disabled placeholder option while preserving required and Zod validation. Card uses a neutral div and supplies a named region only when labelled.
+- Verification: local Nu 26.12.17 checked 12 production-rendered route/dialog documents with exit 0 and no messages; accessibility.spec.ts and preferences.spec.ts passed. Remediation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1.
+
+## Task 2 - Missing favicon reduced Best Practices score
+
+- Date: 2026-12-17.
+- Original prompt: "Lighthouse Accessibility" and "Lighthouse Best Practices" with the 100/100 quality target in Task 2.
+- Faulty AI output: index.html had no favicon link or favicon asset.
+- Observed failure: initial mobile Lighthouse measured Accessibility 100 and Best Practices 96, reporting favicon.ico returning HTTP 404 in the browser console.
+- Root cause: overlooking browser-initiated favicon requests when checking the application console through Playwright alone.
+- Correction: added public/favicon.svg and its explicit link in index.html.
+- Verification: Lighthouse 13.9.0 returned Accessibility 100 and Best Practices 100 for mobile/desktop in dark/light themes. Remediation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1.
