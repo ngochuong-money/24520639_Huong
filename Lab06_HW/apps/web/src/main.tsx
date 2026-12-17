@@ -6,6 +6,9 @@ import { BrowserRouter } from 'react-router-dom';
 
 import UIProvider from './contexts/UIProvider';
 
+import AuthProvider from
+  './features/auth/AuthProvider';
+
 import App from './App';
 
 import './styles/global.css';
@@ -23,7 +26,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter>
       <UIProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </UIProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -39,3 +39,11 @@ Thumbs.db
 # Temporary files
 .tmp/
 .cache/
+
+# Generated Prisma client
+apps/api/src/generated/
+
+# Local PostgreSQL cluster and generated credentials
+.local/
+firebase-debug.log
+ui-debug.log

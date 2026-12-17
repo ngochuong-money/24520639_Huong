@@ -1,0 +1,213 @@
+import mongoose, {
+  Schema,
+  model,
+} from 'mongoose';
+
+import { userIdSchema } from '@s3t/shared';
+
+function internalUserIdField() {
+  return {
+    type: String,
+    required: true,
+    validate: {
+      validator: (value: string) =>
+        userIdSchema.safeParse(value).success,
+
+      message: 'Invalid internal user UUID',
+    },
+  };
+}
+
+const postSchema = new Schema(
+  {
+    authorId: internalUserIdField(),
+
+    text: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 5000,
+    },
+
+    mediaKeys: {
+      type: [String],
+      default: [],
+    },
+  },
+  {
+    timestamps: true,
+    collection: 'posts',
+    strict: 'throw',
+  },
+);
+
+postSchema.index({
+  createdAt: -1,
+});
+
+postSchema.index({
+  authorId: 1,
+  createdAt: -1,
+});
+
+const reelSchema = new Schema(
+  {
+    authorId: internalUserIdField(),
+
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 200,
+    },
+
+    mediaKey: {
+      type: String,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    collection: 'reels',
+    strict: 'throw',
+  },
+);
+
+reelSchema.index({
+  createdAt: -1,
+});
+
+reelSchema.index({
+  authorId: 1,
+});
+
+const storySchema = new Schema(
+  {
+    authorId: internalUserIdField(),
+
+    mediaKey: {
+      type: String,
+      required: true,
+    },
+
+    expiresAt: {
+      type: Date,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    collection: 'stories',
+    strict: 'throw',
+  },
+);
+
+storySchema.index({
+  createdAt: -1,
+});
+
+storySchema.index({
+  expiresAt: 1,
+});
+
+storySchema.index({
+  authorId: 1,
+});
+
+const dossierSchema = new Schema(
+  {
+    authorId: internalUserIdField(),
+
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 200,
+    },
+
+    summary: {
+      type: String,
+      required: true,
+      maxlength: 10000,
+    },
+
+    verificationStatus: {
+      type: String,
+      enum: [
+        'UNVERIFIED',
+        'VERIFIED',
+        'REJECTED',
+      ],
+      default: 'UNVERIFIED',
+    },
+  },
+  {
+    timestamps: true,
+    collection: 'dossiers',
+    strict: 'throw',
+  },
+);
+
+dossierSchema.index({
+  createdAt: -1,
+});
+
+dossierSchema.index({
+  authorId: 1,
+});
+
+const streakSchema = new Schema(
+  {
+    teamKey: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
+    consecutiveLosses: {
+      type: Number,
+      required: true,
+      min: 0,
+      default: 0,
+      validate: Number.isInteger,
+    },
+
+    updatedById: internalUserIdField(),
+  },
+  {
+    timestamps: true,
+    collection: 'streaks',
+    strict: 'throw',
+  },
+);
+
+export const Post = model('Post', postSchema);
+
+export const Reel = model('Reel', reelSchema);
+
+export const Story = model('Story', storySchema);
+
+export const Dossier = model(
+  'Dossier',
+  dossierSchema,
+);
+
+export const Streak = model(
+  'Streak',
+  streakSchema,
+);
+
+export async function initializeCollections():
+  Promise<void> {
+  if (mongoose.connection.readyState !== 1) {
+    throw new Error('MongoDB is not connected');
+  }
+
+  await Promise.all([
+    Post.init(),
+    Reel.init(),
+    Story.init(),
+    Dossier.init(),
+    Streak.init(),
+  ]);
+}

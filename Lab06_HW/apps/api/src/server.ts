@@ -7,40 +7,121 @@ import {
   disconnectDatabase,
 } from './config/database.js';
 
+import {
+  createPrismaClient,
+  verifyRuntimeDatabasePermissions,
+} from './config/postgres.js';
+
+import {
+  createFirebaseAdminAuth,
+} from './config/firebase-admin.js';
+
+import {
+  createIdentityServices,
+} from './services/identity.service.js';
+
+import {
+  createTokenVerifier,
+} from './services/firebase-auth.service.js';
+
+import type {
+  PrismaClient,
+} from './generated/prisma/client.js';
+
+let prisma: PrismaClient | undefined;
+
+async function disconnectServices():
+  Promise<void> {
+  await Promise.all([
+    disconnectDatabase(),
+
+    prisma?.$disconnect(),
+  ]);
+}
+
 async function startServer(): Promise<void> {
-  if (env.MONGODB_URI.trim()) {
-    await connectDatabase(env.MONGODB_URI);
-  } else if (env.NODE_ENV === 'production') {
+  const authConfigured = Boolean(
+    env.DATABASE_URL.trim() &&
+    env.FIREBASE_PROJECT_ID.trim() &&
+    ((env.NODE_ENV === 'test' && process.env.FIREBASE_AUTH_EMULATOR_HOST) ||
+      (env.FIREBASE_CLIENT_EMAIL.trim() && env.FIREBASE_PRIVATE_KEY.trim())),
+  );
+
+  if (
+    env.NODE_ENV === 'production' &&
+    (
+      !authConfigured ||
+      !env.MONGODB_URI.trim()
+    )
+  ) {
     throw new Error(
-      'Database configuration is required in production',
-    );
-  } else {
-    console.info(
-      'Development mode: database is not configured',
+      'Production requires complete database and authentication configuration',
     );
   }
 
-  const app = createApp({
-    clientOrigin: env.CLIENT_ORIGIN,
-  });
+  if (env.MONGODB_URI.trim()) {
+    await connectDatabase(env.MONGODB_URI);
+  }
+
+  let app;
+
+  if (authConfigured) {
+    prisma = createPrismaClient(
+      env.DATABASE_URL,
+    );
+
+    await prisma.$connect();
+    await verifyRuntimeDatabasePermissions(prisma);
+
+    await prisma.role.findUniqueOrThrow({
+      where: {
+        name: 'USER',
+      },
+    });
+
+    console.info('PostgreSQL connected');
+
+    const firebaseAuth =
+      createFirebaseAdminAuth({
+        projectId: env.FIREBASE_PROJECT_ID,
+
+        clientEmail:
+          env.FIREBASE_CLIENT_EMAIL,
+
+        privateKey:
+          env.FIREBASE_PRIVATE_KEY,
+      });
+
+    app = createApp({
+      clientOrigin: env.CLIENT_ORIGIN,
+
+      auth: {
+        verifyToken:
+          createTokenVerifier(firebaseAuth),
+
+        ...createIdentityServices(prisma),
+      },
+    });
+  } else {
+    console.info(
+      'Authentication is not configured',
+    );
+
+    app = createApp({
+      clientOrigin: env.CLIENT_ORIGIN,
+    });
+  }
 
   const server = app.listen(
     env.PORT,
     '0.0.0.0',
+
     () => {
       console.info(
         `S3T Pulse API running on port ${env.PORT}`,
       );
     },
   );
-
-  server.once('error', () => {
-    console.error('Failed to listen for API requests');
-    process.exitCode = 1;
-    void disconnectDatabase().catch(() => {
-      process.exitCode = 1;
-    });
-  });
 
   let shuttingDown = false;
 
@@ -52,7 +133,7 @@ async function startServer(): Promise<void> {
     shuttingDown = true;
 
     server.close(() => {
-      void disconnectDatabase()
+      void disconnectServices()
         .then(() => {
           process.exitCode = 0;
         })
@@ -62,11 +143,26 @@ async function startServer(): Promise<void> {
     });
   }
 
+  server.once('error', () => {
+    console.error('Unable to start HTTP server');
+
+    void disconnectServices()
+      .finally(() => {
+        process.exitCode = 1;
+      });
+  });
+
   process.once('SIGINT', shutdown);
+
   process.once('SIGTERM', shutdown);
 }
 
-void startServer().catch(() => {
+void startServer().catch(async () => {
   console.error('Failed to start S3T Pulse API');
-  process.exitCode = 1;
+
+  try {
+    await disconnectServices();
+  } finally {
+    process.exitCode = 1;
+  }
 });

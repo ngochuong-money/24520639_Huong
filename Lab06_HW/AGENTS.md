@@ -73,3 +73,18 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Do not fabricate business data for incomplete features.
 - Preserve AbortController cleanup and StrictMode compatibility.
 - Browser tests start the compiled API and wait for its health endpoint before Vite.
+
+## Authentication & Persistence
+
+- Verify Firebase ID tokens before protected operations.
+- Resolve Firebase UID to a trusted PostgreSQL user UUID.
+- Derive MongoDB document ownership from verified identity.
+- Never trust client-supplied authorId, actorId or roles.
+- Keep role assignments in normalized PostgreSQL tables.
+- Protect moderation audit logs with database privileges and
+  append-only triggers.
+- Record administrative changes in the same transaction
+  as their audit entry.
+- Separate migration and runtime database credentials.
+- Never expose private credentials to the frontend.
+- Use dedicated databases for integration tests.

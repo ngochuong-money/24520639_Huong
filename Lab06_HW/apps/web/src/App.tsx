@@ -30,6 +30,11 @@ import StandingsPage from
 import ReactionsPage from
   './features/football/pages/ReactionsPage';
 
+import AuthPage from './features/auth/AuthPage';
+import RequireAuth from './features/auth/RequireAuth';
+import ProfilePage from './features/auth/ProfilePage';
+import AuditPage from './features/admin/AuditPage';
+
 export default function App() {
   return (
     <Routes>
@@ -78,6 +83,14 @@ export default function App() {
           />
         </Route>
 
+        <Route path="login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="register" element={<AuthPage key="register" mode="register" />} />
+        <Route element={<RequireAuth />}>
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+        <Route element={<RequireAuth roles={['MODERATOR', 'ADMIN']} />}>
+          <Route path="admin/audit" element={<AuditPage />} />
+        </Route>
         <Route
           path="*"
           element={<NotFoundPage />}

@@ -1,6 +1,12 @@
 import type {
   ErrorRequestHandler,
 } from 'express';
+import { z } from 'zod';
+
+const bodyErrorSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('entity.parse.failed'), status: z.literal(400) }),
+  z.object({ type: z.literal('entity.too.large'), status: z.literal(413) }),
+]);
 
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
@@ -10,6 +16,19 @@ export const errorHandler: ErrorRequestHandler = (
 ): void => {
   if (response.headersSent) {
     next(error);
+    return;
+  }
+
+  const bodyError = bodyErrorSchema.safeParse(error);
+  if (bodyError.success) {
+    const tooLarge = bodyError.data.status === 413;
+    response.status(bodyError.data.status).json({
+      success: false,
+      error: {
+        code: tooLarge ? 'PAYLOAD_TOO_LARGE' : 'INVALID_JSON',
+        message: tooLarge ? 'Request body exceeds the allowed size' : 'Request body must be valid JSON',
+      },
+    });
     return;
   }
 

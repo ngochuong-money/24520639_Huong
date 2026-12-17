@@ -1,8 +1,23 @@
 import { NavLink } from 'react-router-dom';
 
 import {
+  ClipboardList,
+  LogIn,
+  UserCircle,
+  UserPlus,
+} from 'lucide-react';
+
+import {
   navigationGroups,
 } from './navigation.config';
+
+import type {
+  NavigationItem,
+} from './navigation.config';
+
+import {
+  useAuth,
+} from '../../features/auth/auth.context';
 
 import styles from './Navigation.module.css';
 
@@ -13,12 +28,63 @@ interface NavigationProps {
 export default function Navigation({
   onNavigate,
 }: NavigationProps) {
+  const auth = useAuth();
+
+  const accountItems: NavigationItem[] = [];
+
+  if (auth.status === 'authenticated') {
+    accountItems.push({
+      label: 'My profile',
+      path: '/profile',
+      icon: UserCircle,
+    });
+
+    const canModerate = auth.user.roles.some(
+      (role) =>
+        role === 'ADMIN' ||
+        role === 'MODERATOR',
+    );
+
+    if (canModerate) {
+      accountItems.push({
+        label: 'Moderation audit',
+        path: '/admin/audit',
+        icon: ClipboardList,
+      });
+    }
+  } else if (auth.status !== 'loading') {
+    accountItems.push(
+      {
+        label: 'Sign in',
+        path: '/login',
+        icon: LogIn,
+      },
+
+      {
+        label: 'Create account',
+        path: '/register',
+        icon: UserPlus,
+      },
+    );
+  }
+
+  const groups = accountItems.length
+    ? [
+        ...navigationGroups,
+
+        {
+          label: 'Account',
+          items: accountItems,
+        },
+      ]
+    : navigationGroups;
+
   return (
     <nav
       className={styles.navigation}
       aria-label="Main navigation"
     >
-      {navigationGroups.map((group) => (
+      {groups.map((group) => (
         <div
           key={group.label}
           className={styles.group}
@@ -40,6 +106,7 @@ export default function Navigation({
                     className={({ isActive }) =>
                       [
                         styles.link,
+
                         isActive
                           ? styles.active
                           : '',

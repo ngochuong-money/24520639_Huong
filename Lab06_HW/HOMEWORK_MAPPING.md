@@ -8,7 +8,7 @@ S3T Pulse integrates Justice Hub and Man Dan FC. Task 1 establishes the foundati
 | Homework 2 and 5 | Developer MCP and QA agent | 10, 11 | Pending |
 | Homework 3 and 6 | Streak tracker, CI and observability | 7, 14 | Pending |
 | Bonus A1 | Optimistic UI and offline queue | 8 | Pending |
-| Bonus A2 | PostgreSQL, RBAC and identity mapping | 3 | Pending |
+| Bonus A2 | PostgreSQL, RBAC and identity mapping | 3 | Task 3 verified |
 | Bonus A3 | Remote MCP and PR reviewer | 12 | Pending |
 | Bonus A4 | Security and performance hardening | 13 | Pending |
 | Capstone Track A | Civic evidence hub | 5, 6 | Pending |
@@ -108,3 +108,32 @@ Verification date: 2026-12-17. Node 24.21.0, npm 11.19.0. Contract: docs/contrac
 - Lighthouse and Nu results describe the measured shell and states; they do not establish full WCAG conformance for future business features.
 
 - Task 2 implementation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1. Staged scope was restricted to Lab06_HW; no environment files, credentials, screenshots, temporary reports or unrelated lab changes were committed. Actual Task 2 failures and verified corrections are recorded in AI_FAILURE_AUDIT.md.
+
+## Task 3 — Authentication, Polyglot Database & RBAC
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Firebase modular authentication | apps/web/src/features/auth | tests/auth-e2e/auth-flow.spec.ts |
+| Firebase Admin token verification | apps/api/src/services/firebase-auth.service.ts | tests/unit/firebase-token.test.ts, auth-flow.spec.ts |
+| Authentication middleware | apps/api/src/middleware/auth.middleware.ts | tests/unit/auth-rbac.test.ts |
+| Trusted identity mapping | apps/api/src/services/identity.service.ts | tests/integration/identity-database.test.ts |
+| PostgreSQL and Prisma | apps/api/prisma/schema.prisma | npm run db:validate, integration tests |
+| Normalized users and roles | User, Role, UserRole models | database-security.test.ts |
+| Indexed foreign keys | Prisma schema and migrations | database-security.test.ts |
+| Append-only moderation audit log | Migration trigger and apps/api/prisma/runtime-grants.sql | database-security.test.ts |
+| MongoDB domain models | apps/api/src/models/domain.models.ts | tests/unit/domain-models.test.ts |
+| Protected routes | apps/web/src/features/auth/RequireAuth.tsx | tests/e2e/auth.spec.ts |
+| RBAC administration | apps/api/src/routes/admin.routes.ts | auth-rbac.test.ts, auth-flow.spec.ts |
+| Audit interface | apps/web/src/features/admin | auth-flow.spec.ts |
+
+### Task 3 verification
+
+Verification date: 2026-12-17. Node 24.21.0, npm 11.19.0.
+
+- npm.cmd run typecheck, lint, test (68 Vitest tests) and build: exit code 0.
+- npm.cmd run test:e2e: 48 Chromium tests passed, including unauthenticated /profile and /admin/audit blocking.
+- npm.cmd run test:integration: 7 tests passed against a local embedded PostgreSQL test database (s3t_pulse_test, restricted runtime role) and local MongoDB (s3t_pulse_test). Covers stable UUID on repeated/concurrent sign-in, duplicate-safe concurrent grants, transactional rollback, runtime-role privileges, UPDATE/DELETE/TRUNCATE rejection and MongoDB authorId mapping.
+- npm.cmd run test:auth: 7 tests passed with the Firebase Auth emulator and Firebase Admin: register/sign-out/sign-in preserves UUID, form validation, ADMIN grant and MODERATOR read with real database roles, invalid/disabled/revoked tokens return 401, auth forms fit 375/768/1440px.
+- Build fix: firebase-admin hoisted @firebase/app-compat 0.2.43 (pinned @firebase/app 0.10.13), so the web bundle's @firebase/auth resolved an incompatible @firebase/app (missing _setTrustedScriptSrc). Resolved with a root override of @firebase/app-compat to 0.5.24 and lockfile re-resolution; no --force or --legacy-peer-deps.
+- npm audit: 12 advisories (2 critical mongoose/mongodb, 3 high prisma/@prisma/config/effect, 7 moderate via dev-only firebase-tools). Every suggested fix is a major change (Mongoose 9, Prisma 6, firebase-tools 13) that contradicts the required Mongoose 8 / Prisma 7 stack; left open and tracked for Task 13 hardening.
+- Real hosted Firebase project and hosted Atlas/PostgreSQL were not exercised by automated tests; the emulator and local databases were used.

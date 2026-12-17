@@ -39,12 +39,17 @@ export default defineConfig({
     {
       command: 'npm run build -w @s3t/shared && npm run build -w @s3t/api && node apps/api/dist/server.js',
       url: 'http://127.0.0.1:3000/api/v2/health',
-      env: { NODE_ENV: 'test', MONGODB_URI: '', DATABASE_URL: '' },
+      env: {
+        NODE_ENV: 'test', MONGODB_URI: '', DATABASE_URL: '',
+        FIREBASE_PROJECT_ID: '', FIREBASE_CLIENT_EMAIL: '', FIREBASE_PRIVATE_KEY: '',
+        FIREBASE_AUTH_EMULATOR_HOST: '',
+      },
       reuseExistingServer: false,
       timeout: 120000,
     },
     {
       command: 'npm run dev -w @s3t/web',
+      env: { VITE_FIREBASE_API_KEY: '', VITE_FIREBASE_AUTH_EMULATOR_URL: '' },
       url: 'http://127.0.0.1:5173',
       reuseExistingServer: false,
       timeout: 120000,

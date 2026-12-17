@@ -2,20 +2,24 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
-import {
-  healthRouter,
-} from './routes/health.routes.js';
+import { healthRouter } from './routes/health.routes.js';
 
-import {
-  errorHandler,
-} from './middleware/error-handler.js';
+import { createAuthRouter } from './routes/auth.routes.js';
 
-import {
-  notFound,
-} from './middleware/not-found.js';
+import { createAdminRouter } from './routes/admin.routes.js';
+
+import { errorHandler } from './middleware/error-handler.js';
+
+import { notFound } from './middleware/not-found.js';
+
+import type {
+  AuthDependencies,
+} from './services/auth.types.js';
 
 interface AppOptions {
   clientOrigin: string;
+
+  auth?: AuthDependencies;
 }
 
 export function createApp(options: AppOptions) {
@@ -26,12 +30,15 @@ export function createApp(options: AppOptions) {
   app.use(
     process.env.NODE_ENV === 'production'
       ? helmet()
-      : helmet({ strictTransportSecurity: false }),
+      : helmet({
+          strictTransportSecurity: false,
+        }),
   );
 
   app.use(
     cors({
       origin: options.clientOrigin,
+
       methods: [
         'GET',
         'POST',
@@ -40,6 +47,7 @@ export function createApp(options: AppOptions) {
         'DELETE',
         'OPTIONS',
       ],
+
       allowedHeaders: [
         'Content-Type',
         'Authorization',
@@ -47,9 +55,40 @@ export function createApp(options: AppOptions) {
     }),
   );
 
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({
+    limit: '100kb',
+  }));
 
   app.use('/api/v2/health', healthRouter);
+
+  if (options.auth) {
+    app.use(
+      '/api/v2/auth',
+      createAuthRouter(options.auth),
+    );
+
+    app.use(
+      '/api/v2/admin',
+      createAdminRouter(options.auth),
+    );
+  } else {
+    app.use(
+      ['/api/v2/auth', '/api/v2/admin'],
+
+      (_request, response) => {
+        response.status(503).json({
+          success: false,
+
+          error: {
+            code: 'AUTH_UNAVAILABLE',
+
+            message:
+              'Authentication services are not configured',
+          },
+        });
+      },
+    );
+  }
 
   app.use(notFound);
 

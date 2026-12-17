@@ -38,9 +38,9 @@
 
 ## 3. Authentication, Polyglot Database & RBAC — Bonus A2
 
-- [ ] Implement Firebase v10+ modular authentication, server-side Bearer token verification, protected routes, and role-based authorization. Configure MongoDB 8 with Mongoose 8 for posts, reels, stories, dossiers, and streak data. Integrate PostgreSQL through Prisma with normalized users, roles, and user_roles tables, indexed foreign keys, and an append-only moderation audit log indexed by target_id and action_timestamp. Establish trusted identity mapping between Firebase, PostgreSQL, and MongoDB.
-- [ ] Verify authentication lifecycle cleanup, HTTP 401 for unauthenticated requests, HTTP 403 for insufficient permissions, database constraints, role enforcement, audit-log integrity, parameterized queries, and cross-database identity consistency.
-- [ ] Commit: `feat: integrate firebase authentication and polyglot rbac persistence`
+- [x] Implement Firebase v10+ modular authentication, server-side Bearer token verification, protected routes, and role-based authorization. Configure MongoDB 8 with Mongoose 8 for posts, reels, stories, dossiers, and streak data. Integrate PostgreSQL through Prisma with normalized users, roles, and user_roles tables, indexed foreign keys, and an append-only moderation audit log indexed by target_id and action_timestamp. Establish trusted identity mapping between Firebase, PostgreSQL, and MongoDB.
+- [x] Verify authentication lifecycle cleanup, HTTP 401 for unauthenticated requests, HTTP 403 for insufficient permissions, database constraints, role enforcement, audit-log integrity, parameterized queries, and cross-database identity consistency.
+- [x] Commit: `feat: integrate firebase authentication and polyglot rbac persistence`
 
 ---
 
