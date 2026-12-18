@@ -151,3 +151,16 @@ Verification date: 2026-12-17. Node 24.21.0, npm 11.19.0.
 | Security and API verification | tests/unit/media-security.test.ts, tests/unit/media-api.test.ts |
 
 Shared build, API/web type checking and 14 new tests passed. Installation reported 3 high and 2 critical dependency findings. Full regression and provider checks are deferred to final verification at the student's request. R2 credentials, bucket CORS, lifecycle and live upload verification are pending.
+
+## Task 5 — Social Evidence Feed & Stories
+
+| Requirement | Implementation |
+|---|---|
+| Feed and Stories contract | packages/shared/src/schemas/feed.schema.ts, docs/contracts/social-feed.md |
+| Verified media ownership, creation and atomic reactions | apps/api/src/services/feed.service.ts |
+| Authenticated mutations and published media | apps/api/src/routes/feed.routes.ts |
+| Change Streams and Pusher | apps/api/src/services/feed-realtime.ts, apps/web/src/hooks/useFeed.ts |
+| Immutable revision-aware delta reducer | apps/web/src/features/justice/feed.reducer.ts |
+| Composer, accessible post cards and Stories carousel | apps/web/src/features/justice/components |
+
+Shared build, API/web type checking and 11 targeted reducer/model tests passed. Full regression and real Pusher, replica-set and R2 browser verification are deferred to final QA. Pusher credentials are not configured yet. Use a MongoDB replica set or Atlas for Change Streams. Existing legacy Stories without verified media IDs are excluded from public history. Task 4 live provider checks remain pending.

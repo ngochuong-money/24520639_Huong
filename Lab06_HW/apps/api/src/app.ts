@@ -24,11 +24,15 @@ import type {
   MediaService,
 } from './services/media.service.js';
 
+import type Pusher from 'pusher';
+import { createFeedRouter } from './routes/feed.routes.js';
+
 interface AppOptions {
   clientOrigin: string;
 
   auth?: AuthDependencies;
   media?: MediaService;
+  pusher?: Pusher;
 }
 
 export function createApp(options: AppOptions) {
@@ -119,6 +123,38 @@ export function createApp(options: AppOptions) {
         },
       });
     });
+  }
+
+  if (options.auth && options.media) {
+    app.use(
+      '/api/v2',
+
+      createFeedRouter(
+        options.auth,
+        options.media,
+        options.pusher,
+      ),
+    );
+  } else {
+    app.use(
+      [
+        '/api/v2/posts',
+        '/api/v2/stories',
+        '/api/v2/realtime/auth',
+      ],
+
+      (_request, response) => {
+        response.status(503).json({
+          success: false,
+
+          error: {
+            code: 'FEED_UNAVAILABLE',
+
+            message: 'Feed services are not configured',
+          },
+        });
+      },
+    );
   }
 
   app.use(notFound);

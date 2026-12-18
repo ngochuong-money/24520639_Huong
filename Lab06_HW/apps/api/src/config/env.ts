@@ -25,6 +25,10 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().default(''),
 
+  PUSHER_APP_ID: z.string().default(''),
+  PUSHER_KEY: z.string().default(''),
+  PUSHER_SECRET: z.string().default(''),
+  PUSHER_CLUSTER: z.string().default(''),
   R2_ACCOUNT_ID: z.string().default(''),
   R2_ACCESS_KEY_ID: z.string().default(''),
   R2_SECRET_ACCESS_KEY: z.string().default(''),

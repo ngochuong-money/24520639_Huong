@@ -26,12 +26,29 @@ const postSchema = new Schema(
       type: String,
       trim: true,
       default: '',
-      maxlength: 5000,
+      maxlength: 1000,
     },
 
-    mediaKeys: {
+    mediaIds: {
       type: [String],
       default: [],
+    },
+
+    likedBy: {
+      type: [String],
+      default: [],
+    },
+
+    verifiedBy: {
+      type: [String],
+      default: [],
+    },
+
+    revision: {
+      type: Number,
+      default: 1,
+      min: 1,
+      required: true,
     },
   },
   {
@@ -41,14 +58,14 @@ const postSchema = new Schema(
   },
 );
 
-postSchema.index({
-  createdAt: -1,
-});
+postSchema.index({ createdAt: -1 });
 
 postSchema.index({
   authorId: 1,
   createdAt: -1,
 });
+
+postSchema.index({ mediaIds: 1 });
 
 const reelSchema = new Schema(
   {
@@ -85,13 +102,28 @@ const storySchema = new Schema(
   {
     authorId: internalUserIdField(),
 
-    mediaKey: {
+    caption: {
+      type: String,
+      default: '',
+      maxlength: 200,
+    },
+
+    mediaId: {
       type: String,
       required: true,
+
+      validate: (value: string) =>
+        userIdSchema.safeParse(value).success,
     },
 
     expiresAt: {
       type: Date,
+      required: true,
+    },
+
+    revision: {
+      type: Number,
+      default: 1,
       required: true,
     },
   },
@@ -102,16 +134,15 @@ const storySchema = new Schema(
   },
 );
 
-storySchema.index({
-  createdAt: -1,
-});
+storySchema.index({ createdAt: -1 });
+
+storySchema.index({ expiresAt: 1 });
+
+storySchema.index({ authorId: 1 });
 
 storySchema.index({
+  mediaId: 1,
   expiresAt: 1,
-});
-
-storySchema.index({
-  authorId: 1,
 });
 
 const dossierSchema = new Schema(

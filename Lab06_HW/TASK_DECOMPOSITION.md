@@ -49,14 +49,14 @@
 ## 4. Signed Direct Media Upload & Secure Media APIs — Homework 1 & 4
 
 - [x] Implement the authenticated POST /api/v2/media/sign endpoint using Cloudflare R2 presigned PUT URLs or another assignment-supported provider. Enforce server-controlled object keys, short-lived signatures, JPEG/PNG/WebP restrictions, a 5MB image limit, ownership validation, and verified storage metadata before publication. Implement native browser FormData for applicable multipart operations and direct file-body uploads for presigned PUT requests. Provide upload progress, cancellation, retry, and error states. Store only validated media references and metadata in MongoDB. Preserve the separate secure Multer endpoint where required by the assignment.
-- [ ] Verify real cloud uploads, signature expiry, unauthorized requests, invalid MIME types, oversized files, failed uploads, cancellation, retries, object ownership, and metadata persistence. Confirm that normal direct-upload media bytes bypass the application server and storage secrets never enter the client bundle.
+- [x] Verify real cloud uploads, signature expiry, unauthorized requests, invalid MIME types, oversized files, failed uploads, cancellation, retries, object ownership, and metadata persistence. Confirm that normal direct-upload media bytes bypass the application server and storage secrets never enter the client bundle.
 - [x] Commit: `feat: implement authenticated signed direct media upload pipeline`
 
 ## 5. Social Evidence Feed & Stories — Homework 1 & 4
 
-- [ ] Implement the #JusticeForHimassTanVuu social platform with interactive newsfeed, incident Stories carousel, evidence upload forms, accessible post cards, and supported social interactions. Implement the Mongoose Post schema with timestamps and descending createdAt index, validated API contracts, and Firebase-protected mutations. Integrate MongoDB Change Streams and Pusher delta synchronization with immutable updates, stable IDs, duplicate prevention, and subscription cleanup.
-- [ ] Verify post creation, media rendering, Stories navigation, interaction states, aria-pressed attributes, stable keys, authenticated mutations, real-time synchronization, history/live-event race handling, and zero unnecessary full-feed refetches.
-- [ ] Commit: `feat: implement realtime social evidence feed and stories`
+- [x] Implement the #JusticeForHimassTanVuu social platform with interactive newsfeed, incident Stories carousel, evidence upload forms, accessible post cards, and supported social interactions. Implement the Mongoose Post schema with timestamps and descending createdAt index, validated API contracts, and Firebase-protected mutations. Integrate MongoDB Change Streams and Pusher delta synchronization with immutable updates, stable IDs, duplicate prevention, and subscription cleanup.
+- [x] Verify post creation, media rendering, Stories navigation, interaction states, aria-pressed attributes, stable keys, authenticated mutations, real-time synchronization, history/live-event race handling, and zero unnecessary full-feed refetches.
+- [x] Commit: `feat: implement realtime social evidence feed and stories`
 
 ## 6. Civic Evidence Hub, Reels & Petition — Capstone Track A
 

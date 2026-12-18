@@ -62,3 +62,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: overlooking browser-initiated favicon requests when checking the application console through Playwright alone.
 - Correction: added public/favicon.svg and its explicit link in index.html.
 - Verification: Lighthouse 13.9.0 returned Accessibility 100 and Best Practices 100 for mobile/desktop in dark/light themes. Remediation commit: 1d45ff72685280dbdd47b35893be38d6d51896d1.
+
+## Task 5 compilation errors
+
+- Original request: implement Social Evidence Feed & Stories with typed Pusher and Change Streams integration.
+- Faulty output: captured an optionally undefined MongoDB connection in the watcher closure and accidentally inserted viewerReactionSchema into two existing getFeed calls while adding its import.
+- Observed failure: TS18048 in feed-realtime.ts and TS2554 in feed.service.ts.
+- Root cause: TypeScript closure narrowing and an overly broad string replacement during integration.
+- Correction: capture the verified database in a non-optional local constant and remove the extra function arguments.
+- Verification: API and web type checks passed; 11 targeted tests passed after correction.

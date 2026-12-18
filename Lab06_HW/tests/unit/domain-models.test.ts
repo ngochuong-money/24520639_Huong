@@ -55,7 +55,7 @@ describe('MongoDB domain models', () => {
   it('validates a story', () => {
     const story = new Story({
       authorId: USER_ID,
-      mediaKey: 'test/story.png',
+      mediaId: 'be2aecb7-162e-499e-a929-a81c4efc9072',
 
       expiresAt: new Date(
         Date.now() + 86400000,

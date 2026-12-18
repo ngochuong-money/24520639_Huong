@@ -36,7 +36,12 @@ type UploadStatus =
   | 'error'
   | 'cancelled';
 
-export default function ImageUpload() {
+interface ImageUploadProps {
+  imageOnly?: boolean;
+  onUploaded?: (result: MediaResult) => void;
+}
+
+export default function ImageUpload({ imageOnly = false, onUploaded }: ImageUploadProps) {
   const [file, setFile] = useState<File | null>(null);
 
   const [mode, setMode] =
@@ -172,6 +177,7 @@ export default function ImageUpload() {
       setResult(uploaded);
       setProgress(100);
       setStatus('success');
+      onUploaded?.(uploaded);
     } catch (error: unknown) {
       if (controller.signal.aborted) {
         return;
@@ -220,9 +226,7 @@ export default function ImageUpload() {
               Direct media upload
             </option>
 
-            <option value="avatar">
-              Avatar upload
-            </option>
+            {!imageOnly && (<option value="avatar">Avatar upload</option>)}
           </select>
         </div>
 

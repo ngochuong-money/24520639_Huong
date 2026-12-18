@@ -30,10 +30,16 @@ import type {
 
 import { createMediaService } from './services/media.service.js';
 
+import Pusher from 'pusher';
+import { startFeedWatcher } from './services/feed-realtime.js';
+
+let stopFeedWatcher: (() => Promise<void>) | undefined;
 let prisma: PrismaClient | undefined;
 
 async function disconnectServices():
   Promise<void> {
+  await stopFeedWatcher?.();
+  stopFeedWatcher = undefined;
   await Promise.all([
     disconnectDatabase(),
 
@@ -94,6 +100,37 @@ async function startServer(): Promise<void> {
       })
     : undefined;
 
+
+  const pusherConfigured = Boolean(
+    env.PUSHER_APP_ID &&
+    env.PUSHER_KEY &&
+    env.PUSHER_SECRET &&
+    env.PUSHER_CLUSTER &&
+    env.MONGODB_URI
+  );
+
+  if (
+    env.NODE_ENV === 'production' &&
+    !pusherConfigured
+  ) {
+    throw new Error('Pusher configuration is required');
+  }
+
+  const pusher = pusherConfigured
+    ? new Pusher({
+        appId: env.PUSHER_APP_ID,
+        key: env.PUSHER_KEY,
+        secret: env.PUSHER_SECRET,
+        cluster: env.PUSHER_CLUSTER,
+        useTLS: true,
+      })
+    : undefined;
+
+  if (pusher) {
+    stopFeedWatcher = startFeedWatcher(pusher);
+  }
+
+
   let app;
 
   if (authConfigured) {
@@ -133,6 +170,7 @@ async function startServer(): Promise<void> {
         ...createIdentityServices(prisma),
       },
       ...(media ? { media } : {}),
+      ...(pusher ? { pusher } : {}),
     });
   } else {
     console.info(
