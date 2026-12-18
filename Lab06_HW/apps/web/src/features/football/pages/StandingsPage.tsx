@@ -1,14 +1,31 @@
-import FeaturePage from
-  '../../../components/ui/FeaturePage';
+import { useFootball } from "../useFootball";
+import StandingsTable from "../components/StandingsTable";
+import styles from "../Football.module.css";
+
+function StandingsPageContent() {
+  const { state, retry } = useFootball();
+
+  if (state.error) {
+    return (
+      <div role="alert">
+        <p>{state.error}</p>
+        <button type="button" onClick={retry}>Retry</button>
+      </div>
+    );
+  }
+
+  if (!state.ready) {
+    return <p role="status">Loading standings...</p>;
+  }
+
+  return <StandingsTable standings={state.standings} />;
+}
 
 export default function StandingsPage() {
   return (
-    <FeaturePage
-      eyebrow="Track B — Man Dan FC"
-      title="League Standings"
-      description="Monitor league positions and relegation table changes."
-      emptyTitle="Standings are not available yet"
-      emptyDescription="The league standings service has not been connected."
-    />
+    <section className={styles.page}>
+      <h1>League Standings</h1>
+      <StandingsPageContent />
+    </section>
   );
 }

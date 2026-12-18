@@ -37,7 +37,7 @@ const auth: AuthDependencies = {
   resolveIdentity: vi.fn(async () => ({
     id: owner,
     email: null,
-    roles: ['USER'],
+    roles: ['USER' as const],
   })),
 
   getAuditLogs: vi.fn(async () => []),

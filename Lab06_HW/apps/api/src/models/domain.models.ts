@@ -112,6 +112,18 @@ const storySchema = new Schema(
       required: true,
     },
 
+    storyline: {
+      type: String,
+      enum: ['JUSTICE', 'FOOTBALL'],
+      default: 'JUSTICE',
+      required: true,
+    },
+
+    matchId: {
+      type: String,
+      default: undefined,
+    },
+
     revision: {
       type: Number,
       default: 1,
@@ -130,6 +142,12 @@ storySchema.index({ createdAt: -1 });
 storySchema.index({ expiresAt: 1 });
 
 storySchema.index({ authorId: 1 });
+
+storySchema.index({
+  storyline: 1,
+  expiresAt: 1,
+  createdAt: -1,
+});
 
 storySchema.index({
   mediaId: 1,
@@ -227,6 +245,7 @@ export const Streak = model(
 
 import { MediaAsset } from './media.model.js';
 import { Petition, initializePetition } from './petition.model.js';
+import { FootballMatch, FootballStandings } from './football.models.js';
 
 export async function initializeCollections():
   Promise<void> {
@@ -242,6 +261,8 @@ export async function initializeCollections():
     Streak.init(),
     MediaAsset.init(),
     Petition.init(),
+    FootballMatch.init(),
+    FootballStandings.init(),
   ]);
   await initializePetition();
 }

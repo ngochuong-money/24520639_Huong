@@ -18,6 +18,7 @@ import {
 
 import type {
   FeedDelta,
+  Storyline,
 } from '@s3t/shared';
 
 import {
@@ -33,6 +34,7 @@ import {
 export function useFeed(
   ownerId: string | null,
   focusId?: string,
+  storyline: Storyline = 'JUSTICE',
 ) {
   const [state, dispatch] = useReducer(
     feedReducer,
@@ -88,6 +90,7 @@ export function useFeed(
         Boolean(ownerId),
         controller.signal,
         focusId,
+        storyline,
       )
         .then((snapshot) => {
           if (!controller.signal.aborted) {
@@ -207,11 +210,22 @@ export function useFeed(
         feedDeltaSchema.safeParse(payload);
 
       if (
-        parsed.success &&
-        parsed.data.type !== 'viewer.upsert'
+        !parsed.success ||
+        parsed.data.type === 'viewer.upsert'
       ) {
-        apply(parsed.data);
+        return;
       }
+
+      // Keep each storyline's Stories separate so one cannot
+      // displace the other's bounded snapshot.
+      if (
+        parsed.data.type === 'story.upsert' &&
+        parsed.data.story.storyline !== storyline
+      ) {
+        return;
+      }
+
+      apply(parsed.data);
     }
 
     function onPrivateDelta(
@@ -327,7 +341,7 @@ export function useFeed(
 
       retryRef.current = null;
     };
-  }, [ownerId, focusId, apply]);
+  }, [ownerId, focusId, storyline, apply]);
 
   return {
     state,

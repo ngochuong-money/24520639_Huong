@@ -17,6 +17,9 @@ import {
   toPublicStory,
 } from './feed.service.js';
 
+import { FOOTBALL_CHANNEL, FOOTBALL_EVENT, footballDeltaSchema } from '@s3t/shared';
+import { toMatch, toStandingsState } from './football.service.js';
+
 export function startFeedWatcher(pusher: Pusher) {
   const database = mongoose.connection.db;
 
@@ -40,7 +43,7 @@ export function startFeedWatcher(pusher: Pusher) {
             {
               $match: {
                 'ns.coll': {
-                  $in: ['posts', 'stories'],
+                  $in: ['posts', 'stories', 'football_matches', 'football_standings'],
                 },
 
                 operationType: {
@@ -75,6 +78,7 @@ export function startFeedWatcher(pusher: Pusher) {
               {},
             );
 
+            await pusher.trigger(FOOTBALL_CHANNEL, 'football-resync', {});
             ready = true;
           }
 
@@ -88,6 +92,47 @@ export function startFeedWatcher(pusher: Pusher) {
             change.operationType !== 'replace' &&
             change.operationType !== 'delete'
           ) {
+            continue;
+          }
+
+          const collection = change.ns.coll;
+
+          if (
+            collection === "football_matches" ||
+            collection === "football_standings"
+          ) {
+            if (
+              change.operationType === "delete" ||
+              !change.fullDocument
+            ) {
+              await pusher.trigger(
+                FOOTBALL_CHANNEL,
+                "football-resync",
+                {},
+              );
+
+              continue;
+            }
+
+            const delta =
+              collection === "football_matches"
+                ? {
+                    type: "match.upsert",
+                    match: toMatch(change.fullDocument),
+                  }
+                : {
+                    type: "standings.update",
+                    standings: toStandingsState(
+                      change.fullDocument,
+                    ),
+                  };
+
+            await pusher.trigger(
+              FOOTBALL_CHANNEL,
+              FOOTBALL_EVENT,
+              footballDeltaSchema.parse(delta),
+            );
+
             continue;
           }
 

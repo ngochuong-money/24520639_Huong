@@ -27,8 +27,8 @@ import FootballPage from
 import StandingsPage from
   './features/football/pages/StandingsPage';
 
-import ReactionsPage from
-  './features/football/pages/ReactionsPage';
+import FanReactionsPage from './features/football/pages/FanReactionsPage';
+import MatchesPage from './features/football/pages/MatchesPage';
 
 import AuthPage from './features/auth/AuthPage';
 import RequireAuth from './features/auth/RequireAuth';
@@ -69,6 +69,7 @@ export default function App() {
         />
 
         <Route path="football">
+          <Route path="matches" element={<MatchesPage />} />
           <Route
             index
             element={<FootballPage />}
@@ -81,7 +82,7 @@ export default function App() {
 
           <Route
             path="reactions"
-            element={<ReactionsPage />}
+            element={<FanReactionsPage />}
           />
         </Route>
 

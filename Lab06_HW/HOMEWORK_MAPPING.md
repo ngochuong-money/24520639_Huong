@@ -180,3 +180,28 @@ Shared build, API/web type checking and 11 targeted reducer/model tests passed. 
 Reused Lab05_HW/public/videos/demo-02.mp4 and demo-captions.vtt, the existing user-provided Samplelib street footage and captions. The allowlisted filename handcam-demo.mp4 is a demonstration asset; no actual handcam evidence or measured recoil data is claimed. An authenticated moderator or admin can publish a catalog entry using POST /api/v2/reels. No incident or signature data was seeded.
 
 Contract tests (3), changed domain-model tests (6), and isolated local MongoDB petition integration tests (3) passed. The integration suite used a randomly named test database and verified concurrent unique and duplicate signatures. API/web type checks and targeted lint passed. Full browser QA, actual FPS, dropped frames, hosted Pusher and responsive verification remain deferred to final QA. Dossier moderation with audit logging remains a subsequent integration.
+
+## Task 7 — Man Dan FC Crisis & Streak Tracker
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Football contracts | packages/shared/src/schemas/football.schema.ts | tests/unit/football-streak.test.ts, football-api.test.ts |
+| Deterministic derived streak, revision merge, standings summary | packages/shared/src/football/streak.ts | football-streak.test.ts, tests/integration/football.test.ts |
+| MongoDB matches and standings snapshots | apps/api/src/models/football.models.ts, services/football.service.ts | football.test.ts (real local MongoDB) |
+| Protected MODERATOR/ADMIN updates | apps/api/src/routes/football.routes.ts | football-api.test.ts (401/403/400) |
+| Change Stream football deltas and resync | apps/api/src/services/feed-realtime.ts | Code inspection; hosted Pusher pending |
+| Immutable reducer, realtime hook | apps/web/src/features/football/football.reducer.ts, useFootball.ts | tests/e2e/football.spec.ts |
+| Dashboard, matches, standings pages | apps/web/src/features/football/pages | football.spec.ts, navigation.spec.ts |
+| Fan reaction Stories with shared upload | FanReactionsPage.tsx, EvidenceUploadForm.tsx (storyline/matchId) | football.spec.ts (guest), football.test.ts |
+| Justice/Football Story separation | storyline field in feed schema, Story model, GET /posts?storyline=, useFeed delta filter | football.test.ts |
+
+### Task 7 verification
+
+Verification date: 2026-12-18. Node 24.21.0, npm 11.19.0.
+
+- Contract and streak regression tests committed first (b55476f).
+- npm.cmd run verify: exit code 0. Strict typecheck, ESLint, 109 Vitest tests, all builds and 51 Chromium E2E tests passed.
+- npm.cmd run test:integration: 15 tests passed, including the new football suite on local MongoDB: 3-loss streak then reset after draw/win, duplicate and stale revisions not applied, corrections recalculated, exactly one of 5 concurrent identical updates applied, previous standings snapshot kept (19 → 18 gives delta +1), stale table rejected, fan reaction rejected for a scheduled match (400 INVALID_MATCH) and Stories separated by storyline.
+- npm.cmd run test:auth: 7 Firebase emulator tests still pass.
+- Stale E2E expectations from the Task 2 placeholders (reels, football headings, dossier detail, feed empty state) were updated to the real Task 6/7 pages; Matches and Standings pages gained a missing h1. A pre-existing strict-type error in tests/unit/media-api.test.ts (roles inferred as string[]) was fixed with a literal type.
+- Not verified automatically: hosted Pusher delta delivery to two browsers, authenticated fan reaction upload through real R2, and Change Streams on a replica set. These remain for the student's final manual QA.

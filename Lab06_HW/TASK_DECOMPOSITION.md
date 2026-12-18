@@ -66,9 +66,9 @@
 
 ## 7. Man Dan FC Crisis & Streak Tracker — Homework 3 & 6
 
-- [ ] Implement the Man Dan FC dashboard with consecutive losing-streak calculation, second-from-bottom standings tracking, standings deltas, match results, and post-match fan reaction Stories. Integrate shared authentication, media uploads, real-time feed services, and MongoDB persistence. Define deterministic streak-calculation rules and validated match-result update contracts.
-- [ ] Verify consecutive losses, streak resets after draws or wins, duplicate and out-of-order match updates, standings changes, insufficient standings data, fan reaction submission, and real-time dashboard synchronization. Include Vitest streak-edge regression tests and Playwright E2E coverage.
-- [ ] Commit: `feat: implement man dan fc streak and standings tracker`
+- [x] Implement the Man Dan FC dashboard with consecutive losing-streak calculation, second-from-bottom standings tracking, standings deltas, match results, and post-match fan reaction Stories. Integrate shared authentication, media uploads, real-time feed services, and MongoDB persistence. Define deterministic streak-calculation rules and validated match-result update contracts.
+- [x] Verify consecutive losses, streak resets after draws or wins, duplicate and out-of-order match updates, standings changes, insufficient standings data, fan reaction submission, and real-time dashboard synchronization. Include Vitest streak-edge regression tests and Playwright E2E coverage.
+- [x] Commit: `feat: implement man dan fc streak and standings tracker`
 
 ## 8. Optimistic UI, Idempotency & Offline Queue — Bonus A1
 

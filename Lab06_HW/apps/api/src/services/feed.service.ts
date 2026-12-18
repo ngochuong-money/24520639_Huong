@@ -14,12 +14,15 @@ import {
 
 import { MediaAsset } from '../models/media.model.js';
 
+import { FootballMatch } from '../models/football.models.js';
+
 import { MediaError } from './media-security.js';
 
 import type {
   CreatePostInput,
   CreateStoryInput,
   ReactionInput,
+  Storyline,
 } from '@s3t/shared';
 
 const rawPostSchema = z.object({
@@ -38,6 +41,8 @@ const rawStorySchema = z.object({
   authorId: z.uuid(),
   caption: z.string().default(''),
   mediaId: z.uuid(),
+  storyline: z.enum(['JUSTICE', 'FOOTBALL']).default('JUSTICE'),
+  matchId: z.uuid().optional(),
   revision: z.number().int().default(1),
   createdAt: z.date(),
   expiresAt: z.date(),
@@ -70,6 +75,8 @@ export function toPublicStory(document: unknown) {
 
     caption: story.caption,
     mediaId: story.mediaId,
+    storyline: story.storyline,
+    ...(story.matchId ? { matchId: story.matchId } : {}),
     revision: story.revision,
     createdAt: story.createdAt.toISOString(),
     expiresAt: story.expiresAt.toISOString(),
@@ -145,10 +152,37 @@ export async function createStory(
     [input.mediaId],
   );
 
+  const storyline = input.storyline ?? 'JUSTICE';
+
+  if (storyline === 'FOOTBALL') {
+    const match = input.matchId
+      ? await FootballMatch.exists({
+          _id: input.matchId,
+          status: 'FINISHED',
+        })
+      : null;
+
+    if (!match) {
+      throw new MediaError(
+        400,
+        'INVALID_MATCH',
+        'A completed match is required',
+      );
+    }
+  } else if (input.matchId) {
+    throw new MediaError(
+      400,
+      'INVALID_STORYLINE',
+      'Match references require football storyline',
+    );
+  }
+
   const story = await Story.create({
     authorId: ownerId,
     caption: input.caption,
     mediaId: input.mediaId,
+    storyline,
+    ...(input.matchId ? { matchId: input.matchId } : {}),
 
     expiresAt: new Date(
       Date.now() + 24 * 60 * 60 * 1000,
@@ -161,6 +195,7 @@ export async function createStory(
 export async function getFeedSnapshot(
   ownerId?: string,
   focusId?: string,
+  storyline: Storyline = 'JUSTICE',
 ) {
   const [posts, stories] = await Promise.all([
     Post.find()
@@ -171,6 +206,10 @@ export async function getFeedSnapshot(
     Story.find({
       mediaId: { $exists: true },
       expiresAt: { $gt: new Date() },
+      // Legacy stories predate the storyline field and belong to Justice.
+      ...(storyline === 'JUSTICE'
+        ? { storyline: { $in: ['JUSTICE', null] } }
+        : { storyline }),
     })
       .sort({ createdAt: -1 })
       .limit(30)

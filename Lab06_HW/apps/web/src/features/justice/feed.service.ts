@@ -11,6 +11,7 @@ import type {
   CreatePostInput,
   CreateStoryInput,
   ReactionInput,
+  Storyline,
 } from '@s3t/shared';
 
 import type { z } from 'zod';
@@ -72,10 +73,15 @@ export function getFeed(
   authenticated: boolean,
   signal: AbortSignal,
   focusId?: string,
+  storyline: Storyline = 'JUSTICE',
 ) {
-  const path = focusId
-    ? `/posts?post=${encodeURIComponent(focusId)}`
-    : '/posts';
+  const params = new URLSearchParams({ storyline });
+
+  if (focusId) {
+    params.set('post', focusId);
+  }
+
+  const path = `/posts?${params.toString()}`;
 
   return authenticated
     ? authenticatedRequest(

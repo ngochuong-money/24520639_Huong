@@ -11,7 +11,7 @@ const routes = [
   },
   {
     path: '/justice/reels',
-    heading: 'Handcam Reels',
+    heading: 'Handcam POV Reels',
     link: 'Reels',
   },
   {
@@ -21,8 +21,13 @@ const routes = [
   },
   {
     path: '/football',
-    heading: 'Crisis & Streak Tracker',
+    heading: 'Man Dan FC Crisis Tracker',
     link: 'Crisis Tracker',
+  },
+  {
+    path: '/football/matches',
+    heading: 'Match Results',
+    link: 'Match results',
   },
   {
     path: '/football/standings',
@@ -31,7 +36,7 @@ const routes = [
   },
   {
     path: '/football/reactions',
-    heading: 'Matchday Fan Reactions',
+    heading: 'Post-match Fan Reactions',
     link: 'Fan Reactions',
   },
 ];
@@ -112,13 +117,22 @@ test('supports browser history', async ({
 test('validates dynamic dossier identifiers', async ({
   page,
 }) => {
+  await page.route(
+    '**/api/v2/dossiers/507f1f77bcf86cd799439011',
+    (route) => route.fulfill({
+      status: 404,
+      json: {
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Dossier not found' },
+      },
+    }),
+  );
+
   await page.goto('/dossier/invalid');
 
   await expect(
-    page.getByRole('heading', {
-      name: 'Invalid dossier',
-    }),
-  ).toBeVisible();
+    page.getByRole('alert'),
+  ).toHaveText('Dossier not found.');
 
   await page.goto(
     '/dossier/507f1f77bcf86cd799439011',
@@ -126,7 +140,7 @@ test('validates dynamic dossier identifiers', async ({
 
   await expect(
     page.getByRole('heading', {
-      name: 'Dossier details',
+      name: 'Dossier unavailable',
     }),
   ).toBeVisible();
 });

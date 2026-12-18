@@ -24,10 +24,12 @@ import styles from './SocialFeed.module.css';
 
 interface StoriesCarouselProps {
   stories: PublicStory[];
+  title?: string;
 }
 
 export default function StoriesCarousel({
   stories,
+  title = 'Incident Stories',
 }: StoriesCarouselProps) {
   const [selectedId, setSelectedId] =
     useState<string | null>(null);
@@ -60,11 +62,11 @@ export default function StoriesCarousel({
 
   return (
     <section
-      aria-label="Incident Stories"
+      aria-label={title}
       aria-roledescription="carousel"
     >
       <Card>
-        <h2>Incident Stories</h2>
+        <h2>{title}</h2>
 
         {!story ? (
           <EmptyState

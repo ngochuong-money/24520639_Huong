@@ -13,6 +13,7 @@ import {
 
 import type {
   FeedDelta,
+  Storyline,
 } from '@s3t/shared';
 
 import Card from '../../../components/ui/Card';
@@ -30,13 +31,19 @@ import styles from './SocialFeed.module.css';
 
 interface EvidenceUploadFormProps {
   onDelta: (delta: FeedDelta) => void;
+  storyline?: Storyline;
+  matchId?: string;
 }
 
 export default function EvidenceUploadForm({
   onDelta,
+  storyline = 'JUSTICE',
+  matchId,
 }: EvidenceUploadFormProps) {
   const [kind, setKind] =
-    useState<'post' | 'story'>('post');
+    useState<'post' | 'story'>(
+      storyline === 'FOOTBALL' ? 'story' : 'post',
+    );
 
   const [text, setText] = useState('');
 
@@ -81,6 +88,8 @@ export default function EvidenceUploadForm({
         const input = createStorySchema.safeParse({
           caption: text,
           mediaId: mediaIds[0],
+          storyline,
+          ...(matchId ? { matchId } : {}),
         });
 
         if (!input.success) {
@@ -154,9 +163,20 @@ export default function EvidenceUploadForm({
   }
 
   return (
-    <Card aria-label="Evidence composer">
-      <h2>Submit evidence</h2>
+    <Card
+      aria-label={
+        storyline === 'FOOTBALL'
+          ? 'Fan reaction composer'
+          : 'Evidence composer'
+      }
+    >
+      <h2>
+        {storyline === 'FOOTBALL'
+          ? 'Submit post-match reaction'
+          : 'Submit evidence'}
+      </h2>
 
+      {storyline === 'JUSTICE' && (
       <div className={styles.field}>
         <label htmlFor="evidence-kind">
           Content type
@@ -198,6 +218,7 @@ export default function EvidenceUploadForm({
           </option>
         </select>
       </div>
+      )}
 
       {!pending && mediaIds.length < limit && (
         <ImageUpload

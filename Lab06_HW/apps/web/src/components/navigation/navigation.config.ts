@@ -1,5 +1,6 @@
 import {
   Activity,
+  CalendarDays,
   ChartNoAxesColumn,
   FolderOpen,
   LayoutDashboard,
@@ -63,6 +64,11 @@ export const navigationGroups: NavigationGroup[] = [
         path: '/football',
         icon: Activity,
         end: true,
+      },
+      {
+        label: 'Match results',
+        path: '/football/matches',
+        icon: CalendarDays,
       },
       {
         label: 'Standings',

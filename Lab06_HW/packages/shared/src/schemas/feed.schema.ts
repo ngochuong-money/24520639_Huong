@@ -29,9 +29,18 @@ export const createPostSchema = z.strictObject({
   'Duplicate media references',
 );
 
+export const storylineSchema = z.enum([
+  'JUSTICE',
+  'FOOTBALL',
+]);
+
+export type Storyline = z.infer<typeof storylineSchema>;
+
 export const createStorySchema = z.strictObject({
   caption: z.string().trim().max(200),
   mediaId: z.uuid(),
+  storyline: storylineSchema.default('JUSTICE'),
+  matchId: z.uuid().optional(),
 });
 
 export const reactionSchema = z.strictObject({
@@ -55,6 +64,8 @@ export const publicStorySchema = z.object({
   author: z.string(),
   caption: z.string(),
   mediaId: z.uuid(),
+  storyline: storylineSchema.default('JUSTICE'),
+  matchId: z.uuid().optional(),
   revision: z.number().int().nonnegative(),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
@@ -131,6 +142,6 @@ export type FeedSnapshot = z.infer<typeof feedSnapshotSchema>;
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 
-export type CreateStoryInput = z.infer<typeof createStorySchema>;
+export type CreateStoryInput = z.input<typeof createStorySchema>;
 
 export type ReactionInput = z.infer<typeof reactionSchema>;

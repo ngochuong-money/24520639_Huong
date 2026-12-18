@@ -22,6 +22,7 @@ import {
   FEED_CHANNEL,
   FEED_EVENT,
   FEED_RESYNC,
+  storylineSchema,
 } from '@s3t/shared';
 
 import {
@@ -87,6 +88,7 @@ export function createFeedRouter(
     async (request, response) => {
       const query = z.object({
         post: postIdSchema.optional(),
+        storyline: storylineSchema.default('JUSTICE'),
       }).parse(request.query);
 
       response.set('Cache-Control', 'no-store');
@@ -95,6 +97,7 @@ export function createFeedRouter(
         await getFeedSnapshot(
           request.authUser?.id,
           query.post,
+          query.storyline,
         ),
       );
     },

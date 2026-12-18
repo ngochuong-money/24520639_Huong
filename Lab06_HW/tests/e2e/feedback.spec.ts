@@ -80,11 +80,23 @@ test('rejects malformed API responses', async ({
 test('shows an accessible empty state', async ({
   page,
 }) => {
+  await page.route('**/api/v2/posts*', (route) =>
+    route.fulfill({
+      json: { posts: [], stories: [], viewer: [] },
+    }),
+  );
+
   await page.goto('/justice');
 
   await expect(
     page.getByRole('heading', {
-      name: 'Evidence feed is not available yet',
+      name: 'No evidence posts yet',
+    }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'No active Stories',
     }),
   ).toBeVisible();
 });

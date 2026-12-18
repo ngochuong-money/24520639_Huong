@@ -29,6 +29,8 @@ import { createFeedRouter } from './routes/feed.routes.js';
 
 import { createCivicRouter } from './routes/civic.routes.js';
 
+import { createFootballRouter } from './routes/football.routes.js';
+
 interface AppOptions {
   clientOrigin: string;
 
@@ -164,6 +166,14 @@ export function createApp(options: AppOptions) {
   } else {
     app.use(['/api/v2/reels', '/api/v2/dossiers', '/api/v2/petition'], (_request, response) => {
       response.status(503).json({ success: false, error: { code: 'CIVIC_UNAVAILABLE', message: 'Civic services are not configured' } });
+    });
+  }
+
+  if (options.auth) {
+    app.use('/api/v2', createFootballRouter(options.auth));
+  } else {
+    app.use('/api/v2/football', (_request, response) => {
+      response.status(503).json({ success: false, error: { code: 'FOOTBALL_UNAVAILABLE', message: 'Football services are not configured' } });
     });
   }
 

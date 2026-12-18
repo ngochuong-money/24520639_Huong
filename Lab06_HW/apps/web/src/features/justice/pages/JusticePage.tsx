@@ -107,7 +107,9 @@ function FeedWorkspace({
       {state.ready && (
         <>
           <StoriesCarousel
-            stories={state.stories}
+            stories={state.stories.filter(
+              (story) => story.storyline === 'JUSTICE',
+            )}
           />
 
           {ownerId ? (
