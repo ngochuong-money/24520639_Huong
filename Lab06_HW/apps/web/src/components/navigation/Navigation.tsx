@@ -5,6 +5,7 @@ import {
   LogIn,
   UserCircle,
   UserPlus,
+  Upload,
 } from 'lucide-react';
 
 import {
@@ -38,6 +39,8 @@ export default function Navigation({
       path: '/profile',
       icon: UserCircle,
     });
+
+    accountItems.push({ label: 'Media upload', path: '/media', icon: Upload });
 
     const canModerate = auth.user.roles.some(
       (role) =>

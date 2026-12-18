@@ -48,9 +48,9 @@
 
 ## 4. Signed Direct Media Upload & Secure Media APIs — Homework 1 & 4
 
-- [ ] Implement the authenticated POST /api/v2/media/sign endpoint using Cloudflare R2 presigned PUT URLs or another assignment-supported provider. Enforce server-controlled object keys, short-lived signatures, JPEG/PNG/WebP restrictions, a 5MB image limit, ownership validation, and verified storage metadata before publication. Implement native browser FormData for applicable multipart operations and direct file-body uploads for presigned PUT requests. Provide upload progress, cancellation, retry, and error states. Store only validated media references and metadata in MongoDB. Preserve the separate secure Multer endpoint where required by the assignment.
+- [x] Implement the authenticated POST /api/v2/media/sign endpoint using Cloudflare R2 presigned PUT URLs or another assignment-supported provider. Enforce server-controlled object keys, short-lived signatures, JPEG/PNG/WebP restrictions, a 5MB image limit, ownership validation, and verified storage metadata before publication. Implement native browser FormData for applicable multipart operations and direct file-body uploads for presigned PUT requests. Provide upload progress, cancellation, retry, and error states. Store only validated media references and metadata in MongoDB. Preserve the separate secure Multer endpoint where required by the assignment.
 - [ ] Verify real cloud uploads, signature expiry, unauthorized requests, invalid MIME types, oversized files, failed uploads, cancellation, retries, object ownership, and metadata persistence. Confirm that normal direct-upload media bytes bypass the application server and storage secrets never enter the client bundle.
-- [ ] Commit: `feat: implement authenticated signed direct media upload pipeline`
+- [x] Commit: `feat: implement authenticated signed direct media upload pipeline`
 
 ## 5. Social Evidence Feed & Stories — Homework 1 & 4
 

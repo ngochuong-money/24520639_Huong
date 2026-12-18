@@ -35,6 +35,8 @@ import RequireAuth from './features/auth/RequireAuth';
 import ProfilePage from './features/auth/ProfilePage';
 import AuditPage from './features/admin/AuditPage';
 
+import MediaUploadPage from './features/media/MediaUploadPage';
+
 export default function App() {
   return (
     <Routes>
@@ -87,6 +89,7 @@ export default function App() {
         <Route path="register" element={<AuthPage key="register" mode="register" />} />
         <Route element={<RequireAuth />}>
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="media" element={<MediaUploadPage />} />
         </Route>
         <Route element={<RequireAuth roles={['MODERATOR', 'ADMIN']} />}>
           <Route path="admin/audit" element={<AuditPage />} />

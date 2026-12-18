@@ -16,10 +16,19 @@ import type {
   AuthDependencies,
 } from './services/auth.types.js';
 
+import {
+  createMediaRouter,
+} from './routes/media.routes.js';
+
+import type {
+  MediaService,
+} from './services/media.service.js';
+
 interface AppOptions {
   clientOrigin: string;
 
   auth?: AuthDependencies;
+  media?: MediaService;
 }
 
 export function createApp(options: AppOptions) {
@@ -88,6 +97,28 @@ export function createApp(options: AppOptions) {
         });
       },
     );
+  }
+
+  if (options.auth && options.media) {
+    app.use(
+      '/api/v2/media',
+
+      createMediaRouter(
+        options.auth,
+        options.media,
+      ),
+    );
+  } else {
+    app.use('/api/v2/media', (_request, response) => {
+      response.status(503).json({
+        success: false,
+
+        error: {
+          code: 'MEDIA_UNAVAILABLE',
+          message: 'Media service is not configured',
+        },
+      });
+    });
   }
 
   app.use(notFound);

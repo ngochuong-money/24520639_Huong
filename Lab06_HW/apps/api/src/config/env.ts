@@ -25,6 +25,12 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().default(''),
 
+  R2_ACCOUNT_ID: z.string().default(''),
+  R2_ACCESS_KEY_ID: z.string().default(''),
+  R2_SECRET_ACCESS_KEY: z.string().default(''),
+  R2_BUCKET_NAME: z.string().default(''),
+  MEDIA_TICKET_SECRET: z.string().default(''),
+
   FIREBASE_PROJECT_ID: z.string().default(''),
 
   FIREBASE_CLIENT_EMAIL: z.string().default(''),

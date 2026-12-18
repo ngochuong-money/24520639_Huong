@@ -197,6 +197,8 @@ export const Streak = model(
   streakSchema,
 );
 
+import { MediaAsset } from './media.model.js';
+
 export async function initializeCollections():
   Promise<void> {
   if (mongoose.connection.readyState !== 1) {
@@ -209,5 +211,6 @@ export async function initializeCollections():
     Story.init(),
     Dossier.init(),
     Streak.init(),
+    MediaAsset.init(),
   ]);
 }

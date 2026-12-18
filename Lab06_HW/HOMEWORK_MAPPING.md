@@ -137,3 +137,17 @@ Verification date: 2026-12-17. Node 24.21.0, npm 11.19.0.
 - Build fix: firebase-admin hoisted @firebase/app-compat 0.2.43 (pinned @firebase/app 0.10.13), so the web bundle's @firebase/auth resolved an incompatible @firebase/app (missing _setTrustedScriptSrc). Resolved with a root override of @firebase/app-compat to 0.5.24 and lockfile re-resolution; no --force or --legacy-peer-deps.
 - npm audit: 12 advisories (2 critical mongoose/mongodb, 3 high prisma/@prisma/config/effect, 7 moderate via dev-only firebase-tools). Every suggested fix is a major change (Mongoose 9, Prisma 6, firebase-tools 13) that contradicts the required Mongoose 8 / Prisma 7 stack; left open and tracked for Task 13 hardening.
 - Real hosted Firebase project and hosted Atlas/PostgreSQL were not exercised by automated tests; the emulator and local databases were used.
+## Task 4 — Signed Direct Media Upload
+
+| Requirement | Implementation |
+|---|---|
+| Presigned PUT and verified completion | apps/api/src/services/media.service.ts |
+| Authentication and rate limiting | apps/api/src/routes/media.routes.ts |
+| Ticket ownership and magic bytes | apps/api/src/services/media-security.ts |
+| Metadata persistence | apps/api/src/models/media.model.ts |
+| Avatar multipart upload | POST /api/v2/media/avatar |
+| Direct browser PUT | apps/web/src/features/media/media.service.ts |
+| Progress, cancellation and retry | apps/web/src/features/media/ImageUpload.tsx |
+| Security and API verification | tests/unit/media-security.test.ts, tests/unit/media-api.test.ts |
+
+Shared build, API/web type checking and 14 new tests passed. Installation reported 3 high and 2 critical dependency findings. Full regression and provider checks are deferred to final verification at the student's request. R2 credentials, bucket CORS, lifecycle and live upload verification are pending.

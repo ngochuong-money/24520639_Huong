@@ -28,6 +28,8 @@ import type {
   PrismaClient,
 } from './generated/prisma/client.js';
 
+import { createMediaService } from './services/media.service.js';
+
 let prisma: PrismaClient | undefined;
 
 async function disconnectServices():
@@ -62,6 +64,35 @@ async function startServer(): Promise<void> {
   if (env.MONGODB_URI.trim()) {
     await connectDatabase(env.MONGODB_URI);
   }
+
+  const mediaConfigured = Boolean(
+    authConfigured &&
+    env.MONGODB_URI &&
+    env.R2_ACCOUNT_ID &&
+    env.R2_ACCESS_KEY_ID &&
+    env.R2_SECRET_ACCESS_KEY &&
+    env.R2_BUCKET_NAME &&
+    env.MEDIA_TICKET_SECRET
+  );
+
+  if (
+    env.NODE_ENV === 'production' &&
+    !mediaConfigured
+  ) {
+    throw new Error(
+      'Production media configuration is required',
+    );
+  }
+
+  const media = mediaConfigured
+    ? createMediaService({
+        accountId: env.R2_ACCOUNT_ID,
+        accessKeyId: env.R2_ACCESS_KEY_ID,
+        secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+        bucket: env.R2_BUCKET_NAME,
+        ticketSecret: env.MEDIA_TICKET_SECRET,
+      })
+    : undefined;
 
   let app;
 
@@ -101,6 +132,7 @@ async function startServer(): Promise<void> {
 
         ...createIdentityServices(prisma),
       },
+      ...(media ? { media } : {}),
     });
   } else {
     console.info(
