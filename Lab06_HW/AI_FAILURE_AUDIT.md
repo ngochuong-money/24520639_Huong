@@ -71,3 +71,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: TypeScript closure narrowing and an overly broad string replacement during integration.
 - Correction: capture the verified database in a non-optional local constant and remove the extra function arguments.
 - Verification: API and web type checks passed; 11 targeted tests passed after correction.
+
+## Task 6 optional-auth compilation error
+
+- Original request: implement civic routes with optional Firebase authentication for public endpoints.
+- Faulty output: the optional authentication middleware returned the authenticated handler on one branch and called next() without returning on the other.
+- Observed failure: TS7030 at civic.routes.ts line 76 during strict compilation.
+- Root cause: inconsistent control-flow return values under noImplicitReturns.
+- Correction: return next() on the public branch.
+- Verification: API type checking and targeted lint passed; civic contract and petition concurrency tests passed.

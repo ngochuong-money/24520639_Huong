@@ -44,7 +44,7 @@ describe('MongoDB domain models', () => {
     const reel = new Reel({
       authorId: USER_ID,
       title: 'Test reel',
-      mediaKey: 'test/reel.mp4',
+      mediaKey: 'handcam-demo.mp4',
     });
 
     expect(
@@ -67,7 +67,7 @@ describe('MongoDB domain models', () => {
     ).toBeUndefined();
   });
 
-  it('defaults dossier status to UNVERIFIED', () => {
+  it('defaults dossier status to SUBMITTED', () => {
     const dossier = new Dossier({
       authorId: USER_ID,
       title: 'Test dossier',
@@ -76,7 +76,7 @@ describe('MongoDB domain models', () => {
 
     expect(
       dossier.verificationStatus,
-    ).toBe('UNVERIFIED');
+    ).toBe('SUBMITTED');
 
     expect(
       dossier.validateSync(),

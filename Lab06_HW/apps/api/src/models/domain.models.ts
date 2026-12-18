@@ -75,28 +75,19 @@ const reelSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 200,
+      maxlength: 150,
     },
 
     mediaKey: {
       type: String,
       required: true,
+      enum: ["handcam-demo.mp4"],
     },
   },
-  {
-    timestamps: true,
-    collection: 'reels',
-    strict: 'throw',
-  },
+  { timestamps: true, collection: 'reels', strict: 'throw' },
 );
 
-reelSchema.index({
-  createdAt: -1,
-});
-
-reelSchema.index({
-  authorId: 1,
-});
+reelSchema.index({ createdAt: -1 });
 
 const storySchema = new Schema(
   {
@@ -153,39 +144,45 @@ const dossierSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 200,
+      maxlength: 150,
     },
 
     summary: {
       type: String,
       required: true,
-      maxlength: 10000,
+      maxlength: 5000,
+    },
+
+    category: {
+      type: String,
+      enum: ["LEGAL", "COMMUNITY"],
+      default: "COMMUNITY",
+      required: true,
+    },
+
+    postId: {
+      type: Schema.Types.ObjectId,
+      ref: "Post",
     },
 
     verificationStatus: {
       type: String,
       enum: [
-        'UNVERIFIED',
-        'VERIFIED',
-        'REJECTED',
+        "SUBMITTED",
+        "UNVERIFIED",
+        "VERIFIED",
+        "REJECTED",
       ],
-      default: 'UNVERIFIED',
+      default: "SUBMITTED",
+      required: true,
     },
   },
-  {
-    timestamps: true,
-    collection: 'dossiers',
-    strict: 'throw',
-  },
+  { timestamps: true, collection: 'dossiers', strict: 'throw' },
 );
 
-dossierSchema.index({
-  createdAt: -1,
-});
-
-dossierSchema.index({
-  authorId: 1,
-});
+dossierSchema.index({ createdAt: -1 });
+dossierSchema.index({ verificationStatus: 1, createdAt: -1 });
+dossierSchema.index({ authorId: 1, createdAt: -1 });
 
 const streakSchema = new Schema(
   {
@@ -229,6 +226,7 @@ export const Streak = model(
 );
 
 import { MediaAsset } from './media.model.js';
+import { Petition, initializePetition } from './petition.model.js';
 
 export async function initializeCollections():
   Promise<void> {
@@ -243,5 +241,7 @@ export async function initializeCollections():
     Dossier.init(),
     Streak.init(),
     MediaAsset.init(),
+    Petition.init(),
   ]);
+  await initializePetition();
 }

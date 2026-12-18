@@ -60,9 +60,9 @@
 
 ## 6. Civic Evidence Hub, Reels & Petition — Capstone Track A
 
-- [ ] Integrate compatible Lab 1–5 functionality into the civic evidence hub. Implement 60fps-target Handcam POV Reels, accessible media controls, observer-driven playback, Recoil Telemetry HUD, legal and community evidence dossiers, dynamic /dossier/:id routing, and community support features. Implement the petition counter using atomic MongoDB $inc operations and Pusher real-time broadcasts. Distinguish submitted evidence, unverified claims, and verified information.
-- [ ] Verify reel playback and cleanup, media controls, dossier navigation, telemetry rendering, evidence status handling, concurrent petition updates, authorization, and real-time counter consistency. Verify playback performance using actual browser measurements.
-- [ ] Commit: `feat: integrate civic evidence reels telemetry and petition hub`
+- [x] Integrate compatible Lab 1–5 functionality into the civic evidence hub. Implement 60fps-target Handcam POV Reels, accessible media controls, observer-driven playback, Recoil Telemetry HUD, legal and community evidence dossiers, dynamic /dossier/:id routing, and community support features. Implement the petition counter using atomic MongoDB $inc operations and Pusher real-time broadcasts. Distinguish submitted evidence, unverified claims, and verified information.
+- [x] Verify reel playback and cleanup, media controls, dossier navigation, telemetry rendering, evidence status handling, concurrent petition updates, authorization, and real-time counter consistency. Verify playback performance using actual browser measurements.
+- [x] Commit: `feat: integrate civic evidence reels telemetry and petition hub`
 
 ## 7. Man Dan FC Crisis & Streak Tracker — Homework 3 & 6
 

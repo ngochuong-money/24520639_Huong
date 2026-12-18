@@ -27,6 +27,8 @@ import type {
 import type Pusher from 'pusher';
 import { createFeedRouter } from './routes/feed.routes.js';
 
+import { createCivicRouter } from './routes/civic.routes.js';
+
 interface AppOptions {
   clientOrigin: string;
 
@@ -155,6 +157,14 @@ export function createApp(options: AppOptions) {
         });
       },
     );
+  }
+
+  if (options.auth) {
+    app.use('/api/v2', createCivicRouter(options.auth, options.pusher));
+  } else {
+    app.use(['/api/v2/reels', '/api/v2/dossiers', '/api/v2/petition'], (_request, response) => {
+      response.status(503).json({ success: false, error: { code: 'CIVIC_UNAVAILABLE', message: 'Civic services are not configured' } });
+    });
   }
 
   app.use(notFound);

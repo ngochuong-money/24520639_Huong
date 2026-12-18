@@ -141,6 +141,8 @@ function FeedWorkspace({
   );
 }
 
+import { PetitionCard } from '../../civic/components/PetitionCard';
+
 export default function JusticePage() {
   const auth = useAuth();
 
@@ -166,6 +168,8 @@ export default function JusticePage() {
         title="Evidence Feed"
         description="#JusticeForHimassTanVuu — Community submissions and incident Stories."
       />
+
+      <PetitionCard />
 
       {auth.status === 'loading' ? (
         <LoadingState />

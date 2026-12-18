@@ -13,13 +13,13 @@ import JusticePage from
   './features/justice/pages/JusticePage';
 
 import ReelsPage from
-  './features/justice/pages/ReelsPage';
+  './features/civic/pages/ReelsPage';
 
 import DossiersPage from
-  './features/justice/pages/DossiersPage';
+  './features/civic/pages/DossiersPage';
 
 import DossierDetailPage from
-  './features/justice/pages/DossierDetailPage';
+  './features/civic/pages/DossierDetailPage';
 
 import FootballPage from
   './features/football/pages/FootballPage';

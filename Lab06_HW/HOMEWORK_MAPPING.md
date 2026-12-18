@@ -164,3 +164,19 @@ Shared build, API/web type checking and 14 new tests passed. Installation report
 | Composer, accessible post cards and Stories carousel | apps/web/src/features/justice/components |
 
 Shared build, API/web type checking and 11 targeted reducer/model tests passed. Full regression and real Pusher, replica-set and R2 browser verification are deferred to final QA. Pusher credentials are not configured yet. Use a MongoDB replica set or Atlas for Change Streams. Existing legacy Stories without verified media IDs are excluded from public history. Task 4 live provider checks remain pending.
+
+## Task 6 — Civic Evidence Hub, Reels & Petition
+
+| Requirement | Implementation |
+|---|---|
+| Civic schemas | packages/shared/src/schemas/civic.schema.ts |
+| Dossier privacy, ownership and server-controlled status | apps/api/src/routes/civic.routes.ts, apps/api/src/models/domain.models.ts |
+| Atomic petition counter and Pusher broadcast | apps/api/src/models/petition.model.ts, apps/api/src/services/petition.service.ts |
+| Reels, accessible controls and simulated telemetry | apps/web/src/features/civic/components/ReelPlayer.tsx |
+| Legal and community dossiers | apps/web/src/features/civic/pages/DossiersPage.tsx, DossierDetailPage.tsx |
+| Petition card and realtime recovery | apps/web/src/features/civic/components/PetitionCard.tsx |
+| New tests | tests/unit/civic-contracts.test.ts, tests/integration/petition.test.ts |
+
+Reused Lab05_HW/public/videos/demo-02.mp4 and demo-captions.vtt, the existing user-provided Samplelib street footage and captions. The allowlisted filename handcam-demo.mp4 is a demonstration asset; no actual handcam evidence or measured recoil data is claimed. An authenticated moderator or admin can publish a catalog entry using POST /api/v2/reels. No incident or signature data was seeded.
+
+Contract tests (3), changed domain-model tests (6), and isolated local MongoDB petition integration tests (3) passed. The integration suite used a randomly named test database and verified concurrent unique and duplicate signatures. API/web type checks and targeted lint passed. Full browser QA, actual FPS, dropped frames, hosted Pusher and responsive verification remain deferred to final QA. Dossier moderation with audit logging remains a subsequent integration.
