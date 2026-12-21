@@ -80,3 +80,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: inconsistent control-flow return values under noImplicitReturns.
 - Correction: return next() on the public branch.
 - Verification: API type checking and targeted lint passed; civic contract and petition concurrency tests passed.
+
+## Task 8 test compilation import
+
+- Original request: implement the offline queue and regression tests.
+- Faulty output: useOptimisticFeed.ts used an extensionless relative type import when imported by the NodeNext test project.
+- Observed failure: TS2307 in tsconfig.tools.json compilation.
+- Root cause: browser bundler import resolution differs from NodeNext test resolution.
+- Correction: use the .js extension for the offline.types import.
+- Verification: web and tools type checks passed after the correction.

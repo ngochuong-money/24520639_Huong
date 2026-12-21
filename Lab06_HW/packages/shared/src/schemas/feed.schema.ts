@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { clientRequestIdSchema } from './idempotency.schema.js';
 
 export const FEED_CHANNEL = 's3t-evidence-feed';
 export const FEED_EVENT = 'feed-delta';
@@ -13,6 +14,7 @@ export const postIdSchema = z
   .regex(/^[a-f0-9]{24}$/);
 
 export const createPostSchema = z.strictObject({
+  clientRequestId: clientRequestIdSchema,
   text: z.string().trim().max(1000),
 
   mediaIds: z.array(z.uuid()).max(4),
@@ -37,6 +39,7 @@ export const storylineSchema = z.enum([
 export type Storyline = z.infer<typeof storylineSchema>;
 
 export const createStorySchema = z.strictObject({
+  clientRequestId: clientRequestIdSchema,
   caption: z.string().trim().max(200),
   mediaId: z.uuid(),
   storyline: storylineSchema.default('JUSTICE'),
@@ -49,6 +52,7 @@ export const reactionSchema = z.strictObject({
 });
 
 export const publicPostSchema = z.object({
+  clientRequestId: clientRequestIdSchema.optional(),
   id: postIdSchema,
   author: z.string(),
   text: z.string(),
@@ -60,6 +64,7 @@ export const publicPostSchema = z.object({
 });
 
 export const publicStorySchema = z.object({
+  clientRequestId: clientRequestIdSchema.optional(),
   id: postIdSchema,
   author: z.string(),
   caption: z.string(),

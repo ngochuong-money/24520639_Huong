@@ -26,6 +26,7 @@ import PublishedImage from './PublishedImage';
 import { reactToPost, getViewerReaction } from '../feed.service';
 
 import styles from './SocialFeed.module.css';
+import { useOffline } from '../../offline/offline.context';
 
 interface PostCardProps {
   post: PublicPost;
@@ -54,7 +55,11 @@ export default function PostCard({
   const requestRef =
     useRef<AbortController | null>(null);
 
-  const liked = viewer?.liked ?? false;
+  const queue = useOffline();
+  const pendingLike = queue?.items.find(item => item.kind === 'POST_LIKE' && item.postId === post.id && item.status !== 'FAILED');
+  const serverLiked = viewer?.liked ?? false;
+  const liked = pendingLike?.kind === 'POST_LIKE' ? pendingLike.payload.liked : serverLiked;
+  const likeCount = Math.max(0, post.likeCount + Number(liked) - Number(serverLiked));
 
   const verified = viewer?.verified ?? false;
 
@@ -107,6 +112,15 @@ export default function PostCard({
     setError('');
 
     try {
+      if (input.kind === 'like') {
+        if (!queue || pendingLike) return;
+        const clientRequestId = crypto.randomUUID();
+        await queue.submit({
+          clientRequestId, ownerId: queue.ownerId, kind: 'POST_LIKE', postId: post.id,
+          payload: { clientRequestId, liked: input.active }, createdAt: Date.now(), attempts: 0, status: 'PENDING',
+        });
+        return;
+      }
       const result = await reactToPost(
         post.id,
         input,
@@ -208,7 +222,7 @@ export default function PostCard({
         <div className={styles.actions}>
           <Button
             variant={liked ? 'primary' : 'ghost'}
-            disabled={!canReact || !viewer || pending}
+            disabled={!canReact || !viewer || pending || Boolean(pendingLike) || !queue}
             aria-label="Like post"
             aria-pressed={liked}
             onClick={() => {
@@ -223,7 +237,7 @@ export default function PostCard({
               aria-hidden="true"
             />
 
-            Like ({post.likeCount})
+            Like ({likeCount})
           </Button>
 
           <Button

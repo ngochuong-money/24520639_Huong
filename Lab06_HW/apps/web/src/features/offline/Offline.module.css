@@ -1,0 +1,40 @@
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.item {
+  display: grid;
+  gap: 8px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 16px;
+  }
+}

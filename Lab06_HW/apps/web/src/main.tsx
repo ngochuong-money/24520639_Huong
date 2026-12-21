@@ -10,6 +10,7 @@ import AuthProvider from
   './features/auth/AuthProvider';
 
 import App from './App';
+import OfflineProvider from './features/offline/OfflineProvider';
 
 import './styles/global.css';
 
@@ -27,7 +28,7 @@ createRoot(rootElement).render(
     <BrowserRouter>
       <UIProvider>
         <AuthProvider>
-          <App />
+          <OfflineProvider><App /></OfflineProvider>
         </AuthProvider>
       </UIProvider>
     </BrowserRouter>

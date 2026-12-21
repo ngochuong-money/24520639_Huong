@@ -20,6 +20,7 @@ function internalUserIdField() {
 
 const postSchema = new Schema(
   {
+    clientRequestId: { type: String, immutable: true },
     authorId: internalUserIdField(),
 
     text: {
@@ -59,6 +60,7 @@ const postSchema = new Schema(
 );
 
 postSchema.index({ createdAt: -1 });
+postSchema.index({ authorId: 1, clientRequestId: 1 }, { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } });
 
 postSchema.index({
   authorId: 1,
@@ -91,6 +93,7 @@ reelSchema.index({ createdAt: -1 });
 
 const storySchema = new Schema(
   {
+    clientRequestId: { type: String, immutable: true },
     authorId: internalUserIdField(),
 
     caption: {
@@ -138,6 +141,7 @@ const storySchema = new Schema(
 );
 
 storySchema.index({ createdAt: -1 });
+storySchema.index({ authorId: 1, clientRequestId: 1 }, { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } });
 
 storySchema.index({ expiresAt: 1 });
 
@@ -247,6 +251,8 @@ import { MediaAsset } from './media.model.js';
 import { Petition, initializePetition } from './petition.model.js';
 import { FootballMatch, FootballStandings } from './football.models.js';
 
+import { IdempotencyRecord } from './idempotency.model.js';
+
 export async function initializeCollections():
   Promise<void> {
   if (mongoose.connection.readyState !== 1) {
@@ -257,6 +263,7 @@ export async function initializeCollections():
     Post.init(),
     Reel.init(),
     Story.init(),
+    IdempotencyRecord.init(),
     Dossier.init(),
     Streak.init(),
     MediaAsset.init(),

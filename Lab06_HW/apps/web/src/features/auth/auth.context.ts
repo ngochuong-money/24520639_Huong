@@ -17,6 +17,7 @@ export type AuthState =
   | {
       status: 'authenticated';
       user: SessionUser;
+      firebaseUid: string;
     }
   | {
       status: 'unavailable';

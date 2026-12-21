@@ -205,3 +205,19 @@ Verification date: 2026-12-18. Node 24.21.0, npm 11.19.0.
 - npm.cmd run test:auth: 7 Firebase emulator tests still pass.
 - Stale E2E expectations from the Task 2 placeholders (reels, football headings, dossier detail, feed empty state) were updated to the real Task 6/7 pages; Matches and Standings pages gained a missing h1. A pre-existing strict-type error in tests/unit/media-api.test.ts (roles inferred as string[]) was fixed with a literal type.
 - Not verified automatically: hosted Pusher delta delivery to two browsers, authenticated fan reaction upload through real R2, and Change Streams on a replica set. These remain for the student's final manual QA.
+
+## Task 8 — Optimistic UI, Idempotency & Offline Queue
+
+| Requirement | Implementation |
+|---|---|
+| Request and response contracts | packages/shared/src/schemas/idempotency.schema.ts, feed.schema.ts |
+| Unique request indexes and transaction records | apps/api/src/models/idempotency.model.ts, domain.models.ts |
+| Transactional Post, Story and desired-state Like | apps/api/src/services/idempotency.service.ts, feed.service.ts, routes/feed.routes.ts |
+| IndexedDB queue, verified media references and offline image Files | apps/web/src/features/offline/offline.db.ts, offline.types.ts, offline.service.ts |
+| Account-bound provider and optimistic submission | apps/web/src/features/offline/OfflineProvider.tsx, useOfflineQueue.ts, useOptimisticFeed.ts |
+| Pending Sync, retry, rollback, public delta reconciliation | PendingSyncPanel.tsx, EvidenceUploadForm.tsx, PostCard.tsx, useFeed.ts |
+| Tests | tests/unit/idempotency.test.ts, optimistic-feed.test.ts, tests/integration/idempotency.test.ts, tests/auth-e2e/offline.spec.ts |
+
+Basic verification on 2026-12-21: shared build, API/web and tool type checking, targeted lint, five unit tests and three transactional integration tests passed. The integration tests used a temporary localhost MongoDB replica set and a dedicated random database, confirming twenty concurrent requests executed one increment, mismatched payload was rejected and transaction rollback worked. The instance and its temporary data were cleaned up.
+
+The authenticated browser persistence test uses the Firebase emulator and a controlled feed API. Browser execution, real R2 offline-image uploads, production replica-set configuration, reconnect across browser tabs and Pusher delivery remain for final QA. Offline queue records persist across reload; after a fully offline reload the verified session must recover before account processing resumes. The student's requested progress checkbox records completion of basic checks; provider and browser validation remains pending.

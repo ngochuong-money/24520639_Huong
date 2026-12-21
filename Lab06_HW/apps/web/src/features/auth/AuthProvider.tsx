@@ -42,6 +42,18 @@ export default function AuthProvider({
 
     let request: AbortController | undefined;
 
+    function reconnect() {
+      const user = firebaseAuth?.currentUser;
+      if (!user) return;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      void getSession(user, controller.signal).then(session => {
+        if (!controller.signal.aborted) setState({ status: 'authenticated', user: session, firebaseUid: user.uid });
+      }).catch(() => undefined);
+    }
+    window.addEventListener('online', reconnect);
+
     const unsubscribe = onIdTokenChanged(
       firebaseAuth,
 
@@ -74,6 +86,7 @@ export default function AuthProvider({
               setState({
                 status: 'authenticated',
                 user,
+                firebaseUid: firebaseUser.uid,
               });
             }
           })
@@ -98,6 +111,7 @@ export default function AuthProvider({
       request?.abort();
 
       unsubscribe();
+      window.removeEventListener('online', reconnect);
     };
   }, []);
 

@@ -72,9 +72,9 @@
 
 ## 8. Optimistic UI, Idempotency & Offline Queue — Bonus A1
 
-- [ ] Implement React 19 useOptimistic for applicable feed and interaction workflows. Generate clientRequestId values using crypto.randomUUID(), persist request identifiers with appropriate unique database constraints, and reconcile optimistic updates with incoming Pusher events. Implement idempotent Express 5 mutations, duplicate-submission protection, rollback and retry states, and an IndexedDB offline queue with visible Pending Sync indicators and automatic synchronization after reconnection.
-- [ ] Verify rapid double submissions, concurrent requests, duplicate WebSocket events, network interruption, optimistic rollback, offline persistence, reconnection synchronization, safe retry behavior, and exactly-once intended database mutations under repeated requests.
-- [ ] Commit: `feat: implement optimistic updates idempotency and offline synchronization`
+- [x] Implement React 19 useOptimistic for applicable feed and interaction workflows. Generate clientRequestId values using crypto.randomUUID(), persist request identifiers with appropriate unique database constraints, and reconcile optimistic updates with incoming Pusher events. Implement idempotent Express 5 mutations, duplicate-submission protection, rollback and retry states, and an IndexedDB offline queue with visible Pending Sync indicators and automatic synchronization after reconnection.
+- [x] Verify rapid double submissions, concurrent requests, duplicate WebSocket events, network interruption, optimistic rollback, offline persistence, reconnection synchronization, safe retry behavior, and exactly-once intended database mutations under repeated requests.
+- [x] Commit: `feat: implement optimistic updates idempotency and offline synchronization`
 
 ---
 

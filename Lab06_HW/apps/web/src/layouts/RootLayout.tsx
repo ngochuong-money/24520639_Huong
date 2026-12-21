@@ -31,7 +31,11 @@ import Dialog from '../components/ui/Dialog';
 
 import styles from './RootLayout.module.css';
 
+import PendingSyncPanel from '../features/offline/PendingSyncPanel';
+import { useOffline } from '../features/offline/offline.context';
+
 export default function RootLayout() {
+  const offline = useOffline();
   const [drawerOpen, setDrawerOpen] =
     useState(false);
 
@@ -160,6 +164,7 @@ export default function RootLayout() {
           className={styles.main}
         >
           <div className={styles.content}>
+            {offline && <PendingSyncPanel items={offline.items} online={offline.online} onRetry={offline.retry} onDiscard={offline.discard} />}
             <Outlet />
           </div>
 

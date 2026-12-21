@@ -9,6 +9,7 @@ import type { FormEvent } from 'react';
 import {
   createPostSchema,
   createStorySchema,
+  signMediaSchema,
 } from '@s3t/shared';
 
 import type {
@@ -22,10 +23,7 @@ import Button from '../../../components/ui/Button';
 
 import ImageUpload from '../../media/ImageUpload';
 
-import {
-  publishPost,
-  publishStory,
-} from '../feed.service';
+import { useOffline } from '../../offline/offline.context';
 
 import styles from './SocialFeed.module.css';
 
@@ -36,10 +34,11 @@ interface EvidenceUploadFormProps {
 }
 
 export default function EvidenceUploadForm({
-  onDelta,
+  onDelta: _onDelta,
   storyline = 'JUSTICE',
   matchId,
 }: EvidenceUploadFormProps) {
+  const queue = useOffline();
   const [kind, setKind] =
     useState<'post' | 'story'>(
       storyline === 'FOOTBALL' ? 'story' : 'post',
@@ -49,6 +48,7 @@ export default function EvidenceUploadForm({
 
   const [mediaIds, setMediaIds] =
     useState<string[]>([]);
+  const [attachments, setAttachments] = useState<{ id: string; file: File }[]>([]);
 
   const [pending, setPending] = useState(false);
 
@@ -84,68 +84,21 @@ export default function EvidenceUploadForm({
     setPending(true);
 
     try {
+      if (!queue) throw new Error('Sign in to submit evidence.');
+      const clientRequestId = crypto.randomUUID();
+      const base = { clientRequestId, ownerId: queue.ownerId, createdAt: Date.now(), attempts: 0, status: 'PENDING' as const, attachments: attachments.filter(item => mediaIds.includes(item.id)) };
       if (kind === 'story') {
-        const input = createStorySchema.safeParse({
-          caption: text,
-          mediaId: mediaIds[0],
-          storyline,
-          ...(matchId ? { matchId } : {}),
-        });
-
-        if (!input.success) {
-          throw new Error(
-            'Attach one verified image for your Story.',
-          );
-        }
-
-        const story = await publishStory(
-          input.data,
-          controller.signal,
-        );
-
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        onDelta({
-          type: 'story.upsert',
-          story,
-        });
+        const payload = createStorySchema.parse({ clientRequestId, caption: text, mediaId: mediaIds[0], storyline, ...(matchId ? { matchId } : {}) });
+        await queue.submit({ ...base, kind: 'STORY_CREATE', payload });
       } else {
-        const input = createPostSchema.safeParse({
-          text,
-          mediaIds,
-        });
-
-        if (!input.success) {
-          throw new Error(
-            'Enter evidence text or attach an image.',
-          );
-        }
-
-        const result = await publishPost(
-          input.data,
-          controller.signal,
-        );
-
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        onDelta({
-          type: 'post.upsert',
-          post: result.post,
-        });
-
-        onDelta({
-          type: 'viewer.upsert',
-          viewer: result.viewer,
-        });
+        const payload = createPostSchema.parse({ clientRequestId, text, mediaIds });
+        await queue.submit({ ...base, kind: 'POST_CREATE', payload });
       }
-
+      if (controller.signal.aborted) return;
       setText('');
       setMediaIds([]);
-      setMessage('Published successfully.');
+      setAttachments([]);
+      setMessage('Submission queued for synchronization.');
     } catch (error: unknown) {
       if (!controller.signal.aborted) {
         setError(
@@ -220,7 +173,7 @@ export default function EvidenceUploadForm({
       </div>
       )}
 
-      {!pending && mediaIds.length < limit && (
+      {!pending && mediaIds.length < limit && queue?.online !== false && (
         <ImageUpload
           key={kind}
           imageOnly
@@ -237,11 +190,28 @@ export default function EvidenceUploadForm({
         />
       )}
 
+      {!pending && mediaIds.length < limit && queue?.online === false && (
+        <label>
+          Attach an image for offline synchronization
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            if (!file) return;
+            if (!signMediaSchema.safeParse({ contentType: file.type, size: file.size }).success) {
+              setError('Select a JPEG, PNG or WebP image up to 5 MB.');
+              return;
+            }
+            const id = crypto.randomUUID();
+            setAttachments(current => [...current, { id, file }]);
+            setMediaIds(current => [...current, id].slice(0, limit));
+            event.currentTarget.value = '';
+          }} />
+        </label>
+      )}
       <ul className={styles.attachments}>
         {mediaIds.map((id, index) => (
           <li key={id}>
             <span>
-              Verified image {index + 1}
+              {attachments.find(item => item.id === id)?.file.name ?? 'Verified image ' + (index + 1)}
             </span>
 
             <Button
@@ -249,6 +219,7 @@ export default function EvidenceUploadForm({
               disabled={pending}
               aria-label={`Remove image ${index + 1}`}
               onClick={() => {
+                setAttachments(current => current.filter(item => item.id !== id));
                 setMediaIds((current) =>
                   current.filter(
                     (item) => item !== id,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ClientSession } from 'mongoose';
 
 import {
   publicPostSchema,
@@ -27,6 +28,7 @@ import type {
 
 const rawPostSchema = z.object({
   _id: z.unknown(),
+  clientRequestId: z.uuid().optional(),
   authorId: z.uuid(),
   text: z.string().default(''),
   mediaIds: z.array(z.uuid()).default([]),
@@ -38,6 +40,7 @@ const rawPostSchema = z.object({
 
 const rawStorySchema = z.object({
   _id: z.unknown(),
+  clientRequestId: z.uuid().optional(),
   authorId: z.uuid(),
   caption: z.string().default(''),
   mediaId: z.uuid(),
@@ -57,6 +60,7 @@ export function toPublicPost(document: unknown) {
     author: 'Community member',
 
     text: post.text,
+    ...(post.clientRequestId ? { clientRequestId: post.clientRequestId } : {}),
     mediaIds: post.mediaIds,
     likeCount: post.likedBy.length,
     verifyCount: post.verifiedBy.length,
@@ -74,6 +78,7 @@ export function toPublicStory(document: unknown) {
     author: 'Community member',
 
     caption: story.caption,
+    ...(story.clientRequestId ? { clientRequestId: story.clientRequestId } : {}),
     mediaId: story.mediaId,
     storyline: story.storyline,
     ...(story.matchId ? { matchId: story.matchId } : {}),
@@ -102,6 +107,7 @@ export function toViewerReaction(
 async function verifyOwnedMedia(
   ownerId: string,
   mediaIds: string[],
+  session?: ClientSession,
 ): Promise<void> {
   if (mediaIds.length === 0) {
     return;
@@ -111,7 +117,7 @@ async function verifyOwnedMedia(
     _id: { $in: mediaIds },
     ownerId,
     kind: 'image',
-  });
+  }).session(session ?? null);
 
   if (count !== mediaIds.length) {
     throw new MediaError(
@@ -125,17 +131,21 @@ async function verifyOwnedMedia(
 export async function createPost(
   ownerId: string,
   input: CreatePostInput,
+  session?: ClientSession,
 ) {
   await verifyOwnedMedia(
     ownerId,
     input.mediaIds,
+    session,
   );
 
-  const post = await Post.create({
+  const [post] = await Post.create([{
     authorId: ownerId,
     text: input.text,
     mediaIds: input.mediaIds,
-  });
+    clientRequestId: input.clientRequestId,
+  }], session ? { session } : {});
+  if (!post) throw new Error('Post creation failed');
 
   return {
     post: toPublicPost(post),
@@ -145,11 +155,13 @@ export async function createPost(
 
 export async function createStory(
   ownerId: string,
-  input: CreateStoryInput,
+  input: Omit<CreateStoryInput, 'clientRequestId'> & { clientRequestId?: string },
+  session?: ClientSession,
 ) {
   await verifyOwnedMedia(
     ownerId,
     [input.mediaId],
+    session,
   );
 
   const storyline = input.storyline ?? 'JUSTICE';
@@ -159,7 +171,7 @@ export async function createStory(
       ? await FootballMatch.exists({
           _id: input.matchId,
           status: 'FINISHED',
-        })
+        }).session(session ?? null)
       : null;
 
     if (!match) {
@@ -177,17 +189,19 @@ export async function createStory(
     );
   }
 
-  const story = await Story.create({
+  const [story] = await Story.create([{
     authorId: ownerId,
     caption: input.caption,
     mediaId: input.mediaId,
+    ...(input.clientRequestId ? { clientRequestId: input.clientRequestId } : {}),
     storyline,
     ...(input.matchId ? { matchId: input.matchId } : {}),
 
     expiresAt: new Date(
       Date.now() + 24 * 60 * 60 * 1000,
     ),
-  });
+  }], session ? { session } : {});
+  if (!story) throw new Error('Story creation failed');
 
   return toPublicStory(story);
 }
@@ -247,6 +261,7 @@ export async function updateReaction(
   ownerId: string,
   postId: string,
   input: ReactionInput,
+  session?: ClientSession,
 ) {
   const field =
     input.kind === 'like'
@@ -286,11 +301,12 @@ export async function updateReaction(
     update,
     {
       new: true,
+      ...(session ? { session } : {}),
     },
   );
 
   const post =
-    changed ?? await Post.findById(postId);
+    changed ?? await Post.findById(postId).session(session ?? null);
 
   if (!post) {
     throw new MediaError(

@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import Pusher from 'pusher-js';
+import { useOffline } from '../features/offline/offline.context';
 
 import {
   FEED_CHANNEL,
@@ -42,6 +43,9 @@ export function useFeed(
   );
 
   const [live, setLive] = useState(false);
+  const offline = useOffline();
+  const subscribe = offline?.subscribe;
+  const confirm = offline?.confirm;
 
   const retryRef = useRef<(() => void) | null>(
     null,
@@ -49,13 +53,18 @@ export function useFeed(
 
   const apply = useCallback(
     (delta: FeedDelta) => {
+      if (delta.type === 'story.upsert' && delta.story.storyline !== storyline) return;
+      const requestId = delta.type === 'post.upsert' ? delta.post.clientRequestId : delta.type === 'story.upsert' ? delta.story.clientRequestId : undefined;
+      if (requestId) confirm?.(requestId);
       dispatch({
         type: 'DELTA',
         delta,
       });
     },
-    [],
+    [storyline, confirm],
   );
+
+  useEffect(() => subscribe?.(apply), [subscribe, apply]);
 
   const retry = useCallback(() => {
     retryRef.current?.();

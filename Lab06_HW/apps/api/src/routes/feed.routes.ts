@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { executeIdempotent, IdempotencyConflictError } from '../services/idempotency.service.js';
+import { postMutationSchema, publicStorySchema, setLikeSchema } from '@s3t/shared';
 
 import type {
   ErrorRequestHandler,
@@ -116,7 +118,7 @@ export function createFeedRouter(
       const user = getAuthenticatedUser(request);
 
       response.status(201).json(
-        await createPost(user.id, input),
+        await executeIdempotent({ userId: user.id, clientRequestId: input.clientRequestId, operation: 'POST_CREATE', payload: input, schema: postMutationSchema, execute: session => createPost(user.id, input, session) }),
       );
     },
   );
@@ -134,10 +136,30 @@ export function createFeedRouter(
       const user = getAuthenticatedUser(request);
 
       response.status(201).json(
-        await createStory(user.id, input),
+        await executeIdempotent({ userId: user.id, clientRequestId: input.clientRequestId, operation: 'STORY_CREATE', payload: input, schema: publicStorySchema, execute: session => createStory(user.id, input, session) }),
       );
     },
   );
+
+  router.put('/posts/:id/like', mutationLimit, verify, async (request, response) => {
+    const id = postIdSchema.parse(request.params.id);
+    const input = setLikeSchema.parse(request.body);
+    const user = getAuthenticatedUser(request);
+    const result = await executeIdempotent({
+      userId: user.id,
+      clientRequestId: input.clientRequestId,
+      operation: 'POST_LIKE',
+      payload: { postId: id, ...input },
+      schema: postMutationSchema,
+      execute: session => updateReaction(user.id, id, { kind: 'like', active: input.liked }, session),
+    });
+    if (pusher) {
+      await pusher.trigger(privateFeedChannel(user.id), FEED_EVENT, {
+        type: 'viewer.upsert', viewer: result.viewer,
+      }).catch(() => undefined);
+    }
+    response.json(result);
+  });
 
   router.post(
     '/posts/:id/reactions',
@@ -317,6 +339,11 @@ export function createFeedRouter(
   ): void => {
     if (response.headersSent) {
       next(error);
+      return;
+    }
+
+    if (error instanceof IdempotencyConflictError) {
+      response.status(409).json({ success: false, error: { code: 'IDEMPOTENCY_CONFLICT', message: error.message } });
       return;
     }
 
