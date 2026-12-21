@@ -98,3 +98,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: TypeScript widened the literal property in the inferred async return value.
 - Correction: preserve the literal type with as const while retaining the strict Zod output contract.
 - Verification: web and tools type checks and the WebMCP unit tests passed after correction.
+
+## Task 10 MCP Playwright version mismatch
+
+- Original request: implement the developer audit server and verify its new tools.
+- Faulty output: the audit workspace initially used Playwright 1.66.1 while the existing axe and Playwright test stack resolved 1.66.0.
+- Observed failure: TS2322 assigning Page to AxeBuilder due to incompatible playwright-core declarations.
+- Root cause: duplicate versions of Playwright Core in the workspace.
+- Correction: use the shared @playwright/test 1.66.0 dependency in the audit workspace.
+- Verification: MCP production build and real Chromium axe fixture tests pass.

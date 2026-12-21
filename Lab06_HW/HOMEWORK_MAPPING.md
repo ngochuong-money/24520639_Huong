@@ -239,3 +239,17 @@ Reused Lab05_HW browser WebMCP feature detection and appeal consent patterns, Ta
 Native Chromium 160.0.8195.19 with WebMCP features enabled exposed document.modelContext, asynchronous registerTool, getTools, executeTool and an execution AbortSignal. navigator.modelContext, unregisterTool and requestUserInteraction were absent. Four guest read-only tools registered successfully in the actual application and search executed against a controlled API fixture. The mutating tool requires explicit requestUserInteraction and fails closed when it is unavailable. Manual submission remains available to authenticated users. API compatibility reference: https://developer.chrome.com/docs/ai/webmcp/updates.
 
 Basic verification: API/web/tools type checks, targeted lint, 14 unit tests and 3 isolated MongoDB replica-set API integration tests passed. Tests cover approved/denied/missing consent, account change, cancellation, duplicate executions, legacy cleanup, strict inputs, literal search, simulated telemetry, private dossier protection, authentication and duplicate private draft persistence. The temporary replica set and database were cleaned up. End-to-end authenticated native consent on a compatible browser and full Playwright regression remain for final QA.
+
+## Task 10 — Custom MCP Server & Developer Audit Tools
+
+| Requirement | Implementation |
+|---|---|
+| MCP v2, strict schemas and transports | packages/mcp-audit/src/server.ts, schemas.ts, index.ts, http.ts |
+| AST and regex secret scanning | tools/scan-env-secrets.ts, security/filesystem.ts |
+| Local WCAG audit | tools/audit-wcag-route.ts |
+| Unified diff and one-time approval | tools/propose-a11y-patch.ts, security/approval.ts |
+| Isolated fixtures and tests | tests/unit/mcp-security.test.ts, tests/integration/mcp-server.test.ts, tests/fixtures/mcp-audit/accessibility.html |
+
+Basic verification: MCP production build, targeted ESLint, 10 new unit tests and 8 new integration checks passed across focused runs. The real stdio client discovered tools, returned structured scan findings, rejected invalid input and remained usable. Chromium and axe detected button-name, label and image-alt in the isolated fixture; a failed route closed its browser. HTTP initialization, origin rejection and missing authorization were exercised on loopback. Stale proposals, symlinks, secret diff suppression and one-time approvals were tested in temporary directories.
+
+External approval uses the trusted host's ~/.s3t-mcp-approvals directory and a matching digest. Production OS-level isolation is still required before enabling writes. Filesystem safeguards reduce path and content races, but cannot guarantee safety against a hostile process with concurrent filesystem access. Final manual MCP Inspector, actual application route audits, Lighthouse, full WCAG review and whole-project regression remain for final QA. No screenshots were taken.

@@ -88,9 +88,9 @@
 
 ## 10. Custom MCP Server & Three Developer Tools — Homework 2 & 5
 
-- [ ] Implement the assignment-specified Custom MCP Server v2 using @modelcontextprotocol/server, Zod v4, and verified registerTool APIs. Implement scan_env_secrets for read-only AST and regex scanning, audit_wcag_route for Playwright accessibility inspection, and propose_a11y_patch for generating and applying explicitly approved accessibility patches. Define inputSchema, outputSchema, structuredContent, error contracts, permission annotations, and filesystem boundaries. Use stdio transport with diagnostic logs restricted to stderr and secure Streamable HTTP support where required.
-- [ ] Verify valid JSON-RPC communication, structured tool results, malformed input rejection, recoverable isError responses, secret redaction, accessibility defect detection, filesystem scope restrictions, browser cleanup, Origin validation, and prevention of unauthorized file modifications. Use isolated fixtures for intentional defect-detection tests.
-- [ ] Commit: `feat: implement custom mcp server and developer audit tools`
+- [x] Implement the assignment-specified Custom MCP Server v2 using @modelcontextprotocol/server, Zod v4, and verified registerTool APIs. Implement scan_env_secrets for read-only AST and regex scanning, audit_wcag_route for Playwright accessibility inspection, and propose_a11y_patch for generating and applying explicitly approved accessibility patches. Define inputSchema, outputSchema, structuredContent, error contracts, permission annotations, and filesystem boundaries. Use stdio transport with diagnostic logs restricted to stderr and secure Streamable HTTP support where required.
+- [x] Verify valid JSON-RPC communication, structured tool results, malformed input rejection, recoverable isError responses, secret redaction, accessibility defect detection, filesystem scope restrictions, browser cleanup, Origin validation, and prevention of unauthorized file modifications. Use isolated fixtures for intentional defect-detection tests.
+- [x] Commit: `feat: implement custom mcp server and developer audit tools`
 
 ## 11. Bounded QA Agent & Human Approval — Homework 2 & 5
 

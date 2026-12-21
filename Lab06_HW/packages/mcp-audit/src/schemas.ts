@@ -27,7 +27,7 @@ export const auditInputSchema = z.strictObject({
   route: z.string()
     .min(1)
     .max(300)
-    .regex(/^\/(?!\/)(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]*(?:\.html)?$/),
+    .regex(/^\/(?!\/)(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]*(?:\.html)?$/),
 
   viewport: z.enum([
     "mobile",

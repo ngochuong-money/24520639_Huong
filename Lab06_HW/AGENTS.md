@@ -88,3 +88,11 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Separate migration and runtime database credentials.
 - Never expose private credentials to the frontend.
 - Use dedicated databases for integration tests.
+
+## Task 10 — Custom MCP Server
+
+- SDK v2: @modelcontextprotocol/server 2.6.0, @modelcontextprotocol/node 2.1.3, @modelcontextprotocol/client 2.6.0, Zod v4.
+- Build with `npm.cmd run build -w @s3t/mcp-audit`; stdio with `npm.cmd run start -w @s3t/mcp-audit`; HTTP with `npm.cmd run start:http -w @s3t/mcp-audit`.
+- Tool inputs are untrusted. Scan only permitted source directories; audit only configured localhost origin with isolated Chromium. Never log credentials or JSON-RPC diagnostics to stdout.
+- Writes default to disabled; only frontend source patches can be applied with the matching one-time trusted-host approval. HTTP is read-only. Keep approval files outside agent-accessible directories and enforce OS permissions or trusted host mediation.
+- Treat concurrent external filesystem changes as a trust-boundary issue; the server validates file identity, paths, content hashes and serialized application within a process. Do not grant agents unrestricted shell access.

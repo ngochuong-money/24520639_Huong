@@ -17,15 +17,15 @@ import os from "node:os";
 
 import {
   scanSource,
-} from "../../packages/mcp-audit/src/tools/scan-env-secrets";
+} from "../../packages/mcp-audit/src/tools/scan-env-secrets.js";
 
 import {
   resolveSafeFile,
-} from "../../packages/mcp-audit/src/security/filesystem";
+} from "../../packages/mcp-audit/src/security/filesystem.js";
 
 import {
   createPatchService,
-} from "../../packages/mcp-audit/src/tools/propose-a11y-patch";
+} from "../../packages/mcp-audit/src/tools/propose-a11y-patch.js";
 
 describe("Secret scanner", () => {
   it("detects hardcoded credentials", () => {
@@ -204,4 +204,38 @@ describe("Patch approval", () => {
       });
     }
   });
+});
+
+it("rejects stale proposals and directory junctions", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "s3t-mcp-stale-"));
+  try {
+    const directory = path.join(root, "apps/web/src");
+    const approvals = path.join(root, "approvals");
+    await mkdir(directory, { recursive: true });
+    await mkdir(approvals);
+    const file = path.join(directory, "Fixture.tsx");
+    await writeFile(file, "<button />");
+    const service = createPatchService(root, approvals, true);
+    const proposal = await service.propose({ file: "apps/web/src/Fixture.tsx", original: "<button />", replacement: '<button aria-label="Close" />' });
+    await writeFile(file, "<button>Changed</button>");
+    await writeFile(path.join(approvals, `${proposal.proposalId}.approved`), proposal.approvalDigest);
+    await expect(service.apply(proposal.proposalId)).rejects.toMatchObject({code:"STALE_PROPOSAL"});
+    const { symlink } = await import("node:fs/promises");
+    await symlink(approvals, path.join(directory, "link"), "junction");
+    await expect(resolveSafeFile(root, "apps/web/src/link/Fixture.tsx")).rejects.toMatchObject({code:"SYMLINK_DENIED"});
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+
+it("does not disclose a credential in a patch diff", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "s3t-mcp-redaction-"));
+  try {
+    const directory = path.join(root, "apps/web/src");
+    await mkdir(directory, {recursive:true});
+    await writeFile(path.join(directory, "Fixture.tsx"), 'const privateKey = "synthetic-credential";\n<button />');
+    const service = createPatchService(root, path.join(root, "approvals"), false);
+    await expect(service.propose({file:"apps/web/src/Fixture.tsx", original:"<button />", replacement:'<button aria-label="Close" />'})).rejects.toMatchObject({code:"UNSAFE_PATCH"});
+  } finally { await rm(root, {recursive:true, force:true}); }
 });
