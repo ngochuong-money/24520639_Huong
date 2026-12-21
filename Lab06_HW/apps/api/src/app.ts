@@ -31,6 +31,8 @@ import { createCivicRouter } from './routes/civic.routes.js';
 
 import { createFootballRouter } from './routes/football.routes.js';
 
+import { createAppealRouter } from './routes/appeal.routes.js';
+
 interface AppOptions {
   clientOrigin: string;
 
@@ -176,6 +178,8 @@ export function createApp(options: AppOptions) {
       response.status(503).json({ success: false, error: { code: 'FOOTBALL_UNAVAILABLE', message: 'Football services are not configured' } });
     });
   }
+
+  if (options.auth) app.use('/api/v2', createAppealRouter(options.auth));
 
   app.use(notFound);
 

@@ -2,6 +2,7 @@ import type {
   ErrorRequestHandler,
 } from 'express';
 import { z } from 'zod';
+import { IdempotencyConflictError } from '../services/idempotency.service.js';
 
 const bodyErrorSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('entity.parse.failed'), status: z.literal(400) }),
@@ -16,6 +17,11 @@ export const errorHandler: ErrorRequestHandler = (
 ): void => {
   if (response.headersSent) {
     next(error);
+    return;
+  }
+
+  if (error instanceof IdempotencyConflictError) {
+    response.status(409).json({ success: false, error: { code: 'IDEMPOTENCY_CONFLICT', message: error.message } });
     return;
   }
 

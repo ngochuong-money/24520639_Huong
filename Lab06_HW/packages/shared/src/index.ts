@@ -7,3 +7,4 @@ export * from './schemas/civic.schema.js';
 export * from './schemas/football.schema.js';
 export * from './football/streak.js';
 export * from './schemas/idempotency.schema.js';
+export * from './schemas/appeal.schema.js';

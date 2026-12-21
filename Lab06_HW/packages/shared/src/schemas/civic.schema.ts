@@ -58,3 +58,5 @@ export type CreateDossier = z.infer<typeof createDossierSchema>;
 export type DossierDto = z.infer<typeof dossierSchema>;
 export type ReelDto = z.infer<typeof reelSchema>;
 export type PetitionDto = z.infer<typeof petitionSchema>;
+
+export const demoRecoilSignal = [0.2, 0.4, 0.3, 0.7, 0.5, 0.2] as const;

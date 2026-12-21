@@ -1,4 +1,6 @@
 import { Router, type RequestHandler } from "express";
+import { z } from 'zod';
+import { demoRecoilSignal } from '@s3t/shared';
 import type Pusher from "pusher";
 
 import {
@@ -84,6 +86,41 @@ export function createCivicRouter(
   router.use(['/reels', '/dossiers', '/petition'], (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
     next();
+  });
+
+  router.get('/evidence/search', async (req, res) => {
+    const input = z.object({
+      query: z.string().trim().min(1).max(100),
+      limit: z.coerce.number().int().min(1).max(20),
+    }).safeParse(req.query);
+    if (!input.success) {
+      res.status(400).json({ message: 'Invalid search parameters' });
+      return;
+    }
+    const literal = input.data.query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const reels = await Reel.find({
+      mediaKey: { $in: reelMediaKeySchema.options },
+      title: { $regex: literal, $options: 'i' },
+    }).sort({ createdAt: -1 }).limit(input.data.limit).lean();
+    res.json(reels.map(reel => ({ id: String(reel._id), title: reel.title, verificationStatus: 'UNVERIFIED' })));
+  });
+
+  router.get('/reels/:id/telemetry', async (req, res) => {
+    const id = postIdSchema.safeParse(req.params.id);
+    if (!id.success) {
+      res.status(400).json({ message: 'Invalid reel ID' });
+      return;
+    }
+    const reel = await Reel.findOne({ _id: id.data, mediaKey: { $in: reelMediaKeySchema.options } }).lean();
+    if (!reel) {
+      res.status(404).json({ message: 'Public reel not found' });
+      return;
+    }
+    res.json({
+      reelId: id.data,
+      source: 'SIMULATED',
+      samples: demoRecoilSignal.map((recoil, index) => ({ time: index / 2, recoil })),
+    });
   });
 
   // Reels

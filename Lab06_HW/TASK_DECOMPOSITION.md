@@ -82,9 +82,9 @@
 
 ## 9. Browser WebMCP & User Consent — Capstone Dual-Agent System
 
-- [ ] Integrate compatible Lab 5 browser-native WebMCP tools for evidence search, telemetry queries, timeline comparisons, and supported user-guided actions. Define strict input and output schemas, read-only permissions, and explicit requestUserInteraction consent gates for mutating operations. Reuse existing authenticated application services and provide structured discovery through public/llms.txt. Include feature detection and registration cleanup.
-- [ ] Verify read-only tool results, malformed input rejection, authentication boundaries, approved actions, denied or failed consent, duplicate-execution prevention, prompt-injection resistance, registration cleanup, and normal website operation when WebMCP is unsupported.
-- [ ] Commit: `feat: integrate browser webmcp tools and consent-based actions`
+- [x] Integrate compatible Lab 5 browser-native WebMCP tools for evidence search, telemetry queries, timeline comparisons, and supported user-guided actions. Define strict input and output schemas, read-only permissions, and explicit requestUserInteraction consent gates for mutating operations. Reuse existing authenticated application services and provide structured discovery through public/llms.txt. Include feature detection and registration cleanup.
+- [x] Verify read-only tool results, malformed input rejection, authentication boundaries, approved actions, denied or failed consent, duplicate-execution prevention, prompt-injection resistance, registration cleanup, and normal website operation when WebMCP is unsupported.
+- [x] Commit: `feat: integrate browser webmcp tools and consent-based actions`
 
 ## 10. Custom MCP Server & Three Developer Tools — Homework 2 & 5
 

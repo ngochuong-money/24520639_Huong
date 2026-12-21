@@ -11,6 +11,7 @@ import AuthProvider from
 
 import App from './App';
 import OfflineProvider from './features/offline/OfflineProvider';
+import WebMCPProvider from './features/webmcp/WebMCPProvider';
 
 import './styles/global.css';
 
@@ -28,7 +29,7 @@ createRoot(rootElement).render(
     <BrowserRouter>
       <UIProvider>
         <AuthProvider>
-          <OfflineProvider><App /></OfflineProvider>
+          <WebMCPProvider><OfflineProvider><App /></OfflineProvider></WebMCPProvider>
         </AuthProvider>
       </UIProvider>
     </BrowserRouter>

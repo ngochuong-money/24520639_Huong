@@ -89,3 +89,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: browser bundler import resolution differs from NodeNext test resolution.
 - Correction: use the .js extension for the offline.types import.
 - Verification: web and tools type checks passed after the correction.
+
+## Task 9 strict tool output inference
+
+- Original request: implement read-only tools with strict input/output schemas.
+- Faulty output: async evidence search and timeline handlers returned untrustedContent: true with its type widened to boolean.
+- Observed failure: TS2322 in webmcp.readonly.ts due to required literal true.
+- Root cause: TypeScript widened the literal property in the inferred async return value.
+- Correction: preserve the literal type with as const while retaining the strict Zod output contract.
+- Verification: web and tools type checks and the WebMCP unit tests passed after correction.

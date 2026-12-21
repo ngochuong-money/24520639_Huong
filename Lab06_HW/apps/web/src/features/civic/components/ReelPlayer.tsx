@@ -1,10 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { ReelDto } from "@s3t/shared";
+import { demoRecoilSignal as demoSignal, type ReelDto } from "@s3t/shared";
 import styles from "../Civic.module.css";
 
-const demoSignal = [
-  0.2, 0.4, 0.3, 0.7, 0.5, 0.2,
-];
+
 
 export function ReelPlayer({ reel }: { reel: ReelDto }) {
   const videoRef = useRef<HTMLVideoElement>(null);

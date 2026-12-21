@@ -143,6 +143,7 @@ function FeedWorkspace({
   );
 }
 
+import AppealDraftForm from '../../webmcp/AppealDraftForm';
 import { PetitionCard } from '../../civic/components/PetitionCard';
 
 export default function JusticePage() {
@@ -172,6 +173,7 @@ export default function JusticePage() {
       />
 
       <PetitionCard />
+      {ownerId && <AppealDraftForm key={ownerId} />}
 
       {auth.status === 'loading' ? (
         <LoadingState />

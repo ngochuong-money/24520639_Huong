@@ -221,3 +221,21 @@ Verification date: 2026-12-18. Node 24.21.0, npm 11.19.0.
 Basic verification on 2026-12-21: shared build, API/web and tool type checking, targeted lint, five unit tests and three transactional integration tests passed. The integration tests used a temporary localhost MongoDB replica set and a dedicated random database, confirming twenty concurrent requests executed one increment, mismatched payload was rejected and transaction rollback worked. The instance and its temporary data were cleaned up.
 
 The authenticated browser persistence test uses the Firebase emulator and a controlled feed API. Browser execution, real R2 offline-image uploads, production replica-set configuration, reconnect across browser tabs and Pusher delivery remain for final QA. Offline queue records persist across reload; after a fully offline reload the verified session must recover before account processing resumes. The student's requested progress checkbox records completion of basic checks; provider and browser validation remains pending.
+
+## Task 9 — Browser WebMCP & User Consent
+
+| Requirement | Implementation |
+|---|---|
+| Native API detection and cleanup | apps/web/src/features/webmcp/webmcp.types.ts, useWebMCP.ts, WebMCPProvider.tsx |
+| Strict input/output tool contracts | webmcp.schemas.ts, webmcp.tools.ts |
+| Evidence search, telemetry, timeline and football | webmcp.readonly.ts, webmcp.services.ts, apps/api/src/routes/civic.routes.ts |
+| Explicit approval, cancellation, account binding | webmcp.consent.ts, ConsentDialog.tsx, webmcp.mutations.ts |
+| Private draft and idempotency | apps/api/src/models/appeal.model.ts, routes/appeal.routes.ts, shared appeal.schema.ts |
+| Manual private draft form | apps/web/src/features/webmcp/AppealDraftForm.tsx |
+| Discovery | apps/web/public/llms.txt, robots.txt |
+
+Reused Lab05_HW browser WebMCP feature detection and appeal consent patterns, Task 6 demo telemetry signal and Task 7 football calculations. Timeline describes dossier creation timestamps. Evidence search only returns published catalog reels, and telemetry is labelled SIMULATED.
+
+Native Chromium 160.0.8195.19 with WebMCP features enabled exposed document.modelContext, asynchronous registerTool, getTools, executeTool and an execution AbortSignal. navigator.modelContext, unregisterTool and requestUserInteraction were absent. Four guest read-only tools registered successfully in the actual application and search executed against a controlled API fixture. The mutating tool requires explicit requestUserInteraction and fails closed when it is unavailable. Manual submission remains available to authenticated users. API compatibility reference: https://developer.chrome.com/docs/ai/webmcp/updates.
+
+Basic verification: API/web/tools type checks, targeted lint, 14 unit tests and 3 isolated MongoDB replica-set API integration tests passed. Tests cover approved/denied/missing consent, account change, cancellation, duplicate executions, legacy cleanup, strict inputs, literal search, simulated telemetry, private dossier protection, authentication and duplicate private draft persistence. The temporary replica set and database were cleaned up. End-to-end authenticated native consent on a compatible browser and full Playwright regression remain for final QA.

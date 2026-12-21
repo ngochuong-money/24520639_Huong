@@ -19,6 +19,7 @@
 }
 
 .field select,
+.form input,
 .form textarea {
   width: 100%;
   min-width: 0;

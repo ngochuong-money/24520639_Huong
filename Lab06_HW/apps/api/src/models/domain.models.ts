@@ -253,6 +253,8 @@ import { FootballMatch, FootballStandings } from './football.models.js';
 
 import { IdempotencyRecord } from './idempotency.model.js';
 
+import { Appeal } from './appeal.model.js';
+
 export async function initializeCollections():
   Promise<void> {
   if (mongoose.connection.readyState !== 1) {
@@ -264,6 +266,7 @@ export async function initializeCollections():
     Reel.init(),
     Story.init(),
     IdempotencyRecord.init(),
+    Appeal.init(),
     Dossier.init(),
     Streak.init(),
     MediaAsset.init(),
