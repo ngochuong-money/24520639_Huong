@@ -21,6 +21,9 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.url()
     .default('http://127.0.0.1:5173'),
 
+  CORS_ALLOWED_ORIGINS: z.string().default(""),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
+  HSTS_PRELOAD: z.enum(["true","false"]).default("false"),
   MONGODB_URI: z.string().default(''),
 
   DATABASE_URL: z.string().default(''),

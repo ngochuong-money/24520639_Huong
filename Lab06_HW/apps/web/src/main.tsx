@@ -14,6 +14,8 @@ import OfflineProvider from './features/offline/OfflineProvider';
 import WebMCPProvider from './features/webmcp/WebMCPProvider';
 
 import './styles/global.css';
+import { initializeWebVitals } from './hooks/useWebVitals';
+initializeWebVitals();
 
 const rootElement =
   document.getElementById('root');

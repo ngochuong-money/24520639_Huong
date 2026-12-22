@@ -1,3 +1,4 @@
+import { authenticatedMutationLimiter } from "../middleware/rate-limit.middleware.js";
 import { Router, type RequestHandler } from "express";
 import { z } from 'zod';
 import { demoRecoilSignal } from '@s3t/shared';
@@ -146,7 +147,7 @@ export function createCivicRouter(
 
   router.post(
     "/reels",
-    requireAuth,
+    requireAuth, authenticatedMutationLimiter,
     requireRoles("MODERATOR", "ADMIN"),
     async (req, res) => {
       const input = createReelSchema.safeParse(req.body);
@@ -215,7 +216,7 @@ export function createCivicRouter(
     },
   );
 
-  router.post("/dossiers", requireAuth, async (req, res) => {
+  router.post("/dossiers", requireAuth, authenticatedMutationLimiter, async (req, res) => {
     const input = createDossierSchema.safeParse(req.body);
 
     if (!input.success) {
@@ -256,7 +257,7 @@ export function createCivicRouter(
     res.json(await getPetition(req.authUser?.id));
   });
 
-  router.post("/petition/sign", requireAuth, async (req, res) => {
+  router.post("/petition/sign", requireAuth, authenticatedMutationLimiter, async (req, res) => {
     const userId = getAuthenticatedUser(req).id;
 
     res.json(await signPetition(userId, pusher));

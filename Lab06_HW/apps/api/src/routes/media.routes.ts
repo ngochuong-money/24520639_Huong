@@ -6,10 +6,11 @@ import type {
 
 import multer from 'multer';
 
-import { rateLimit } from 'express-rate-limit';
+import { mediaSigningLimiter, avatarLimiter, authenticatedMutationLimiter } from '../middleware/rate-limit.middleware.js';
 
 import {
   MAX_IMAGE_BYTES,
+  imageTypeSchema,
   signMediaSchema,
   completeMediaSchema,
   userIdSchema,
@@ -29,7 +30,7 @@ import type {
 } from '../services/media.service.js';
 
 import {
-  MediaError,
+  MediaError, validateImageSignature,
 } from '../services/media-security.js';
 
 export function createMediaRouter(
@@ -42,25 +43,24 @@ export function createMediaRouter(
     storage: multer.memoryStorage(),
 
     limits: {
+      // Multer rejects at the parser limit; the route checks the inclusive 5 MiB boundary.
       fileSize: MAX_IMAGE_BYTES + 1,
       files: 1,
       fields: 0,
       parts: 2,
+      fieldNameSize: 100,
+    },
+    fileFilter(_request, file, callback) {
+      if (!imageTypeSchema.safeParse(file.mimetype).success) {
+        callback(new MediaError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Unsupported image type'));
+        return;
+      }
+      callback(null, true);
     },
   });
+  router.use(authenticate(auth));
 
-  router.use(
-    rateLimit({
-      windowMs: 60_000,
-      limit: 60,
-      standardHeaders: true,
-      legacyHeaders: false,
-    }),
-
-    authenticate(auth),
-  );
-
-  router.post('/sign', async (request, response) => {
+  router.post('/sign', mediaSigningLimiter, async (request, response) => {
     const input = signMediaSchema.safeParse(
       request.body,
     );
@@ -82,7 +82,7 @@ export function createMediaRouter(
     );
   });
 
-  router.post('/complete', async (request, response) => {
+  router.post('/complete', authenticatedMutationLimiter, async (request, response) => {
     const input = completeMediaSchema.safeParse(
       request.body,
     );
@@ -110,13 +110,7 @@ export function createMediaRouter(
   router.post(
     '/avatar',
 
-    rateLimit({
-      windowMs: 60_000,
-      limit: 5,
-      standardHeaders: true,
-      legacyHeaders: false,
-    }),
-
+    avatarLimiter,
     avatarUpload.single('avatar'),
 
     async (request, response) => {
@@ -140,10 +134,12 @@ export function createMediaRouter(
 
       response.set('Cache-Control', 'no-store');
 
+      const contentType = imageTypeSchema.parse(request.file.mimetype);
+      validateImageSignature(request.file.buffer, contentType);
       response.status(201).json(
         await media.avatar(
           user.id,
-          request.file.mimetype,
+          contentType,
           request.file.buffer,
         ),
       );

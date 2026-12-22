@@ -1,3 +1,4 @@
+import { authenticatedMutationLimiter } from "../middleware/rate-limit.middleware.js";
 import { Router } from "express";
 
 import {
@@ -46,7 +47,7 @@ export function createFootballRouter(
 
   router.put(
     "/football/matches/:id",
-    requireAuth,
+    requireAuth, authenticatedMutationLimiter,
     requireEditor,
 
     async (req, res) => {
@@ -78,7 +79,7 @@ export function createFootballRouter(
 
   router.put(
     "/football/standings",
-    requireAuth,
+    requireAuth, authenticatedMutationLimiter,
     requireEditor,
 
     async (req, res) => {

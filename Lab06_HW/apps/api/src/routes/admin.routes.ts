@@ -1,3 +1,4 @@
+import { authenticatedMutationLimiter } from "../middleware/rate-limit.middleware.js";
 import { Router } from 'express';
 
 import {
@@ -38,7 +39,7 @@ export function createAdminRouter(
   router.post(
     '/users/:id/roles',
 
-    authenticate(dependencies),
+    authenticate(dependencies), authenticatedMutationLimiter,
 
     requireRoles('ADMIN'),
 

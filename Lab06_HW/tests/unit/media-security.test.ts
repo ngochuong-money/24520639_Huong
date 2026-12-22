@@ -13,6 +13,7 @@ import {
   issueTicket,
   verifyTicket,
   detectImageType,
+  validateImageSignature,
   validateStorageMetadata,
 } from '../../apps/api/src/services/media-security.js';
 
@@ -124,5 +125,79 @@ describe('Media security', () => {
         input,
       ),
     ).toThrow();
+  });
+});
+
+describe("Actual media signatures", () => {
+  const jpeg = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0,
+  ]);
+
+  const png = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47,
+    0x0d, 0x0a, 0x1a, 0x0a,
+  ]);
+
+  const webp = Buffer.from([
+    0x52, 0x49, 0x46, 0x46,
+    0x10, 0x00, 0x00, 0x00,
+    0x57, 0x45, 0x42, 0x50,
+  ]);
+
+  it("detects JPEG signature", () => {
+    expect(
+      detectImageType(jpeg),
+    ).toBe("image/jpeg");
+  });
+
+  it("detects PNG signature", () => {
+    expect(
+      detectImageType(png),
+    ).toBe("image/png");
+  });
+
+  it("detects WebP signature", () => {
+    expect(
+      detectImageType(webp),
+    ).toBe("image/webp");
+  });
+
+  it("rejects spoofed MIME type", () => {
+    expect(() =>
+      validateImageSignature(
+        jpeg,
+        "image/png",
+      ),
+    ).toThrow();
+  });
+
+  it("rejects arbitrary text files", () => {
+    expect(
+      detectImageType(
+        Buffer.from("synthetic text fixture"),
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects incomplete signatures", () => {
+    expect(
+      detectImageType(
+        Buffer.from([0x89, 0x50]),
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects RIFF without WEBP identifier", () => {
+    expect(
+      detectImageType(
+        Buffer.from("RIFF0000WAVE"),
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects empty files", () => {
+    expect(
+      detectImageType(Buffer.alloc(0)),
+    ).toBeNull();
   });
 });

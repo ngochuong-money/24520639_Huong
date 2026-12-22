@@ -18,29 +18,17 @@ const routes = [
 ];
 
 for (const route of routes) {
-  test(`passes accessibility checks on ${route}`, async ({
-    page,
-  }) => {
-    await page.goto(route);
-
-    await expect(
-      page.getByRole('main'),
-    ).toBeVisible();
-
-    const results = await new AxeBuilder({
-      page,
-    })
-      .withTags([
-        'wcag2a',
-        'wcag2aa',
-        'wcag21a',
-        'wcag21aa',
-        'wcag22aa',
-      ])
-      .analyze();
-
-    expect(results.violations).toEqual([]);
-  });
+  for (const theme of ['light', 'dark']) {
+    test(`passes accessibility checks on ${route} - ${theme}`, async ({ page }) => {
+      await page.addInitScript(value => localStorage.setItem('s3t-pulse-theme', value), theme);
+      await page.goto(route);
+      await expect(page.getByRole('main')).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
 }
 
 test('passes accessibility checks in light theme', async ({
@@ -113,6 +101,8 @@ test('provides visible keyboard focus', async ({
   expect(outline.width).toBeGreaterThanOrEqual(2);
 
   expect(outline.style).not.toBe('none');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main-content')).toBeFocused();
 });
 
 test('respects reduced-motion preferences', async ({

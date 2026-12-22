@@ -11,7 +11,7 @@ import type Pusher from 'pusher';
 
 import { z } from 'zod';
 
-import { rateLimit } from 'express-rate-limit';
+import { authenticatedMutationLimiter as mutationLimit } from '../middleware/rate-limit.middleware.js';
 
 import {
   createPostSchema,
@@ -76,13 +76,6 @@ export function createFeedRouter(
       : next();
   };
 
-  const mutationLimit = rateLimit({
-    windowMs: 60_000,
-    limit: 100,
-    standardHeaders: true,
-    legacyHeaders: false,
-  });
-
   router.get(
     '/posts',
     optionalAuth,
@@ -107,8 +100,7 @@ export function createFeedRouter(
 
   router.post(
     '/posts',
-    mutationLimit,
-    verify,
+    verify, mutationLimit,
 
     async (request, response) => {
       const input = createPostSchema.parse(
@@ -125,8 +117,7 @@ export function createFeedRouter(
 
   router.post(
     '/stories',
-    mutationLimit,
-    verify,
+    verify, mutationLimit,
 
     async (request, response) => {
       const input = createStorySchema.parse(
@@ -141,7 +132,7 @@ export function createFeedRouter(
     },
   );
 
-  router.put('/posts/:id/like', mutationLimit, verify, async (request, response) => {
+  router.put('/posts/:id/like', verify, mutationLimit, async (request, response) => {
     const id = postIdSchema.parse(request.params.id);
     const input = setLikeSchema.parse(request.body);
     const user = getAuthenticatedUser(request);
@@ -163,8 +154,7 @@ export function createFeedRouter(
 
   router.post(
     '/posts/:id/reactions',
-    mutationLimit,
-    verify,
+    verify, mutationLimit,
 
     async (request, response) => {
       const id = postIdSchema.parse(
@@ -264,8 +254,7 @@ export function createFeedRouter(
 
   router.post(
     '/realtime/auth',
-    mutationLimit,
-    verify,
+    verify, mutationLimit,
 
     (request, response) => {
       if (!pusher) {

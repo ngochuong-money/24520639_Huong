@@ -162,6 +162,12 @@ async function startServer(): Promise<void> {
 
     app = createApp({
       clientOrigin: env.CLIENT_ORIGIN,
+      production: env.NODE_ENV === "production",
+      allowedOrigins: env.CORS_ALLOWED_ORIGINS
+        ? env.CORS_ALLOWED_ORIGINS.split(",").map(value => value.trim()).filter(Boolean)
+        : [env.CLIENT_ORIGIN],
+      trustProxyHops: env.TRUST_PROXY_HOPS,
+      hstsPreload: env.HSTS_PRELOAD === "true",
 
       auth: {
         verifyToken:
@@ -179,6 +185,12 @@ async function startServer(): Promise<void> {
 
     app = createApp({
       clientOrigin: env.CLIENT_ORIGIN,
+      production: env.NODE_ENV === "production",
+      allowedOrigins: env.CORS_ALLOWED_ORIGINS
+        ? env.CORS_ALLOWED_ORIGINS.split(",").map(value => value.trim()).filter(Boolean)
+        : [env.CLIENT_ORIGIN],
+      trustProxyHops: env.TRUST_PROXY_HOPS,
+      hstsPreload: env.HSTS_PRELOAD === "true",
     });
   }
 

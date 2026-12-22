@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { rateLimit } from 'express-rate-limit';
+import { authenticatedMutationLimiter } from '../middleware/rate-limit.middleware.js';
 
 import {
   createAppealSchema,
@@ -31,8 +31,7 @@ export function createAppealRouter(
   router.post(
     "/appeals/drafts",
 
-    rateLimit({ windowMs: 60_000, limit: 20 }),
-    authenticate(auth),
+    authenticate(auth), authenticatedMutationLimiter,
 
     async (req, res) => {
       const parsed =

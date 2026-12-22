@@ -1,6 +1,6 @@
 import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
+import { configureSecurity } from './middleware/security.middleware.js';
+import { createGlobalLimiter } from './middleware/rate-limit.middleware.js';
 
 import { healthRouter } from './routes/health.routes.js';
 
@@ -35,6 +35,10 @@ import { createAppealRouter } from './routes/appeal.routes.js';
 
 interface AppOptions {
   clientOrigin: string;
+  production?: boolean;
+  allowedOrigins?: string[];
+  trustProxyHops?: number;
+  hstsPreload?: boolean;
 
   auth?: AuthDependencies;
   media?: MediaService;
@@ -44,37 +48,15 @@ interface AppOptions {
 export function createApp(options: AppOptions) {
   const app = express();
 
-  app.disable('x-powered-by');
-
-  app.use(
-    process.env.NODE_ENV === 'production'
-      ? helmet()
-      : helmet({
-          strictTransportSecurity: false,
-        }),
-  );
-
-  app.use(
-    cors({
-      origin: options.clientOrigin,
-
-      methods: [
-        'GET',
-        'POST',
-        'PUT',
-        'PATCH',
-        'DELETE',
-        'OPTIONS',
-      ],
-
-      allowedHeaders: [
-        'Content-Type',
-        'Authorization',
-      ],
-    }),
-  );
-
+  configureSecurity(app, {
+    production: options.production ?? false,
+    allowedOrigins: options.allowedOrigins ?? [options.clientOrigin],
+    trustProxyHops: options.trustProxyHops ?? 0,
+    hstsPreload: options.hstsPreload ?? false,
+  });
+  app.use(createGlobalLimiter());
   app.use(express.json({
+    strict: true,
     limit: '100kb',
   }));
 

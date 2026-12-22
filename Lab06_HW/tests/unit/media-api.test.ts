@@ -6,6 +6,7 @@ import {
 } from 'vitest';
 
 import request from 'supertest';
+import { randomUUID } from 'node:crypto';
 
 import { createApp } from '../../apps/api/src/app.js';
 
@@ -45,7 +46,7 @@ const auth: AuthDependencies = {
   grantRole: vi.fn(async () => null),
 };
 
-function setup() {
+function setup(testOwner = owner) {
   const media: MediaService = {
     sign: vi.fn(async () => ({
       uploadUrl: 'https://example.test/upload',
@@ -69,7 +70,7 @@ function setup() {
 
   const app = createApp({
     clientOrigin: 'http://127.0.0.1:5173',
-    auth,
+    auth: testOwner === owner ? auth : { ...auth, resolveIdentity: async () => ({id:testOwner,email:null,roles:["USER"]}) },
     media,
   });
 
@@ -147,4 +148,28 @@ describe('Media API', () => {
     expect(response.status).toBe(401);
     expect(media.avatar).not.toHaveBeenCalled();
   });
+});
+
+
+it("rejects spoofed avatar MIME before calling media storage", async () => {
+  const {app,media}=setup(randomUUID());
+  const response=await request(app).post("/api/v2/media/avatar").set("Authorization","Bearer valid-token").attach("avatar",Buffer.from("not an image"),{filename:"fake.png",contentType:"image/png"});
+  expect(response.status).toBe(415);
+  expect(media.avatar).not.toHaveBeenCalled();
+});
+
+it("accepts a real PNG avatar and limits signing per verified user", async () => {
+  const {app,media}=setup(randomUUID());
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/jWQAAAAASUVORK5CYII=","base64");
+  vi.mocked(media.avatar).mockResolvedValueOnce({asset:{id:randomUUID(),contentType:"image/png",size:png.length,kind:"avatar",createdAt:new Date().toISOString()},viewUrl:"https://example.test/avatar.png"});
+  const avatar=await request(app).post("/api/v2/media/avatar").set("Authorization","Bearer valid-token").attach("avatar",png,{filename:"avatar.png",contentType:"image/png"});
+  expect(avatar.status).toBe(201);
+  for(let index=0;index<20;index++){
+    const signed=await request(app).post("/api/v2/media/sign").set("Authorization","Bearer valid-token").send({contentType:"image/png",size:png.length});
+    expect(signed.status).toBe(200);
+  }
+  const blocked=await request(app).post("/api/v2/media/sign").set("Authorization","Bearer valid-token").send({contentType:"image/png",size:png.length});
+  expect(blocked.status).toBe(429);
+  expect(blocked.body.error.code).toBe("RATE_LIMIT_EXCEEDED");
+  expect(media.sign).toHaveBeenCalledTimes(20);
 });

@@ -110,9 +110,9 @@
 
 ## 13. Security, Accessibility & Performance Hardening — Bonus A4
 
-- [ ] Harden Express 5 with strict Content-Security-Policy, production HTTPS/HSTS configuration, X-Content-Type-Options: nosniff, granular CORS allowlists, and appropriate rate limiting. Implement actual magic-byte validation for uploaded media, including JPEG, PNG, and WebP, without routing normal direct-upload payloads through application-server RAM. Secure any required multipart endpoint with the assignment-specified Multer version and verified dependency security. Implement AI token-streaming batching using requestAnimationFrame or React startTransition where applicable. Complete WCAG 2.2 AA hardening, 44×44px touch targets, required contrast ratios, visible focus, keyboard navigation, and accessible dark-theme components.
-- [ ] Verify spoofed MIME rejection, invalid file signatures, unauthorized requests, security headers, CORS restrictions, dependency security, rate limiting, secret isolation, streaming responsiveness, keyboard navigation, contrast, and absence of keyboard traps. Inspect LCP, INP, and CLS using actual browser measurements.
-- [ ] Commit: `feat: harden application security accessibility and runtime performance`
+- [x] Harden Express 5 with strict Content-Security-Policy, production HTTPS/HSTS configuration, X-Content-Type-Options: nosniff, granular CORS allowlists, and appropriate rate limiting. Implement actual magic-byte validation for uploaded media, including JPEG, PNG, and WebP, without routing normal direct-upload payloads through application-server RAM. Secure any required multipart endpoint with the assignment-specified Multer version and verified dependency security. Implement AI token-streaming batching using requestAnimationFrame or React startTransition where applicable. Complete WCAG 2.2 AA hardening, 44×44px touch targets, required contrast ratios, visible focus, keyboard navigation, and accessible dark-theme components.
+- [x] Verify spoofed MIME rejection, invalid file signatures, unauthorized requests, security headers, CORS restrictions, dependency security, rate limiting, secret isolation, streaming responsiveness, keyboard navigation, contrast, and absence of keyboard traps. Inspect LCP, INP, and CLS using actual browser measurements.
+- [x] Commit: `feat: harden application security accessibility and runtime performance`
 
 ## 14. Automated CI/CD & Sentry Observability — Homework 3 & 6
 

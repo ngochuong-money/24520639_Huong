@@ -36,7 +36,7 @@ import {
   MediaError,
   issueTicket,
   verifyTicket,
-  detectImageType,
+  validateImageSignature,
   validateStorageMetadata,
 } from './media-security.js';
 
@@ -286,22 +286,15 @@ export function createMediaService(
         }
 
         throw new MediaError(
-          422,
-          'INVALID_MEDIA',
-          'Unable to validate image signature',
+          415, 'INVALID_MEDIA', 'Unable to validate image signature',
         );
       }
 
       const bytes =
         await prefix.Body.transformToByteArray();
 
-      if (detectImageType(bytes) !== payload.contentType) {
-        throw new MediaError(
-          415,
-          'INVALID_SIGNATURE',
-          'Image signature does not match MIME type',
-        );
-      }
+      if (bytes.length !== 12) throw new MediaError(415, "INVALID_MEDIA", "Unable to validate image signature");
+      validateImageSignature(bytes, payload.contentType);
 
       await client.send(
         new CopyObjectCommand({
@@ -346,13 +339,7 @@ export function createMediaService(
         );
       }
 
-      if (detectImageType(buffer) !== contentType) {
-        throw new MediaError(
-          415,
-          'INVALID_SIGNATURE',
-          'Invalid avatar file signature',
-        );
-      }
+      validateImageSignature(buffer, parsed.data.contentType);
 
       const id = randomUUID();
 

@@ -283,3 +283,20 @@ Gemini live execution requires QA_MODEL and GOOGLE_GENERATIVE_AI_API_KEY in the 
 Basic verification: 10 new unit tests passed across focused runs. Actual stateless HTTP integration passed with denied missing/invalid origins, bad bearer, invalid protocol, denied patch call, read-only discovery and structured scan results. Chromium fixture collection produced seven successful route observations, detected button-name violations and generated real CDP trace files. Markdown generation without Gemini credentials produced measured findings and explicitly reported the unavailable AI review. SDK @google/genai 3.12.0 and MCP Node 2.1.3 compiled against installed declarations; targeted lint and MCP production build passed.
 
 The actual GitHub Actions workflows reside in the repository root because nested lab workflows are not executed by GitHub. Preview uses the real test-mode API without production providers; authenticated or persistent data workflows remain unavailable. The reviewer uses a validated base comparison and bounded artifacts with current PR SHA checks. Live Gemini, native remote MCP through authorized HTTPS ingress, actual GitHub review publication, environment/branch-protection configuration, and full provider-backed preview regression must be verified after deployment and during final QA. No screenshots were taken.
+
+## Task 13 — Security, Accessibility & Performance Hardening
+
+| Requirement | Implementation |
+|---|---|
+| Strict API security headers and production configuration | apps/api/src/middleware/security.middleware.ts, config/env.ts, app.ts, server.ts |
+| Global and authenticated rate limits | middleware/rate-limit.middleware.ts, protected routes |
+| Media magic bytes and multipart validation | services/media-security.ts, media.service.ts, routes/media.routes.ts |
+| Static frontend security policy | apps/web/public/_headers |
+| WCAG styles and dark/light checks | styles/global.css, Navigation.module.css, tests/e2e/accessibility.spec.ts |
+| Streaming batching and Web Vitals | hooks/useBatchedStream.ts, hooks/useWebVitals.ts, main.tsx, tests/e2e/performance.spec.ts |
+
+Basic verification: API and web type checking, targeted ESLint, 29 focused unit/API tests passed. The tests cover real HTTP 429 on the 21st signing request, unauthorized upload, spoofed MIME rejection, valid PNG multipart upload with mocked storage, signature checks and security headers. Chromium accessibility checks on the home route passed in both themes, including keyboard focus and skip link. A real Chromium page lifecycle and theme-button interactions yielded LCP 856 ms, INP 56 ms, CLS 0 in one local development run. These are local observations, not production field metrics.
+
+The existing direct R2 upload reads only a 12-byte ranged object prefix with ETag precondition, and its normal body never passes through Express memory. Multer 2.5.0 is retained and the bounded avatar parser uses an inclusive 5 MiB endpoint validation. The current QA Agent is CLI-only, so the reusable streaming hook is available for a future React text-streaming consumer. Production provider CSP enforcement, authenticated real R2 upload, all responsive and screen-reader checks, Lighthouse and full-project verification remain for final QA as requested.
+
+Dependency audit on 2026-12-23 initially identified 13 affected packages. Restored the existing effect override to 3.22.6 and updated Prisma's transitive mysql2 to 3.27.0 within major version 3. Prisma client generation passed after the updates, and npm ls confirmed both versions. The resulting audit reports 9 affected packages (7 moderate, 2 critical): Firebase CLI-related glob/minimatch dependencies and the MongoDB driver/Mongoose dependency chain. Mongoose 8.24.15 is the latest verified 8.x release and resolves mongodb 6.20.0; npm's proposed remediation requires Mongoose 9, contrary to the assignment's Mongoose 8 requirement. Firebase CLI remediation proposes a major downgrade. No forced audit fix was run. Multer 2.5.0 exists and was not identified in the current audit. The unresolved vulnerabilities must be addressed before declaring production dependency security complete.

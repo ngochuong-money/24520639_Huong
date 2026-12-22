@@ -156,6 +156,14 @@ export function detectImageType(
   return null;
 }
 
+export function validateImageSignature(bytes: Uint8Array, declaredType: ImageType) {
+  const detected = detectImageType(bytes);
+  if (!detected || detected !== declaredType) {
+    throw new MediaError(415, 'INVALID_SIGNATURE', 'Image signature does not match MIME type');
+  }
+  return detected;
+}
+
 export function validateStorageMetadata(
   metadata: {
     ContentLength?: number | undefined;

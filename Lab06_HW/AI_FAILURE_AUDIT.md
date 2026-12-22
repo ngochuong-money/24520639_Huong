@@ -107,3 +107,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: duplicate versions of Playwright Core in the workspace.
 - Correction: use the shared @playwright/test 1.66.0 dependency in the audit workspace.
 - Verification: MCP production build and real Chromium axe fixture tests pass.
+
+## Task 13 headless browser visibility test
+
+- Original request: collect actual LCP, INP and CLS after interaction.
+- Faulty generated test: assumed bringing another headless Chromium page to the front always changes document.visibilityState to hidden.
+- Observed failure: the initial performance test timed out after 5 seconds waiting for visibilityState.
+- Root cause: headless Chromium did not deliver the assumed tab visibility transition.
+- Correction: capture actual Web Vitals events in the Playwright host and navigate away to finalize the page lifecycle.
+- Verification: the corrected performance test passed with observed LCP 856 ms, INP 56 ms and CLS 0.

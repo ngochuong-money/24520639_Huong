@@ -113,3 +113,12 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Preview PR code in the read-only workflow. The privileged reviewer checks out trusted default-branch code, validates bounded JSON from the matching run, and rejects fork or stale PR associations.
 - Use Gemini Interactions API only with trusted server environment credentials. Native remote MCP is optional and restricted to the two audit tools. Never expose credentials or allow arbitrary remote endpoints from artifacts.
 - Compare base and head observations. Report unavailable metrics; no INP estimate from page load. Publish only COMMENT reviews. Maintainers control approval and merge.
+
+## Security, accessibility and runtime performance
+
+- Configure strict JSON API CSP, CORS origin allowlisting, HTTPS and HSTS in production. Enable trusted proxy hops only for the actual reverse proxy topology.
+- Apply the global IP budget and authenticated user budgets after identity validation. Use shared rate-limit storage for multi-instance production deployment.
+- Verify upload metadata, the 12-byte ranged signature and ETag before publishing direct-upload objects. Multer 2.5.0 is limited to authenticated avatar uploads, with the inclusive 5 MiB size check and signature validation.
+- Use the static hosting CSP in report-only mode until the precise deployed API, Firebase, Pusher and R2 origins are verified. Enforce after valid provider traffic is confirmed.
+- Keep 44px touch targets, visible keyboard focus, light/dark color contrast, native dialog focus restoration and reduced motion.
+- Initialize Web Vitals once and report measured LCP, INP and CLS. Keep streaming batching reusable for future React AI streaming consumers. The current developer QA agents run through CLI.
