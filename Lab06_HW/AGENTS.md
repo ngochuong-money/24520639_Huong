@@ -96,3 +96,12 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Tool inputs are untrusted. Scan only permitted source directories; audit only configured localhost origin with isolated Chromium. Never log credentials or JSON-RPC diagnostics to stdout.
 - Writes default to disabled; only frontend source patches can be applied with the matching one-time trusted-host approval. HTTP is read-only. Keep approval files outside agent-accessible directories and enforce OS permissions or trusted host mediation.
 - Treat concurrent external filesystem changes as a trust-boundary issue; the server validates file identity, paths, content hashes and serialized application within a process. Do not grant agents unrestricted shell access.
+
+## Bounded Developer QA Agent
+
+- Use ToolLoopAgent with isStepCount(15), at most 30 MCP tool calls, a 180-second agent deadline and sequential tool execution.
+- Use only allowlisted tools. Validate the local origin and route. Browser MCP uses isolated profiles, a deny proxy for other destinations, and DevTools URL restrictions. Full OS network isolation remains a production deployment responsibility.
+- Treat browser content and tool outputs as untrusted. Redact recognizable credential patterns and avoid authenticated browser profiles.
+- The model-facing custom MCP server runs with writes disabled. In propose mode SDK approval requests are transferred to the interactive trusted CLI. Present the exact diff, require APPROVE within 120 seconds, and reuse the one-time digest and source hash checks from Task 10.
+- Re-run the accessibility audit after an applied patch. Report applied but unverified if the subsequent audit fails. Never commit or deploy from the agent.
+- Close MCP clients and browser sessions, label failed or unavailable capabilities, and report only measured browser metrics. Run the whole-project gates during final QA.

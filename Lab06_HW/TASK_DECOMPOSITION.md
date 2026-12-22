@@ -94,9 +94,9 @@
 
 ## 11. Bounded QA Agent & Human Approval — Homework 2 & 5
 
-- [ ] Implement ToolLoopAgent using verified SDK APIs with stopWhen: isStepCount(15), explicit tool permissions, bounded resource usage, and mandatory human approval for propose_a11y_patch or equivalent mutating operations. Integrate Playwright MCP and Chrome DevTools MCP for authorized browser QA, accessibility inspection, Console and network checks, and performance analysis. Provide a practical developer-facing QA workflow with audit findings, proposed unified diffs, approval controls, and verification results. Update AGENTS.md with operational and security boundaries.
-- [ ] Verify the 15-step execution limit, tool failure handling, approved patch execution, denied or expired approval, zero unauthorized mutations, duplicate-execution prevention, prompt-injection resistance, and actual browser QA results. Report unavailable MCP capabilities explicitly.
-- [ ] Commit: `feat: implement bounded qa agent with human approval and browser verification`
+- [x] Implement ToolLoopAgent using verified SDK APIs with stopWhen: isStepCount(15), explicit tool permissions, bounded resource usage, and mandatory human approval for propose_a11y_patch or equivalent mutating operations. Integrate Playwright MCP and Chrome DevTools MCP for authorized browser QA, accessibility inspection, Console and network checks, and performance analysis. Provide a practical developer-facing QA workflow with audit findings, proposed unified diffs, approval controls, and verification results. Update AGENTS.md with operational and security boundaries.
+- [x] Verify the 15-step execution limit, tool failure handling, approved patch execution, denied or expired approval, zero unauthorized mutations, duplicate-execution prevention, prompt-injection resistance, and actual browser QA results. Report unavailable MCP capabilities explicitly.
+- [x] Commit: `feat: implement bounded qa agent with human approval and browser verification`
 
 ## 12. Remote MCP & Automated GitHub PR Reviewer — Bonus A3
 

@@ -23,7 +23,8 @@
     "db:local": "node scripts/local-postgres.mjs",
     "db:setup-local": "node scripts/configure-local-db.mjs",
     "test:auth": "playwright test --config playwright.auth.config.ts",
-    "verify:task3": "npm run verify && npm run test:integration && npm run test:auth"
+    "verify:task3": "npm run verify && npm run test:integration && npm run test:auth",
+    "qa": "tsx packages/mcp-audit/src/agent/cli.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -253,3 +253,18 @@ Basic verification: API/web/tools type checks, targeted lint, 14 unit tests and 
 Basic verification: MCP production build, targeted ESLint, 10 new unit tests and 8 new integration checks passed across focused runs. The real stdio client discovered tools, returned structured scan findings, rejected invalid input and remained usable. Chromium and axe detected button-name, label and image-alt in the isolated fixture; a failed route closed its browser. HTTP initialization, origin rejection and missing authorization were exercised on loopback. Stale proposals, symlinks, secret diff suppression and one-time approvals were tested in temporary directories.
 
 External approval uses the trusted host's ~/.s3t-mcp-approvals directory and a matching digest. Production OS-level isolation is still required before enabling writes. Filesystem safeguards reduce path and content races, but cannot guarantee safety against a hostile process with concurrent filesystem access. Final manual MCP Inspector, actual application route audits, Lighthouse, full WCAG review and whole-project regression remain for final QA. No screenshots were taken.
+
+## Task 11 — Bounded QA Agent & Human Approval
+
+| Requirement | Implementation |
+|---|---|
+| Model step limit, call budget, deadline | packages/mcp-audit/src/agent/qa-agent.ts, qa.schemas.ts, tool-policy.ts |
+| Three MCP connections and local browser restrictions | agent/mcp-clients.ts |
+| Interactive review and post-apply verification | agent/cli.ts, qa-workflow.ts |
+| Contract and regression tests | docs/contracts/qa-agent.md, tests/unit/qa-agent.test.ts, tool-policy.test.ts, tests/integration/qa-workflow.test.ts |
+
+Basic verification on 2026-12-22: MCP build and focused ESLint passed. Thirteen contract and policy tests passed. Three workflow integration tests passed across focused runs, including the actual ToolLoopAgent loop stopping after 15 model calls using the SDK mock model, an SDK approval request pausing before execution, and a temporary source fixture with denied, expired, approved and duplicate patch attempts.
+
+Actual MCP smoke tests on an isolated localhost HTML fixture confirmed custom MCP scan, Playwright navigation, accessibility snapshot, console and network inspection, and Chrome DevTools page discovery, navigation and performance trace. Browser execution required the local Chromium executable and permission to launch it. SDK versions: ai 7.1.17, @ai-sdk/mcp 2.0.121, @playwright/mcp 0.0.88, chrome-devtools-mcp 1.17.0. DevTools v1.17 requires pageId; the QA agent discovers the selected page before tracing.
+
+Gemini live execution requires QA_MODEL and GOOGLE_GENERATIVE_AI_API_KEY in the trusted host environment, which were absent at verification time. All seven actual application routes, Lighthouse, INP interactions, production OS network isolation, and full regression are deferred to final QA as requested. Fixture trace is not evidence of application performance targets. No screenshot evidence was captured.
