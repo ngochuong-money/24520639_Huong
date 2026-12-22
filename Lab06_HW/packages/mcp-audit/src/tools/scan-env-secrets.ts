@@ -179,6 +179,7 @@ export function scanSource(
 export async function scanEnvSecrets(
   root: string,
   scope: Scope,
+  signal?: AbortSignal,
 ) {
   const scopes =
     scope === "all"
@@ -195,6 +196,7 @@ export async function scanEnvSecrets(
   let truncated = false;
 
   async function walk(directory: string) {
+    signal?.throwIfAborted();
     const canonical = await realpath(root);
     let current = canonical;
     for (const segment of directory.split("/")) {
@@ -210,6 +212,7 @@ export async function scanEnvSecrets(
     );
 
     for (const entry of entries) {
+      signal?.throwIfAborted();
       if (
         scannedFiles >= MAX_FILES ||
         findings.length >= MAX_FINDINGS

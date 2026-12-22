@@ -100,9 +100,9 @@
 
 ## 12. Remote MCP & Automated GitHub PR Reviewer — Bonus A3
 
-- [ ] Implement a stateless Streamable HTTP MCP endpoint at POST /mcp with strict Origin allowlisting, MCP protocol-version validation, request validation, authentication, and bounded execution. Integrate Gemini through the verified @google/genai Interactions API using the required tool declaration format. Configure GitHub Actions preview environments, headless Playwright accessibility snapshots, Chrome DevTools performance traces, and automated Markdown PR review findings. Restrict the reviewer to read-only analysis, with narrowly scoped review-comment publishing permissions and mandatory human maintainer approval before merging.
-- [ ] Verify HTTP 403 for invalid or missing required Origins, invalid protocol requests, preview deployment, actual PR review generation, accessibility and performance regression reporting, untrusted fork isolation, production secret protection, branch protection, and absence of autonomous merges or source-code writes.
-- [ ] Commit: `feat: implement secure remote mcp and automated pr reviewer`
+- [x] Implement a stateless Streamable HTTP MCP endpoint at POST /mcp with strict Origin allowlisting, MCP protocol-version validation, request validation, authentication, and bounded execution. Integrate Gemini through the verified @google/genai Interactions API using the required tool declaration format. Configure GitHub Actions preview environments, headless Playwright accessibility snapshots, Chrome DevTools performance traces, and automated Markdown PR review findings. Restrict the reviewer to read-only analysis, with narrowly scoped review-comment publishing permissions and mandatory human maintainer approval before merging.
+- [x] Verify HTTP 403 for invalid or missing required Origins, invalid protocol requests, preview deployment, actual PR review generation, accessibility and performance regression reporting, untrusted fork isolation, production secret protection, branch protection, and absence of autonomous merges or source-code writes.
+- [x] Commit: `feat: implement secure remote mcp and automated pr reviewer`
 
 ---
 

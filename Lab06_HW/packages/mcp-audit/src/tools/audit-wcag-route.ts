@@ -35,7 +35,9 @@ type AuditInput = z.infer<
 export async function auditWcagRoute(
   baseUrl: string,
   input: AuditInput,
+  signal?: AbortSignal,
 ) {
+  signal?.throwIfAborted();
   input = auditInputSchema.parse(input);
   const base = new URL(baseUrl);
 
@@ -69,7 +71,10 @@ export async function auditWcagRoute(
     timeout: 15_000,
   });
 
+  const abort = () => { void browser.close().catch(() => undefined); };
+  signal?.addEventListener("abort", abort, {once:true});
   try {
+    signal?.throwIfAborted();
     const context = await browser.newContext({
       viewport: viewports[input.viewport],
       serviceWorkers: "block",
@@ -162,6 +167,7 @@ export async function auditWcagRoute(
         ),
     };
   } finally {
+    signal?.removeEventListener("abort", abort);
     await browser.close();
   }
 }

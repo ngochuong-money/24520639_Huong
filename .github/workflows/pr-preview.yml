@@ -1,0 +1,95 @@
+name: PR Preview QA
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['Lab06_HW/**', '.github/workflows/pr-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build untrusted preview
+        working-directory: Lab06_HW
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+      - name: Inspect head preview and test API
+        working-directory: Lab06_HW
+        env:
+          NODE_ENV: test
+          MONGODB_URI: ''
+          DATABASE_URL: ''
+          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha }}
+          REVIEW_OUTPUT_DIR: ${{ runner.temp }}/head-evidence
+        run: |
+          node apps/api/dist/server.js >/tmp/qa-api.log 2>&1 &
+          api=$!
+          (cd apps/web && exec node ../../node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort) >/tmp/qa-web.log 2>&1 &
+          web=$!
+          trap 'kill "$api" "$web" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/v2/health >/dev/null && curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          npm run review:collect -w @s3t/mcp-audit
+      - name: Checkout baseline
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Collect comparable baseline
+        continue-on-error: true
+        env:
+          NODE_ENV: test
+          MONGODB_URI: ''
+          DATABASE_URL: ''
+          REVIEW_COMMIT: ${{ github.event.pull_request.base.sha }}
+          REVIEW_OUTPUT_DIR: ${{ runner.temp }}/base-evidence
+        run: |
+          cd baseline/Lab06_HW
+          npm ci
+          npm run build
+          node apps/api/dist/server.js >/tmp/base-api.log 2>&1 &
+          api=$!
+          (cd apps/web && exec node ../../node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort) >/tmp/base-web.log 2>&1 &
+          web=$!
+          trap 'kill "$api" "$web" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/v2/health >/dev/null && curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          cd "$GITHUB_WORKSPACE/Lab06_HW"
+          npm run review:collect -w @s3t/mcp-audit
+          cp "$REVIEW_OUTPUT_DIR/evidence.json" "$RUNNER_TEMP/head-evidence/baseline.json"
+      - name: Upload bounded JSON evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr-qa-evidence
+          path: |
+            ${{ runner.temp }}/head-evidence/evidence.json
+            ${{ runner.temp }}/head-evidence/baseline.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload local performance traces
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr-qa-traces
+          path: ${{ runner.temp }}/head-evidence/*-trace.json
+          retention-days: 3
+          if-no-files-found: warn

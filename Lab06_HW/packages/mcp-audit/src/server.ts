@@ -34,6 +34,8 @@ interface ServerOptions {
   baseUrl: string;
   approvalDirectory: string;
   allowWrites: boolean;
+  remoteReadOnly?: boolean;
+  signal?: AbortSignal;
 }
 
 async function toolResult<
@@ -130,7 +132,7 @@ export function createAuditServer(
 
         () => scanEnvSecrets(
           options.root,
-          input.scope,
+          input.scope, options.signal,
         ),
       ),
   );
@@ -159,11 +161,12 @@ export function createAuditServer(
 
         () => auditWcagRoute(
           options.baseUrl,
-          input,
+          input, options.signal,
         ),
       ),
   );
 
+  if (!options.remoteReadOnly) {
   server.registerTool(
     "propose_a11y_patch",
 
@@ -195,6 +198,7 @@ export function createAuditServer(
               ),
       ),
   );
+  }
 
   return server;
 }

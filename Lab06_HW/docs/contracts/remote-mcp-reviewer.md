@@ -1,0 +1,11 @@
+﻿# Remote MCP and automated PR reviewer
+
+The loopback POST /mcp endpoint requires an allowlisted Origin and Host, a bearer token, JSON-RPC validation, an explicitly supported protocol version, a 32 KiB request limit, rate limiting, and at most two concurrent operations. Remote discovery exposes only scan_env_secrets and audit_wcag_route. Cancellation signals reach the source scanner and Chromium audit; deploy behind an authenticated HTTPS reverse proxy.
+
+Set environment values from packages/mcp-audit/.env.example in the trusted host. Build the workspace before starting start:http. The optional Gemini native remote MCP declaration uses REVIEW_MCP_URL (trusted HTTPS endpoint), REVIEW_MCP_ORIGIN and MCP_HTTP_TOKEN, with the two read-only tools allowlisted. The Interactions SDK function tool retrieves validated browser evidence; model output is advisory.
+
+The active workflows are in the Git repository root .github/workflows. PR Preview QA uses read-only permissions on a GitHub-hosted runner, checks out the exact head and base, runs a local Vite preview plus test-mode API, collects Chromium/axe accessibility observations and CDP traces, and uploads bounded JSON separately from traces. The preview has no provider credentials. Services requiring Firebase, persistent databases or storage remain unavailable in this credential-free preview, and their failures are recorded.
+
+The privileged workflow uses trusted default-branch code, validates the run and current PR identity and SHA, checks archive size, reads only evidence.json and optional baseline.json, validates their schemas, and publishes COMMENT reviews. Fork PRs are excluded from privileged publishing. No artifacts are executed. GitHub Actions references are pinned to commit SHAs. The reviewer compares observed measurements with the base and labels missing metrics. INP remains NOT MEASURED without a real interaction.
+
+To activate after push, configure the pr-review environment to allow the trusted default branch, add GEMINI_API_KEY and GEMINI_REVIEW_MODEL, and configure branch protection requiring a PR, human approval, status checks, resolved conversations, stale approval dismissal and blocked force pushes. The workflow has no code write or merge permission. Actual branch rules and comment publication require verification on GitHub.

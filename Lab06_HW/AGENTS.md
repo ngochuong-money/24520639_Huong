@@ -105,3 +105,11 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - The model-facing custom MCP server runs with writes disabled. In propose mode SDK approval requests are transferred to the interactive trusted CLI. Present the exact diff, require APPROVE within 120 seconds, and reuse the one-time digest and source hash checks from Task 10.
 - Re-run the accessibility audit after an applied patch. Report applied but unverified if the subsequent audit fails. Never commit or deploy from the agent.
 - Close MCP clients and browser sessions, label failed or unavailable capabilities, and report only measured browser metrics. Run the whole-project gates during final QA.
+
+## Remote MCP and automated PR reviewer
+
+- Remote HTTP is read-only, loopback-bound, and requires Origin, Host, bearer authentication, protocol validation and request limits. Use trusted HTTPS ingress for remote deployment.
+- Propagate cancellation to the scanner and Chromium audit. Keep patch registration on the local transport only.
+- Preview PR code in the read-only workflow. The privileged reviewer checks out trusted default-branch code, validates bounded JSON from the matching run, and rejects fork or stale PR associations.
+- Use Gemini Interactions API only with trusted server environment credentials. Native remote MCP is optional and restricted to the two audit tools. Never expose credentials or allow arbitrary remote endpoints from artifacts.
+- Compare base and head observations. Report unavailable metrics; no INP estimate from page load. Publish only COMMENT reviews. Maintainers control approval and merge.

@@ -168,7 +168,8 @@ it("rejects untrusted HTTP origins and credentials", async () => {
     });
     const url = `http://127.0.0.1:${port}/mcp`;
     expect((await fetch(url, {method:"POST", headers:{Origin:"https://example.com", Authorization:`Bearer ${token}`}})).status).toBe(403);
-    expect((await fetch(url, {method:"POST"})).status).toBe(401);
+    expect((await fetch(url, {method:"POST"})).status).toBe(403);
+    expect((await fetch(url, {method:"POST", headers:{Origin:"http://127.0.0.1:5173"}})).status).toBe(401);
     const response = await fetch(url, {method:"POST", headers:{Origin:"http://127.0.0.1:5173", Authorization:`Bearer ${token}`, "Content-Type":"application/json", Accept:"application/json, text/event-stream"}, body:JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"test",version:"1"}}})});
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({jsonrpc:"2.0",id:1,result:{serverInfo:{name:"s3t-pulse-audit"}}});

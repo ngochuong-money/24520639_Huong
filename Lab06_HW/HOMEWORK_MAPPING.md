@@ -268,3 +268,18 @@ Basic verification on 2026-12-22: MCP build and focused ESLint passed. Thirteen 
 Actual MCP smoke tests on an isolated localhost HTML fixture confirmed custom MCP scan, Playwright navigation, accessibility snapshot, console and network inspection, and Chrome DevTools page discovery, navigation and performance trace. Browser execution required the local Chromium executable and permission to launch it. SDK versions: ai 7.1.17, @ai-sdk/mcp 2.0.121, @playwright/mcp 0.0.88, chrome-devtools-mcp 1.17.0. DevTools v1.17 requires pageId; the QA agent discovers the selected page before tracing.
 
 Gemini live execution requires QA_MODEL and GOOGLE_GENERATIVE_AI_API_KEY in the trusted host environment, which were absent at verification time. All seven actual application routes, Lighthouse, INP interactions, production OS network isolation, and full regression are deferred to final QA as requested. Fixture trace is not evidence of application performance targets. No screenshot evidence was captured.
+
+## Task 12 — Remote MCP & Automated GitHub PR Reviewer
+
+| Requirement | Implementation |
+|---|---|
+| Stateless HTTP MCP and strict security policy | packages/mcp-audit/src/http.ts, security/http-policy.ts, server.ts |
+| Request cancellation | tools/audit-wcag-route.ts, tools/scan-env-secrets.ts |
+| Browser and CDP evidence, regression comparisons | reviewer/collect-evidence.ts, review.schemas.ts, compare-evidence.ts |
+| Gemini Interactions and Markdown | reviewer/gemini.ts, review.ts |
+| Isolated preview and trusted publishing | repository-root .github/workflows/pr-preview.yml and pr-review.yml |
+| Tests | tests/unit/remote-mcp.test.ts, tests/integration/remote-mcp-http.test.ts |
+
+Basic verification: 10 new unit tests passed across focused runs. Actual stateless HTTP integration passed with denied missing/invalid origins, bad bearer, invalid protocol, denied patch call, read-only discovery and structured scan results. Chromium fixture collection produced seven successful route observations, detected button-name violations and generated real CDP trace files. Markdown generation without Gemini credentials produced measured findings and explicitly reported the unavailable AI review. SDK @google/genai 3.12.0 and MCP Node 2.1.3 compiled against installed declarations; targeted lint and MCP production build passed.
+
+The actual GitHub Actions workflows reside in the repository root because nested lab workflows are not executed by GitHub. Preview uses the real test-mode API without production providers; authenticated or persistent data workflows remain unavailable. The reviewer uses a validated base comparison and bounded artifacts with current PR SHA checks. Live Gemini, native remote MCP through authorized HTTPS ingress, actual GitHub review publication, environment/branch-protection configuration, and full provider-backed preview regression must be verified after deployment and during final QA. No screenshots were taken.
