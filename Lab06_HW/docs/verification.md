@@ -1,4 +1,4 @@
-﻿# Final verification — S3T Pulse
+# Final verification — S3T Pulse
 
 Verification date: 2026-12-24. Local baseline: Task 14 commit 3f71ab7 plus the Task 15 fixes in this delivery commit. Production frontend, API, remote MCP URL and production SHA are unverified.
 
@@ -35,6 +35,20 @@ Verification date: 2026-12-24. Local baseline: Task 14 commit 3f71ab7 plus the T
 | Developer MCP | Real stdio and HTTP isolation tests, 15-step mock-model execution, human patch review tests, isolated Playwright and DevTools fixture smoke | Live Gemini and authenticated HTTPS ingress |
 | Reviewer and CI | Bounded evidence, strict archive policy, exact-SHA deployment configuration and local intentionally-failing fixture rejection | GitHub run results, review publishing, branch protection and maintainer approval |
 | Observability | Sentry SDK envelope locally sanitized, source-map injection, release metadata and Error Boundary browser fixture | Real Sentry ingestion and dashboard, actual release verification |
+
+## GitHub Actions result
+
+Run 51532694192 (CI Quality Gates, push to main, commit 20f9c5a, 2026-12-24): https://github.com/ngochuong-money/24520639_Huong/actions/runs/51532694192
+
+Passed on GitHub: locked dependency installation, strict TypeScript, ESLint, Vitest unit, production build, Vitest integration, Playwright E2E and authenticated Firebase emulator E2E. Failed: Dependency security (npm audit --audit-level=high). The overall run is therefore red.
+
+## Blocker — Mongoose 8 dependency advisories
+
+- Affected requirement: dependency security gate, CI overall status, production deployment (deploy.yml requires the same gate).
+- Evidence: npm audit reports 2 critical advisories in mongoose and its mongodb driver, plus 7 moderate advisories in Firebase CLI tooling (below the high threshold). CI run 51532694192 fails only at this step.
+- Cause: npm's only proposed fix is Mongoose 9. Homework 1 acceptance criteria require "Express 5 backend with Mongoose 8 Post schema", and Mongoose 8.24.15 is the latest verified 8.x release.
+- Decision: keep Mongoose 8 to satisfy the assignment contract. The audit gate stays enabled and is not weakened, bypassed or forced.
+- Required corrective action: upgrade when a patched Mongoose 8.x release is published or the assignment permits Mongoose 9, then rerun CI.
 
 ## Deployment blockers
 
