@@ -239,8 +239,11 @@ async function startServer(): Promise<void> {
   process.once('SIGTERM', shutdown);
 }
 
-void startServer().catch(async () => {
-  console.error('Failed to start S3T Pulse API');
+void startServer().catch(async (error: unknown) => {
+  console.error(
+    'Failed to start S3T Pulse API:',
+    error instanceof Error ? error.message : 'unknown error',
+  );
 
   try {
     await disconnectServices();

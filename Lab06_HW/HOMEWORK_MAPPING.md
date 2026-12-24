@@ -2,7 +2,7 @@
 
 Status values: VERIFIED (implementation plus actual local evidence), PARTIAL (local evidence exists; live provider or manual verification is still open), BLOCKED (an external dependency prevents completion), NOT VERIFIED, N/A. Live Defense is excluded. Actual results and blockers are in docs/verification.md.
 
-Final local run on 2026-12-24: typecheck, ESLint, 184/184 unit tests, production build and 65/65 Chromium E2E passed. Integration (33/33) and Firebase emulator E2E (8/8) results are recorded in docs/verification.md. No production deployment exists.
+Final local run on 2026-12-24: typecheck, ESLint, 184/184 unit tests, production build and 65/65 Chromium E2E passed. Integration (33/33) and Firebase emulator E2E (8/8) results are recorded in docs/verification.md. Production deployment (manual, 2026-12-24): web https://s3t-pulse-24520639.vercel.app, API https://s3t-pulse-24520639-api.onrender.com/api/v2/health. See README.md for what was verified.
 
 ## Homework requirements
 
@@ -49,7 +49,7 @@ Final local run on 2026-12-24: typecheck, ESLint, 184/184 unit tests, production
 | Zero horizontal overflow | tests/e2e/responsive.spec.ts | VERIFIED |
 | W3C Nu validation | 15 rendered pages, zero errors | VERIFIED (local) |
 | Clean browser console | No page exceptions locally; production console open | PARTIAL |
-| Production deployment | None | BLOCKED |
+| Production deployment | Vercel web + Render API live; /health and /ready 200, CORS and headers checked | VERIFIED (endpoints); browser flows manual |
 | Repository integrity | Gitleaks zero findings; npm audit still fails | PARTIAL |
 | Genuine AI failure documentation | AI_FAILURE_AUDIT.md (13 recorded entries) | VERIFIED |
 

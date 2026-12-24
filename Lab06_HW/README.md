@@ -43,6 +43,20 @@ Verify runs TypeScript, lint, Vitest, production builds, integration, regular Ch
 
 ## Deployment and evidence
 
-The planned production stack is Vercel, Render, MongoDB Atlas, Neon PostgreSQL, Firebase, Cloudinary, Pusher and Sentry. Production frontend, API and authorized remote MCP URLs remain unverified. The CD workflow requires a successful protected CI run, checks exact commit identity, performs migrations under an isolated owner account, and verifies API and frontend releases before reporting success.
+### Live deployment
+
+| Component | URL |
+|---|---|
+| Web app (Vercel) | https://s3t-pulse-24520639.vercel.app |
+| API (Render, Singapore) | https://s3t-pulse-24520639-api.onrender.com/api/v2/health |
+| API readiness | https://s3t-pulse-24520639-api.onrender.com/api/v2/ready |
+
+> The API runs on Render's free plan and sleeps when idle. The first request after a pause can take about 50 seconds.
+
+Production stack: Vercel (web), Render (API and POST /mcp), MongoDB Atlas (database lab06_homework), Neon PostgreSQL (Singapore), Firebase Auth (Email/Password), Cloudinary (signed private image uploads), Pusher Channels (ap1) and Sentry (React). Credentials are configured only in the Render and Vercel environment settings and are not stored in the repository.
+
+Verified on 2026-12-24 from outside the browser: API /health and /ready return 200 with release 1e8172b; the web home page and direct deep links return 200 with the security headers from vercel.json; the built bundle targets the Render API, Firebase and Pusher; the API answers CORS preflight for the Vercel origin. The Prisma migration was applied to Neon, and the API runtime role s3t_runtime passes the start-up privilege check (no CREATEDB/CREATEROLE, insert/select only on the audit log). Browser flows (sign-up, upload, realtime, agents) and Sentry ingestion are checked manually by the student.
+
+This deployment was performed manually from the provider dashboards. The automated CD workflow remains blocked by the enabled npm audit gate (Mongoose 8 advisories). The CD workflow requires a successful protected CI run, checks exact commit identity, performs migrations under an isolated owner account, and verifies API and frontend releases before reporting success.
 
 See [deployment](docs/deployment.md) for provider configuration, [verification](docs/verification.md) for measured results and blockers, and [Homework mapping](HOMEWORK_MAPPING.md) for source and test traceability. The audit gate remains enabled while the assignment-required Mongoose 8 dependency chain has critical advisories. Live Defense is excluded.
