@@ -3,6 +3,8 @@ import { configureSecurity } from './middleware/security.middleware.js';
 import { createGlobalLimiter } from './middleware/rate-limit.middleware.js';
 
 import { healthRouter } from './routes/health.routes.js';
+import { createReadinessRouter } from './routes/readiness.routes.js';
+import type { PrismaClient } from './generated/prisma/client.js';
 
 import { createAuthRouter } from './routes/auth.routes.js';
 
@@ -35,6 +37,8 @@ import { createAppealRouter } from './routes/appeal.routes.js';
 
 interface AppOptions {
   clientOrigin: string;
+  prisma?: PrismaClient;
+  release?: string;
   production?: boolean;
   allowedOrigins?: string[];
   trustProxyHops?: number;
@@ -61,6 +65,7 @@ export function createApp(options: AppOptions) {
   }));
 
   app.use('/api/v2/health', healthRouter);
+  app.use('/api/v2/ready', createReadinessRouter(options.prisma, options.release));
 
   if (options.auth) {
     app.use(

@@ -1,0 +1,104 @@
+name: Production Deployment
+on:
+  workflow_run:
+    workflows: [CI Quality Gates]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: s3t-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.path == '.github/workflows/ci.yml'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    defaults:
+      run:
+        working-directory: Lab06_HW
+    env:
+      EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Check trusted branch and SHA
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install verified locked dependencies
+        run: npm ci
+      - name: Block high and critical dependency advisories
+        run: npm audit --audit-level=high
+      - name: Build frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_PUSHER_KEY: ${{ vars.VITE_PUSHER_KEY }}
+          VITE_PUSHER_CLUSTER: ${{ vars.VITE_PUSHER_CLUSTER }}
+          VITE_R2_MEDIA_ORIGINS: ${{ vars.VITE_R2_MEDIA_ORIGINS }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: production
+          VITE_SENTRY_TRACES_SAMPLE_RATE: '0.1'
+          VITE_SENTRY_RELEASE: ${{ github.event.workflow_run.head_sha }}
+          SENTRY_UPLOAD_SOURCEMAPS: 'true'
+        run: |
+          npm run build -w @s3t/shared
+          npm run build -w @s3t/web
+      - name: Publish private release source maps
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN" && test -n "$SENTRY_ORG" && test -n "$SENTRY_PROJECT"
+          npm exec -w @s3t/web -- sentry-cli sourcemaps inject dist
+          npm exec -w @s3t/web -- sentry-cli sourcemaps upload --release "$EXPECTED_SHA" "$SENTRY_ORG/$SENTRY_PROJECT" dist
+          find apps/web/dist -type f -name '*.map' -delete
+      - name: Recheck current main before migration
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$EXPECTED_SHA"
+      - name: Run production migrations with dedicated owner credentials
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: |
+          test -n "$MIGRATION_DATABASE_URL"
+          npm run db:migrate -w @s3t/api
+      - name: Deploy exact API commit and verify readiness
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+        run: node scripts/deploy-render.mjs
+      - name: Recheck current main before frontend upload
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$EXPECTED_SHA"
+      - name: Deploy exact frontend commit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PROJECT_NAME: ${{ vars.CLOUDFLARE_PROJECT_NAME }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_PROJECT_NAME"
+          npm exec -w @s3t/web -- wrangler pages deploy dist --project-name="$CLOUDFLARE_PROJECT_NAME" --branch=main --commit-hash="$EXPECTED_SHA"
+      - name: Verify current production frontend release and SPA routes
+        env:
+          PRODUCTION_WEB_URL: ${{ vars.PRODUCTION_WEB_URL }}
+        run: node scripts/verify-release.mjs

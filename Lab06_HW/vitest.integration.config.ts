@@ -13,5 +13,7 @@ export default defineConfig({
     hookTimeout: 30000,
 
     fileParallelism: false,
+    clearMocks: true,
+    restoreMocks: true,
   },
 });

@@ -169,6 +169,8 @@ async function startServer(): Promise<void> {
       trustProxyHops: env.TRUST_PROXY_HOPS,
       hstsPreload: env.HSTS_PRELOAD === "true",
 
+      prisma,
+      ...(process.env.RENDER_GIT_COMMIT || process.env.RELEASE_SHA ? { release: process.env.RENDER_GIT_COMMIT || process.env.RELEASE_SHA || "" } : {}),
       auth: {
         verifyToken:
           createTokenVerifier(firebaseAuth),

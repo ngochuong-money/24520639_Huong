@@ -1,3 +1,4 @@
+import './config/sentry';
 import { StrictMode } from 'react';
 
 import { createRoot } from 'react-dom/client';
@@ -10,6 +11,7 @@ import AuthProvider from
   './features/auth/AuthProvider';
 
 import App from './App';
+import AppErrorBoundary from './components/ui/AppErrorBoundary';
 import OfflineProvider from './features/offline/OfflineProvider';
 import WebMCPProvider from './features/webmcp/WebMCPProvider';
 
@@ -28,12 +30,14 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
       <UIProvider>
         <AuthProvider>
           <WebMCPProvider><OfflineProvider><App /></OfflineProvider></WebMCPProvider>
         </AuthProvider>
       </UIProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AppErrorBoundary>
   </StrictMode>,
 );

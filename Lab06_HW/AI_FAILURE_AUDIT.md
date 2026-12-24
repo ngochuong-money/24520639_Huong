@@ -116,3 +116,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: headless Chromium did not deliver the assumed tab visibility transition.
 - Correction: capture actual Web Vitals events in the Playwright host and navigate away to finalize the page lifecycle.
 - Verification: the corrected performance test passed with observed LCP 856 ms, INP 56 ms and CLS 0.
+
+## Task 14 Sentry empty DSN validation
+
+- Original request: initialize Sentry only when configured and preserve app startup.
+- Faulty generated output: z.url().refine(value => new URL(value).protocol === "https:") constructed a URL even when the DSN was empty.
+- Observed failure: Chromium matchday test could not find the main element because Sentry module initialization threw Invalid URL.
+- Root cause: Zod refinements may execute after failed format checks.
+- Correction: compose a string prefix check with z.url() using pipe, and disable Sentry initialization in test mode.
+- Verification: the blank DSN unit check and retried Chromium matchday navigation test passed.

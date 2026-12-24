@@ -116,9 +116,9 @@
 
 ## 14. Automated CI/CD & Sentry Observability — Homework 3 & 6
 
-- [ ] Configure GitHub Actions CI with locked dependency installation, TypeScript strict compilation, ESLint, Vitest unit and integration tests, headless Playwright E2E tests, and production build checks. Configure required PR status checks where repository permissions allow. Integrate @sentry/react using verified browserTracingIntegration APIs, error boundaries, production error reporting, and Core Web Vitals monitoring for LCP, INP, and CLS. Establish production deployment configuration and appropriate telemetry sampling and privacy controls.
-- [ ] Verify actual GitHub Actions execution, failing-test rejection, successful quality gates, Sentry error ingestion, Core Web Vitals reporting, production build, deployment health, and absence of sensitive data in telemetry. Test representative matchday traffic and interaction workloads without fabricating performance results.
-- [ ] Commit: `feat: establish automated ci cd and sentry observability`
+- [x] Configure GitHub Actions CI with locked dependency installation, TypeScript strict compilation, ESLint, Vitest unit and integration tests, headless Playwright E2E tests, and production build checks. Configure required PR status checks where repository permissions allow. Integrate @sentry/react using verified browserTracingIntegration APIs, error boundaries, production error reporting, and Core Web Vitals monitoring for LCP, INP, and CLS. Establish production deployment configuration and appropriate telemetry sampling and privacy controls.
+- [x] Verify actual GitHub Actions execution, failing-test rejection, successful quality gates, Sentry error ingestion, Core Web Vitals reporting, production build, deployment health, and absence of sensitive data in telemetry. Test representative matchday traffic and interaction workloads without fabricating performance results.
+- [x] Commit: `feat: establish automated ci cd and sentry observability`
 
 ## 15. Final Integration, Production Deployment & Delivery
 

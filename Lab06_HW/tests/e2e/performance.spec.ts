@@ -15,8 +15,8 @@ test("collect actual browser web vitals", async ({ page }, testInfo) => {
   });
   await page.addInitScript(() => {
     window.addEventListener("s3t:web-vital", event => {
-      const report = window as Window & { recordVital: (metric: VitalResult) => Promise<void> };
-      void report.recordVital((event as CustomEvent<VitalResult>).detail);
+      const report = window as Window & { recordVital?: (metric: VitalResult) => Promise<void> };
+      void report.recordVital?.((event as CustomEvent<VitalResult>).detail);
     });
   });
   await page.goto("/");

@@ -300,3 +300,19 @@ Basic verification: API and web type checking, targeted ESLint, 29 focused unit/
 The existing direct R2 upload reads only a 12-byte ranged object prefix with ETag precondition, and its normal body never passes through Express memory. Multer 2.5.0 is retained and the bounded avatar parser uses an inclusive 5 MiB endpoint validation. The current QA Agent is CLI-only, so the reusable streaming hook is available for a future React text-streaming consumer. Production provider CSP enforcement, authenticated real R2 upload, all responsive and screen-reader checks, Lighthouse and full-project verification remain for final QA as requested.
 
 Dependency audit on 2026-12-23 initially identified 13 affected packages. Restored the existing effect override to 3.22.6 and updated Prisma's transitive mysql2 to 3.27.0 within major version 3. Prisma client generation passed after the updates, and npm ls confirmed both versions. The resulting audit reports 9 affected packages (7 moderate, 2 critical): Firebase CLI-related glob/minimatch dependencies and the MongoDB driver/Mongoose dependency chain. Mongoose 8.24.15 is the latest verified 8.x release and resolves mongodb 6.20.0; npm's proposed remediation requires Mongoose 9, contrary to the assignment's Mongoose 8 requirement. Firebase CLI remediation proposes a major downgrade. No forced audit fix was run. Multer 2.5.0 exists and was not identified in the current audit. The unresolved vulnerabilities must be addressed before declaring production dependency security complete.
+
+## Task 14 — Automated CI/CD and Sentry Observability
+
+| Requirement | Implementation |
+|---|---|
+| Locked CI and isolated PostgreSQL, MongoDB, Firebase emulator | repository-root .github/workflows/ci.yml, existing test configs |
+| Exact-SHA protected deployment | .github/workflows/deploy.yml, scripts/deploy-render.mjs, verify-release.mjs |
+| Database readiness and release identity | apps/api/src/routes/readiness.routes.ts, app.ts, server.ts |
+| Sentry trace/error privacy and recovery | apps/web/src/config/sentry.ts, AppErrorBoundary.tsx, main.tsx |
+| Release metadata, source maps and CSP | apps/web/vite.config.ts, public/_redirects |
+| Matchday performance workload | tests/load/matchday.js, tests/e2e/matchday.spec.ts |
+| Deployment and operating instructions | docs/deployment.md |
+
+Basic verification: eight focused readiness and Sentry unit/API tests passed, including an actual SDK envelope captured by an in-memory transport with synthetic sensitive data removed. Chromium matchday navigation and isolated error boundary recovery tests passed. Production frontend build passed with @sentry/react 11.29.0. The release fixture produced release.json, generated CSP with the exact synthetic Sentry origin, generated hidden source maps and injected debug IDs using CLI v4.9.0. Wrangler v4.177.0 supports commit-hash. A temporary intentionally failing local Vitest fixture returned nonzero and was removed. These fixtures are not actual production Sentry or GitHub events.
+
+The active CI and CD files are at the repository root. CI includes the existing authenticated emulator tests, dedicated test database roles, integration tests after MCP build and Chromium install, and an audit gate. npm audit --audit-level=high still reports nine affected packages (two critical Mongoose/MongoDB and seven moderate Firebase tooling dependencies). CI and deployment are deliberately configured to fail on those critical advisories. No dependency gate was disabled. Actual GitHub workflow runs, branch rules, production migrations, deployment, Sentry ingestion and dashboard/release verification, k6 load against seeded isolated services, and full project regression remain for task 15. No production credentials or screenshot evidence were generated.
