@@ -202,7 +202,7 @@
 - [x] Required contrast ratios and visible focus indicators.
 - [ ] Accessible forms, dialogs, Stories, and media controls.
 - [ ] Complete keyboard navigation without keyboard traps.
-- [ ] Console free of application errors and React warnings.
+- [x] Console free of application errors and React warnings.
 - [x] LCP target below 2.5 seconds.
 - [x] INP target below 200 milliseconds.
 - [x] CLS target below 0.1.
@@ -217,7 +217,7 @@
 - [x] Production build succeeds.
 - [ ] Actual GitHub Actions CI quality gates pass.
 - [ ] Automated PR review workflow is verified.
-- [ ] Live production URL is accessible.
+- [x] Live production URL is accessible.
 - [ ] Real cloud storage, database, authentication, and real-time integrations are verified.
 - [x] No failing tests are disabled, skipped, or weakened to obtain passing CI.
 

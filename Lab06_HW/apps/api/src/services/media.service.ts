@@ -71,11 +71,15 @@ const FORMAT_BY_TYPE: Record<ImageType, string> = {
   'image/webp': 'webp',
 };
 
+// Only the upload response carries `etag`; the Admin resource lookup and
+// rename responses do not, so fall back to the immutable asset_id + version.
 const resourceSchema = z.object({
   public_id: z.string(),
+  asset_id: z.string().min(1),
+  version: z.number().int(),
   bytes: z.number().int(),
   format: z.string(),
-  etag: z.string().min(1),
+  etag: z.string().min(1).optional(),
 });
 
 type CloudinaryResource = z.infer<typeof resourceSchema>;
@@ -170,7 +174,7 @@ export function createMediaService(
       );
     }
 
-    return resource.etag;
+    return resource.etag ?? `${resource.asset_id}:${resource.version}`;
   }
 
   function downloadUrl(

@@ -125,3 +125,12 @@ Record actual AI failures with original instructions, observed output, root caus
 - Root cause: Zod refinements may execute after failed format checks.
 - Correction: compose a string prefix check with z.url() using pipe, and disable Sentry initialization in test mode.
 - Verification: the blank DSN unit check and retried Chromium matchday navigation test passed.
+
+## Deployment: Cloudinary response contract
+
+- Original request: replace the R2 presigner with Cloudinary signed direct uploads and keep metadata verification before publication.
+- Faulty generated output: one Zod resource schema required `etag` on every Cloudinary response, and the unit-test stubs were written with `etag` too.
+- Observed failure: on the live Vercel/Render deployment, a real JPEG upload reached Cloudinary but POST /api/v2/media/complete answered 502 ("Request failed: 502").
+- Root cause: only the upload response carries `etag`; the Admin resource lookup and rename responses do not. The stubs mirrored the assumption instead of the provider's real responses.
+- Correction: make `etag` optional and fall back to the immutable `asset_id:version`; update the stubs to the real lookup/rename shape and assert the stored identifier.
+- Verification: a direct diagnostic against the real Cloudinary account returned 200 for upload, lookup, download and rename and listed the actual response keys; media unit tests 29/29, API typecheck and ESLint passed. Live re-test after redeploy is pending.

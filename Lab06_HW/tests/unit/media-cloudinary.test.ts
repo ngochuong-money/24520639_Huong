@@ -75,11 +75,11 @@ describe('Cloudinary media service', () => {
       const url = String(input);
       calls.push(url);
       if (url.includes('/resources/image/authenticated/')) {
-        return json({ public_id: 'x', bytes: 16, format: 'png', etag: 'e1' });
+        return json({ public_id: 'x', asset_id: 'a1', version: 1, bytes: 16, format: 'png' });
       }
       if (url.includes('/image/download')) return new Response(png);
       if (url.endsWith('/image/rename')) {
-        return json({ public_id: 'y', bytes: 16, format: 'png', etag: 'e2' });
+        return json({ public_id: 'y', asset_id: 'a1', version: 1, bytes: 16, format: 'png' });
       }
       return new Response(null, { status: 500 });
     }) as unknown as typeof fetch;
@@ -93,13 +93,16 @@ describe('Cloudinary media service', () => {
     expect(calls.at(-2)).toContain('/image/download');
     expect(calls.at(-1)).toMatch(/\/image\/rename$/);
     expect(store.findOneAndUpdate).toHaveBeenCalledOnce();
+    expect(store.findOneAndUpdate.mock.calls[0]?.[1]).toMatchObject({
+      $setOnInsert: { etag: 'a1:1', objectKey: expect.stringMatching(/^media\//) },
+    });
   });
 
   it('rejects a stored file whose bytes are not the declared image type', async () => {
     const fetchImpl = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       if (url.includes('/resources/')) {
-        return json({ public_id: 'x', bytes: 16, format: 'png', etag: 'e1' });
+        return json({ public_id: 'x', asset_id: 'a1', version: 1, bytes: 16, format: 'png' });
       }
       return new Response(new Uint8Array(16));
     }) as unknown as typeof fetch;
