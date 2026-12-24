@@ -52,3 +52,6 @@ artifacts/
 # Additional private credentials and local reports
 *.p12
 matchday-results.json
+
+.vercel
+*firebase-adminsdk*.json

@@ -74,10 +74,9 @@ async function startServer(): Promise<void> {
   const mediaConfigured = Boolean(
     authConfigured &&
     env.MONGODB_URI &&
-    env.R2_ACCOUNT_ID &&
-    env.R2_ACCESS_KEY_ID &&
-    env.R2_SECRET_ACCESS_KEY &&
-    env.R2_BUCKET_NAME &&
+    env.CLOUDINARY_CLOUD_NAME &&
+    env.CLOUDINARY_API_KEY &&
+    env.CLOUDINARY_API_SECRET &&
     env.MEDIA_TICKET_SECRET
   );
 
@@ -92,10 +91,9 @@ async function startServer(): Promise<void> {
 
   const media = mediaConfigured
     ? createMediaService({
-        accountId: env.R2_ACCOUNT_ID,
-        accessKeyId: env.R2_ACCESS_KEY_ID,
-        secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-        bucket: env.R2_BUCKET_NAME,
+        cloudName: env.CLOUDINARY_CLOUD_NAME,
+        apiKey: env.CLOUDINARY_API_KEY,
+        apiSecret: env.CLOUDINARY_API_SECRET,
         ticketSecret: env.MEDIA_TICKET_SECRET,
       })
     : undefined;

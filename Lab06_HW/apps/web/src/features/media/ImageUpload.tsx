@@ -21,7 +21,7 @@ import Card from '../../components/ui/Card';
 
 import {
   signImage,
-  uploadToR2,
+  uploadToMediaStorage,
   completeImage,
   uploadAvatar,
 } from './media.service';
@@ -140,7 +140,7 @@ export default function ImageUpload({ imageOnly = false, onUploaded }: ImageUplo
             controller.signal,
           );
 
-          await uploadToR2(
+          await uploadToMediaStorage(
             signed,
             file,
             controller.signal,

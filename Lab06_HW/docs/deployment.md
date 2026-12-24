@@ -11,17 +11,18 @@ The dependency audit remains blocked by MongoDB/Mongoose critical advisories und
 ## Production providers
 
 - Render Web Service, root Lab06_HW, build npm ci && npm run build -w @s3t/shared && npm run build -w @s3t/api, start npm run start -w @s3t/api. Set the health check to /api/v2/ready, disable automatic deploys, configure NODE_ENV=production, exact HTTPS CLIENT_ORIGIN/CORS_ALLOWED_ORIGINS, and TRUST_PROXY_HOPS only according to the actual proxy topology.
-- MongoDB Atlas 8, managed PostgreSQL, Firebase Auth, Cloudflare R2 and Pusher. Configure the existing API .env.example values in Render. Keep the PostgreSQL runtime user restricted using the existing runtime-grants.sql. Keep migration credentials separate from runtime credentials.
-- Cloudflare Pages, Direct Upload project, disable Git integration auto-deploy. Build artifacts Lab06_HW/apps/web/dist. The SPA _redirects file supports direct navigation. Vite generates exact provider CSP origins from configured public frontend variables. The policy is report-only pending provider traffic verification.
+- MongoDB Atlas 8, managed PostgreSQL, Firebase Auth, Cloudinary (private `authenticated` image uploads; set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) and Pusher. Configure the existing API .env.example values in Render. Keep the PostgreSQL runtime user restricted using the existing runtime-grants.sql. Keep migration credentials separate from runtime credentials.
+- Vercel project with Root Directory Lab06_HW. Lab06_HW/vercel.json sets npm ci, builds the shared package and web app, serves apps/web/dist, rewrites routes to index.html for direct navigation and sends the security headers. Vercel Git integration provides a preview URL for each pull request (Bonus A3). The CSP stays report-only with provider wildcard origins (Render, Cloudinary, Firebase, Pusher, Sentry) until real provider traffic is verified. Set the VITE_* variables in the Vercel project for Production and Preview.
+- PostgreSQL on Neon (free tier does not expire). Use the Neon owner role for MIGRATION_DATABASE_URL and a restricted role for DATABASE_URL.
 - Sentry React project, staging and production environments, production sampling 0.1 and staging sampling 1. Browser DSN is public. Source maps are uploaded privately and removed from deployed assets.
 
 ## GitHub production environment values
 
-Secrets are RENDER_API_KEY, CLOUDFLARE_API_TOKEN, MIGRATION_DATABASE_URL, SENTRY_AUTH_TOKEN. Configure provider-scoped credentials in the protected environment rather than repository PR workflows.
+Secrets are RENDER_API_KEY, VERCEL_TOKEN, MIGRATION_DATABASE_URL, SENTRY_AUTH_TOKEN. Configure provider-scoped credentials in the protected environment rather than repository PR workflows.
 
-Variables are RENDER_SERVICE_ID, PRODUCTION_API_URL (HTTPS origin without a path), PRODUCTION_WEB_URL (HTTPS origin without a path), CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PROJECT_NAME, SENTRY_ORG, SENTRY_PROJECT, VITE_SENTRY_DSN, VITE_API_BASE_URL (HTTPS API URL ending /api/v2), VITE_R2_MEDIA_ORIGINS (comma-separated exact signed-upload and media origins), the existing VITE_FIREBASE_* and VITE_PUSHER_* public variables.
+Variables are RENDER_SERVICE_ID, PRODUCTION_API_URL (HTTPS origin without a path), PRODUCTION_WEB_URL (HTTPS origin without a path), VERCEL_ORG_ID, VERCEL_PROJECT_ID, SENTRY_ORG, SENTRY_PROJECT, VITE_SENTRY_DSN, VITE_API_BASE_URL (HTTPS API URL ending /api/v2), the existing VITE_FIREBASE_* and VITE_PUSHER_* public variables.
 
-Production Deployment accepts a successful push workflow from this repository's main branch, checks the current SHA before each mutation, uses a protected environment, uploads Sentry source maps and performs Prisma migrations with the separate owner credential. The Render API receives commitId, the deploy ID is polled until live, and the readiness response must match the verified commit. Cloudflare Pages receives the same commit hash, followed by a release.json and SPA route check. Provider credentials are never printed.
+Production Deployment accepts a successful push workflow from this repository's main branch, checks the current SHA before each mutation, uses a protected environment, uploads Sentry source maps and performs Prisma migrations with the separate owner credential. The Render API receives commitId, the deploy ID is polled until live, and the readiness response must match the verified commit. The frontend is built with vercel build --prod from the same checkout, source maps are uploaded privately and removed, then vercel deploy --prebuilt --prod publishes it, followed by a release.json and SPA route check. Provider credentials are never printed.
 
 ## Verification
 
@@ -33,5 +34,6 @@ After pushing, run the real CI rejection verification on a disposable branch wit
 
 References:
 - https://api-docs.render.com/reference/create-deploy
-- https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/
+- https://vercel.com/docs/cli/deploy#prebuilt
+- https://cloudinary.com/documentation/upload_images#authenticated_requests
 - https://docs.sentry.io/platforms/javascript/configuration/options/

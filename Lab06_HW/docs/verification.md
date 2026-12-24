@@ -28,7 +28,7 @@ Verification date: 2026-12-24. Local baseline: Task 14 commit 3f71ab7 plus the T
 | Area | Local evidence | Remaining live verification |
 |---|---|---|
 | Identity and RBAC | Firebase emulator registration, UUID persistence, role gates, restricted PostgreSQL grants and audit tests | Production Firebase and managed PostgreSQL |
-| Media | Authenticated multipart PNG fixture, MIME and signature rejection, owner checks, signing limits and direct R2 contract tests | Cloudflare R2 browser upload and service credentials |
+| Media | Authenticated multipart PNG fixture, MIME and signature rejection, owner checks, signing limits and Cloudinary signing, verification and promotion tests with a stubbed provider | Cloudinary browser upload and service credentials |
 | Justice Hub | Feed UI, reels and dossiers navigation, visibility, idempotency, telemetry contract and atomic petition cases | Live data and Pusher delivery across clients |
 | Man Dan FC | Streak computation, standings revisions, reaction restrictions and browser interaction | Live matchday data and authenticated realtime traffic |
 | Offline and WebMCP | Actual transactional replay, Firebase emulator offline reload and WebMCP consent/denial tests | Native mutation approval on a browser offering user interaction |
@@ -54,4 +54,4 @@ Passed on GitHub: locked dependency installation, strict TypeScript, ESLint, Vit
 
 The authorized GitHub repository is accessible, but its environment list was empty when checked. No production URLs, Render credentials, Cloudflare credentials, live Sentry DSN or Gemini key were available in the verification environment. The audit gate also blocks deployment. The assignment pins Mongoose 8 and npm's proposed fix requires Mongoose 9. No forced upgrade, audit bypass, provider secret creation, production migration or deployment was performed.
 
-Keep proof of live R2, Pusher, Sentry, remote MCP and production CI/CD separate from the local evidence above. Live Defense and automated evidence screenshots are outside this delivery.
+Keep proof of live Cloudinary, Pusher, Sentry, remote MCP and production CI/CD separate from the local evidence above. Live Defense and automated evidence screenshots are outside this delivery.

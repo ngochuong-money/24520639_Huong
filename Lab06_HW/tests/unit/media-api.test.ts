@@ -50,6 +50,7 @@ function setup(testOwner = owner) {
   const media: MediaService = {
     sign: vi.fn(async () => ({
       uploadUrl: 'https://example.test/upload',
+      uploadFields: {},
       ticket: 'test-ticket',
       expiresAt: Date.now() + 300_000,
       finalizeExpiresAt: Date.now() + 900_000,

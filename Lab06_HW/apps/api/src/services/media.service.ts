@@ -1,18 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { Readable } from 'node:stream';
+import { createHash, randomUUID } from 'node:crypto';
 
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  HeadObjectCommand,
-  CopyObjectCommand,
-  S3ServiceException,
-} from '@aws-sdk/client-s3';
-
-import {
-  getSignedUrl,
-} from '@aws-sdk/s3-request-presigner';
+import { z } from 'zod';
 
 import {
   signMediaSchema,
@@ -21,6 +9,7 @@ import {
 } from '@s3t/shared';
 
 import type {
+  ImageType,
   SignMediaInput,
   SignedUpload,
   MediaResult,
@@ -37,15 +26,15 @@ import {
   issueTicket,
   verifyTicket,
   validateImageSignature,
-  validateStorageMetadata,
 } from './media-security.js';
 
-interface R2Config {
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  bucket: string;
+export interface CloudinaryConfig {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
   ticketSecret: string;
+  fetch?: typeof fetch;
+  now?: () => number;
 }
 
 export interface MediaService {
@@ -71,65 +60,154 @@ export interface MediaService {
   ): Promise<MediaResult>;
 }
 
+const API_ORIGIN = 'https://api.cloudinary.com';
+const DELIVERY_TYPE = 'authenticated';
+const ALLOWED_FORMATS = 'jpg,png,webp';
+const VIEW_TTL = 300;
+
+const FORMAT_BY_TYPE: Record<ImageType, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+const resourceSchema = z.object({
+  public_id: z.string(),
+  bytes: z.number().int(),
+  format: z.string(),
+  etag: z.string().min(1),
+});
+
+type CloudinaryResource = z.infer<typeof resourceSchema>;
+
+/**
+ * Cloudinary request signature: parameters sorted by key, joined as
+ * key=value with "&", the API secret appended, then SHA-1 hex.
+ * file, cloud_name, resource_type and api_key are never signed.
+ */
+export function cloudinarySignature(
+  params: Record<string, string>,
+  apiSecret: string,
+): string {
+  const payload = Object.keys(params)
+    .filter((key) => params[key] !== '')
+    .sort()
+    .map((key) => `${key}=${params[key]}`)
+    .join('&');
+
+  return createHash('sha1')
+    .update(payload + apiSecret)
+    .digest('hex');
+}
+
 export function createMediaService(
-  config: R2Config,
+  config: CloudinaryConfig,
 ): MediaService {
   if (!/^[a-f0-9]{64}$/i.test(config.ticketSecret)) {
     throw new Error('Invalid MEDIA_TICKET_SECRET');
   }
 
-  const client = new S3Client({
-    region: 'auto',
-
-    endpoint:
-      `https://${config.accountId}.r2.cloudflarestorage.com`,
-
-    credentials: {
-      accessKeyId: config.accessKeyId,
-      secretAccessKey: config.secretAccessKey,
-    },
-
-    requestChecksumCalculation: 'WHEN_REQUIRED',
-    responseChecksumValidation: 'WHEN_REQUIRED',
-  });
-
-  const Bucket = config.bucket;
-
-  async function head(Key: string) {
-    try {
-      return await client.send(
-        new HeadObjectCommand({ Bucket, Key }),
-      );
-    } catch (error: unknown) {
-      if (
-        error instanceof S3ServiceException &&
-        error.$metadata.httpStatusCode === 404
-      ) {
-        throw new MediaError(
-          409,
-          'UPLOAD_NOT_FOUND',
-          'Uploaded object was not found',
-        );
-      }
-
-      throw error;
-    }
+  if (!/^[a-z0-9_-]+$/i.test(config.cloudName)) {
+    throw new Error('Invalid CLOUDINARY_CLOUD_NAME');
   }
 
-  async function result(
-    asset: StoredMedia,
-  ): Promise<MediaResult> {
-    const viewUrl = await getSignedUrl(
-      client,
+  const http = config.fetch ?? fetch;
+  const now = config.now ?? Date.now;
+  const base = `${API_ORIGIN}/v1_1/${config.cloudName}`;
+  const basicAuth = 'Basic ' + Buffer
+    .from(`${config.apiKey}:${config.apiSecret}`)
+    .toString('base64');
 
-      new GetObjectCommand({
-        Bucket,
-        Key: asset.objectKey,
-      }),
+  function signed(params: Record<string, string>) {
+    const withTime = {
+      ...params,
+      timestamp: String(Math.floor(now() / 1000)),
+    };
 
-      { expiresIn: 300 },
+    return {
+      ...withTime,
+      api_key: config.apiKey,
+      signature: cloudinarySignature(withTime, config.apiSecret),
+    };
+  }
+
+  async function parseResource(
+    response: Response,
+  ): Promise<CloudinaryResource> {
+    if (!response.ok) {
+      throw new MediaError(
+        502,
+        'STORAGE_ERROR',
+        'Media storage request failed',
+      );
+    }
+
+    const parsed = resourceSchema.safeParse(await response.json());
+
+    if (!parsed.success) {
+      throw new MediaError(
+        502,
+        'STORAGE_ERROR',
+        'Unexpected media storage response',
+      );
+    }
+
+    return parsed.data;
+  }
+
+  function validateResource(
+    resource: CloudinaryResource,
+    expected: SignMediaInput,
+  ): string {
+    if (
+      resource.bytes !== expected.size ||
+      resource.format !== FORMAT_BY_TYPE[expected.contentType]
+    ) {
+      throw new MediaError(
+        422,
+        'INVALID_MEDIA',
+        'Stored file metadata does not match the upload contract',
+      );
+    }
+
+    return resource.etag;
+  }
+
+  function downloadUrl(
+    publicId: string,
+    contentType: ImageType,
+  ): string {
+    const params = signed({
+      public_id: publicId,
+      format: FORMAT_BY_TYPE[contentType],
+      type: DELIVERY_TYPE,
+      expires_at: String(Math.floor(now() / 1000) + VIEW_TTL),
+    });
+
+    return `${base}/image/download?${new URLSearchParams(params).toString()}`;
+  }
+
+  async function lookup(publicId: string) {
+    const response = await http(
+      `${base}/resources/image/${DELIVERY_TYPE}/${publicId
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/')}`,
+      { headers: { Authorization: basicAuth } },
     );
 
+    if (response.status === 404) {
+      throw new MediaError(
+        409,
+        'UPLOAD_NOT_FOUND',
+        'Uploaded object was not found',
+      );
+    }
+
+    return parseResource(response);
+  }
+
+  function result(asset: StoredMedia): MediaResult {
     return mediaResultSchema.parse({
       asset: {
         id: asset._id,
@@ -139,7 +217,7 @@ export function createMediaService(
         createdAt: asset.createdAt.toISOString(),
       },
 
-      viewUrl,
+      viewUrl: downloadUrl(asset.objectKey, asset.contentType),
     });
   }
 
@@ -190,54 +268,24 @@ export function createMediaService(
         ownerId,
         input,
         config.ticketSecret,
+        now(),
       );
 
-      const Key =
-        `staging/${ownerId}/${issued.payload.id}`;
-
-      const uploadUrl = await getSignedUrl(
-        client,
-
-        new PutObjectCommand({
-          Bucket,
-          Key,
-          ContentType: input.contentType,
-          ContentLength: input.size,
-          IfNoneMatch: '*',
-        }),
-
-        {
-          expiresIn: UPLOAD_TTL,
-
-          signableHeaders: new Set([
-            'content-type',
-            'content-length',
-            'if-none-match',
-          ]),
-        },
-      );
-
-      const signedHeaders = new URL(uploadUrl)
-        .searchParams
-        .get('X-Amz-SignedHeaders')
-        ?.split(';') ?? [];
-
-      for (const header of [
-        'content-type',
-        'content-length',
-        'if-none-match',
-      ]) {
-        if (!signedHeaders.includes(header)) {
-          throw new Error(
-            `Required signed header is missing: ${header}`,
-          );
-        }
-      }
+      const uploadFields = signed({
+        public_id: `staging/${ownerId}/${issued.payload.id}`,
+        type: DELIVERY_TYPE,
+        overwrite: 'false',
+        allowed_formats: ALLOWED_FORMATS,
+      });
 
       return {
-        uploadUrl,
+        uploadUrl: `${base}/image/upload`,
+        uploadFields,
         ticket: issued.ticket,
-        expiresAt: issued.uploadExpiresAt,
+        expiresAt: Math.min(
+          issued.uploadExpiresAt,
+          now() + UPLOAD_TTL * 1000,
+        ),
         finalizeExpiresAt: issued.payload.expiresAt,
       };
     },
@@ -247,6 +295,7 @@ export function createMediaService(
         ticket,
         ownerId,
         config.ticketSecret,
+        now(),
       );
 
       const existing = await MediaAsset.findOne({
@@ -258,67 +307,51 @@ export function createMediaService(
         return result(existing);
       }
 
-      const stagingKey =
-        `staging/${ownerId}/${payload.id}`;
+      const stagingId = `staging/${ownerId}/${payload.id}`;
+      const finalId = `media/${ownerId}/${payload.id}`;
 
-      const finalKey =
-        `media/${ownerId}/${payload.id}`;
+      validateResource(await lookup(stagingId), payload);
 
-      const metadata = await head(stagingKey);
-
-      const etag = validateStorageMetadata(
-        metadata,
-        payload,
+      const original = await http(
+        downloadUrl(stagingId, payload.contentType),
       );
 
-      const prefix = await client.send(
-        new GetObjectCommand({
-          Bucket,
-          Key: stagingKey,
-          Range: 'bytes=0-11',
-          IfMatch: etag,
-        }),
-      );
-
-      if (!prefix.Body || prefix.ContentLength !== 12) {
-        if (prefix.Body instanceof Readable) {
-          prefix.Body.destroy();
-        }
-
+      if (!original.ok) {
         throw new MediaError(
           415, 'INVALID_MEDIA', 'Unable to validate image signature',
         );
       }
 
-      const bytes =
-        await prefix.Body.transformToByteArray();
+      const bytes = new Uint8Array(await original.arrayBuffer());
 
-      if (bytes.length !== 12) throw new MediaError(415, "INVALID_MEDIA", "Unable to validate image signature");
-      validateImageSignature(bytes, payload.contentType);
+      if (bytes.length !== payload.size) {
+        throw new MediaError(
+          422,
+          'INVALID_MEDIA',
+          'Stored file metadata does not match the upload contract',
+        );
+      }
 
-      await client.send(
-        new CopyObjectCommand({
-          Bucket,
-          Key: finalKey,
+      validateImageSignature(bytes.subarray(0, 12), payload.contentType);
 
-          CopySource: `${Bucket}/${stagingKey}`,
-          CopySourceIfMatch: etag,
-
-          MetadataDirective: 'REPLACE',
-          ContentType: payload.contentType,
-          CacheControl: 'private, no-store',
+      const renamed = await parseResource(
+        await http(`${base}/image/rename`, {
+          method: 'POST',
+          body: new URLSearchParams(signed({
+            from_public_id: stagingId,
+            to_public_id: finalId,
+            type: DELIVERY_TYPE,
+            overwrite: 'false',
+          })),
         }),
       );
 
-      const finalETag = validateStorageMetadata(
-        await head(finalKey),
-        payload,
-      );
+      const finalETag = validateResource(renamed, payload);
 
       return persist(
         payload.id,
         ownerId,
-        finalKey,
+        finalId,
         payload,
         finalETag,
         'image',
@@ -342,30 +375,39 @@ export function createMediaService(
       validateImageSignature(buffer, parsed.data.contentType);
 
       const id = randomUUID();
+      const publicId = `media/${ownerId}/${id}`;
 
-      const Key = `media/${ownerId}/${id}`;
+      const form = new FormData();
 
-      await client.send(
-        new PutObjectCommand({
-          Bucket,
-          Key,
-          Body: buffer,
-          ContentType: parsed.data.contentType,
-          ContentLength: buffer.length,
-          IfNoneMatch: '*',
-          CacheControl: 'private, no-store',
+      for (const [key, value] of Object.entries(signed({
+        public_id: publicId,
+        type: DELIVERY_TYPE,
+        overwrite: 'false',
+        allowed_formats: ALLOWED_FORMATS,
+      }))) {
+        form.append(key, value);
+      }
+
+      form.append(
+        'file',
+        new Blob([new Uint8Array(buffer)], {
+          type: parsed.data.contentType,
         }),
       );
 
-      const etag = validateStorageMetadata(
-        await head(Key),
-        parsed.data,
+      const uploaded = await parseResource(
+        await http(`${base}/image/upload`, {
+          method: 'POST',
+          body: form,
+        }),
       );
+
+      const etag = validateResource(uploaded, parsed.data);
 
       return persist(
         id,
         ownerId,
-        Key,
+        publicId,
         parsed.data,
         etag,
         'avatar',

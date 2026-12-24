@@ -4,7 +4,7 @@ S3T Pulse combines Justice Hub and Man Dan FC in one application for Homework 1â
 
 - **Justice Hub** provides the evidence feed, stories, handcam reels, evidence dossiers, and community petition.
 - **Man Dan FC** provides the crisis dashboard, losing streak tracker, match results, league standings, and fan reactions.
-- Both storylines share Firebase authentication, PostgreSQL identity and RBAC, MongoDB domain data, signed R2 media, Pusher realtime updates, and the offline queue.
+- Both storylines share Firebase authentication, PostgreSQL identity and RBAC, MongoDB domain data, signed Cloudinary media, Pusher realtime updates, and the offline queue.
 - Browser WebMCP tools provide discovery and consent-based actions. Developer QA uses MCP v2, Playwright, Chrome DevTools, and a bounded ToolLoopAgent with human patch approval. The GitHub reviewer publishes findings for maintainers.
 
 ## Run locally
@@ -24,13 +24,13 @@ The web app runs at http://127.0.0.1:5173 and proxies /api to Express at http://
 | Directory | Purpose |
 |---|---|
 | apps/web | React 19, React Router, Vite, accessible UI, browser WebMCP, Web Vitals and Sentry |
-| apps/api | Express 5, Zod, Mongoose 8, Prisma, Firebase Admin, R2 and Pusher |
+| apps/api | Express 5, Zod, Mongoose 8, Prisma, Firebase Admin, Cloudinary and Pusher |
 | packages/shared | Strict TypeScript schemas and domain rules |
 | packages/mcp-audit | Stdio and authenticated HTTP MCP, QA CLI, Gemini PR reviewer |
 | tests | Vitest, Supertest, Playwright, axe and k6 |
 | repository .github/workflows | CI, exact-release deployment, isolated preview and reviewer |
 
-Use the templates under apps/api, apps/web and packages/mcp-audit. Frontend variables hold public provider configuration only. Keep Firebase Admin, R2, Pusher, database, Gemini and Sentry upload credentials server-side. Use a dedicated MongoDB database ending in _test and separate PostgreSQL test runtime and owner URLs for integration and emulator E2E.
+Use the templates under apps/api, apps/web and packages/mcp-audit. Frontend variables hold public provider configuration only. Keep Firebase Admin, Cloudinary, Pusher, database, Gemini and Sentry upload credentials server-side. Use a dedicated MongoDB database ending in _test and separate PostgreSQL test runtime and owner URLs for integration and emulator E2E.
 
 ## Verification and developer QA
 
@@ -43,6 +43,6 @@ Verify runs TypeScript, lint, Vitest, production builds, integration, regular Ch
 
 ## Deployment and evidence
 
-The planned production stack is Cloudflare Pages, Render, MongoDB Atlas, managed PostgreSQL, Firebase, R2, Pusher and Sentry. Production frontend, API and authorized remote MCP URLs remain unverified. The CD workflow requires a successful protected CI run, checks exact commit identity, performs migrations under an isolated owner account, and verifies API and frontend releases before reporting success.
+The planned production stack is Vercel, Render, MongoDB Atlas, Neon PostgreSQL, Firebase, Cloudinary, Pusher and Sentry. Production frontend, API and authorized remote MCP URLs remain unverified. The CD workflow requires a successful protected CI run, checks exact commit identity, performs migrations under an isolated owner account, and verifies API and frontend releases before reporting success.
 
 See [deployment](docs/deployment.md) for provider configuration, [verification](docs/verification.md) for measured results and blockers, and [Homework mapping](HOMEWORK_MAPPING.md) for source and test traceability. The audit gate remains enabled while the assignment-required Mongoose 8 dependency chain has critical advisories. Live Defense is excluded.

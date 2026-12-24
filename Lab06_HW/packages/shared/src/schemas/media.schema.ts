@@ -24,6 +24,7 @@ export type SignMediaInput = z.infer<
 
 export const signedUploadSchema = z.object({
   uploadUrl: z.url(),
+  uploadFields: z.record(z.string(), z.string()),
   ticket: z.string(),
   expiresAt: z.number(),
   finalizeExpiresAt: z.number(),

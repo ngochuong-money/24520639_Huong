@@ -119,7 +119,7 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Configure strict JSON API CSP, CORS origin allowlisting, HTTPS and HSTS in production. Enable trusted proxy hops only for the actual reverse proxy topology.
 - Apply the global IP budget and authenticated user budgets after identity validation. Use shared rate-limit storage for multi-instance production deployment.
 - Verify upload metadata, the 12-byte ranged signature and ETag before publishing direct-upload objects. Multer 2.5.0 is limited to authenticated avatar uploads, with the inclusive 5 MiB size check and signature validation.
-- Use the static hosting CSP in report-only mode until the precise deployed API, Firebase, Pusher and R2 origins are verified. Enforce after valid provider traffic is confirmed.
+- Use the static hosting CSP in report-only mode until the precise deployed API, Firebase, Pusher and Cloudinary origins are verified. Enforce after valid provider traffic is confirmed.
 - Keep 44px touch targets, visible keyboard focus, light/dark color contrast, native dialog focus restoration and reduced motion.
 - Initialize Web Vitals once and report measured LCP, INP and CLS. Keep streaming batching reusable for future React AI streaming consumers. The current developer QA agents run through CLI.
 
@@ -127,7 +127,7 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 
 - Require locked npm dependencies, TypeScript, lint, unit and integration tests, regular and authenticated Playwright E2E, production build and dependency security.
 - Run isolated PostgreSQL with distinct migration/runtime roles, MongoDB replica set and Firebase Auth emulator. Production credentials stay in the protected deployment environment.
-- Require human maintainer approval and deploy only the verified current main commit. Verify Render deployment identity, API readiness release and Cloudflare release metadata before declaring success.
+- Require human maintainer approval and deploy only the verified current main commit. Verify Render deployment identity, API readiness release and Vercel release metadata before declaring success.
 - Use Sentry SDK v11 browserTracingIntegration, ErrorBoundary, release SHA and privacy-filtered telemetry. Keep source maps private, disable replay and user/request payload collection, and retain actual Web Vitals observations.
 - Run load tests only against an authorized isolated environment. Never fabricate metrics or bypass failed security gates.
 

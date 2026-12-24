@@ -32,7 +32,7 @@ export type SyncResult =
       story: z.infer<typeof publicStorySchema>;
     };
 
-import { signImage, uploadToR2, completeImage } from '../media/media.service';
+import { signImage, uploadToMediaStorage, completeImage } from '../media/media.service';
 
 async function prepareAttachments(item: QueueItem, signal: AbortSignal, isCurrentOwner: () => boolean): Promise<QueueItem> {
   if (item.kind === 'POST_LIKE') return item;
@@ -40,7 +40,7 @@ async function prepareAttachments(item: QueueItem, signal: AbortSignal, isCurren
   for (const attachment of item.attachments ?? []) {
     if (signal.aborted || !isCurrentOwner()) throw new DOMException('Session changed', 'AbortError');
     const signed = await signImage(attachment.file, signal);
-    await uploadToR2(signed, attachment.file, signal, () => undefined);
+    await uploadToMediaStorage(signed, attachment.file, signal, () => undefined);
     if (signal.aborted || !isCurrentOwner()) throw new DOMException('Session changed', 'AbortError');
     const result = await completeImage(signed.ticket, signal);
     const attachments = current.attachments?.filter(entry => entry.id !== attachment.id) ?? [];

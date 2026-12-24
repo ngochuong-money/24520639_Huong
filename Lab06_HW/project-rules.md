@@ -249,7 +249,7 @@
 ## 10. Signed Direct Media Upload
 
 - Use an assignment-supported provider: Cloudflare R2, AWS S3, or Cloudinary.
-- Prefer Cloudflare R2 for the current implementation unless assignment requirements dictate otherwise.
+- Use Cloudinary for the current implementation (chosen by the student to avoid card verification).
 - Keep normal media upload payloads out of the Node.js application server.
 - Use short-lived presigned PUT URLs or provider-supported signed direct upload parameters.
 - Verify Firebase Bearer tokens before issuing upload authorization.

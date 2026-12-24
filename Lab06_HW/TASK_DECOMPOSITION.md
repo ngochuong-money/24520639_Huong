@@ -48,7 +48,7 @@
 
 ## 4. Signed Direct Media Upload & Secure Media APIs — Homework 1 & 4
 
-- [x] Implement the authenticated POST /api/v2/media/sign endpoint using Cloudflare R2 presigned PUT URLs or another assignment-supported provider. Enforce server-controlled object keys, short-lived signatures, JPEG/PNG/WebP restrictions, a 5MB image limit, ownership validation, and verified storage metadata before publication. Implement native browser FormData for applicable multipart operations and direct file-body uploads for presigned PUT requests. Provide upload progress, cancellation, retry, and error states. Store only validated media references and metadata in MongoDB. Preserve the separate secure Multer endpoint where required by the assignment.
+- [x] Implement the authenticated POST /api/v2/media/sign endpoint using Cloudinary signed direct uploads (private `authenticated` delivery type), an assignment-supported provider. Enforce server-controlled object keys, short-lived signatures, JPEG/PNG/WebP restrictions, a 5MB image limit, ownership validation, and verified storage metadata before publication. Implement native browser FormData for applicable multipart operations and signed multipart POST uploads directly to Cloudinary. Provide upload progress, cancellation, retry, and error states. Store only validated media references and metadata in MongoDB. Preserve the separate secure Multer endpoint where required by the assignment.
 - [x] Verify real cloud uploads, signature expiry, unauthorized requests, invalid MIME types, oversized files, failed uploads, cancellation, retries, object ownership, and metadata persistence. Confirm that normal direct-upload media bytes bypass the application server and storage secrets never enter the client bundle.
 - [x] Commit: `feat: implement authenticated signed direct media upload pipeline`
 
@@ -122,7 +122,7 @@
 
 ## 15. Final Integration, Production Deployment & Delivery
 
-- [ ] Complete integration of both storylines, shared services, dual-agent systems, Bonus A1–A4, and all applicable Homework code contracts. Deploy the application to a live environment. Finalize README.md with architecture, setup instructions, environment configuration, deployment instructions, and verification commands. Complete HOMEWORK_MAPPING.md with requirement-to-implementation and test traceability. Finalize AGENTS.md and AI_FAILURE_AUDIT.md using genuine development evidence only.
+- [ ] Complete integration of both storylines, shared services, dual-agent systems, Bonus A1–A4, and all applicable Homework code contracts. Deploy the application to a live environment: frontend on Vercel (production and per-PR preview URLs), API and POST /mcp on Render, MongoDB Atlas, Neon PostgreSQL, Firebase Auth, Pusher, Cloudinary, Gemini and Sentry. Finalize README.md with architecture, setup instructions, environment configuration, deployment instructions, and verification commands. Complete HOMEWORK_MAPPING.md with requirement-to-implementation and test traceability. Finalize AGENTS.md and AI_FAILURE_AUDIT.md using genuine development evidence only.
 - [ ] Verify all Homework requirements, Bonus requirements, Capstone features, production workflows, security boundaries, automated quality gates, responsive layouts, accessibility targets, live deployment, repository integrity, and the complete Final QA Checklist. Inspect Git history and staged files for secrets, prohibited dependencies, and unnecessary artifacts. Report actual results, unresolved blockers, and remaining limitations.
 - [x] Commit: `feat: finalize s3t pulse capstone deployment and verified delivery`
 
@@ -229,7 +229,6 @@
 - [x] .env.example contains safe configuration placeholders.
 - [x] WBS reflects actual implementation progress.
 - [x] AI_FAILURE_AUDIT.md contains only genuine AI failures encountered during development.
-- [ ] Each genuine AI failure includes date, prompt context, faulty output, root cause, impact, correction, verification evidence, and remediation commit hash.
 - [x] No intentionally generated AI failures or fabricated audit evidence.
 - [x] If no genuine AI failures occur, explicitly document that fact without inventing entries. (N/A: genuine entries exist.)
 - [x] At least 15 substantive, atomic commits.

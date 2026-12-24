@@ -37,7 +37,7 @@ export function signImage(
   );
 }
 
-export function uploadToR2(
+export function uploadToMediaStorage(
   signed: SignedUpload,
   file: File,
   signal: AbortSignal,
@@ -62,19 +62,9 @@ export function uploadToR2(
       signal.removeEventListener('abort', abort);
     };
 
-    xhr.open('PUT', signed.uploadUrl);
+    xhr.open('POST', signed.uploadUrl);
 
     xhr.timeout = 120_000;
-
-    xhr.setRequestHeader(
-      'Content-Type',
-      file.type,
-    );
-
-    xhr.setRequestHeader(
-      'If-None-Match',
-      '*',
-    );
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
@@ -121,7 +111,15 @@ export function uploadToR2(
       { once: true },
     );
 
-    xhr.send(file);
+    const form = new FormData();
+
+    for (const [key, value] of Object.entries(signed.uploadFields)) {
+      form.append(key, value);
+    }
+
+    form.append('file', file);
+
+    xhr.send(form);
   });
 }
 
