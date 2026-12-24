@@ -1,21 +1,57 @@
-# Homework requirement mapping
+# Homework and Capstone Requirement Mapping
 
-S3T Pulse integrates Justice Hub and Man Dan FC. Task 1 establishes the foundation. Provider integrations and domain features are pending.
+Status values: VERIFIED (implementation plus actual local evidence), PARTIAL (local evidence exists; live provider or manual verification is still open), BLOCKED (an external dependency prevents completion), NOT VERIFIED, N/A. Live Defense is excluded. Actual results and blockers are in docs/verification.md.
 
-| Requirement | Implementation area | WBS task | Status |
+Final local run on 2026-12-24: typecheck, ESLint, 184/184 unit tests, production build and 65/65 Chromium E2E passed. Integration (33/33) and Firebase emulator E2E (8/8) results are recorded in docs/verification.md. No production deployment exists.
+
+## Homework requirements
+
+| Requirement | Implementation area | Verification evidence | Status |
 | --- | --- | --- | --- |
-| Homework 1 and 4 | Media social platform and media contract | 4, 5 | Pending |
-| Homework 2 and 5 | Developer MCP and QA agent | 10, 11 | Pending |
-| Homework 3 and 6 | Streak tracker, CI and observability | 7, 14 | Pending |
-| Bonus A1 | Optimistic UI and offline queue | 8 | Pending |
-| Bonus A2 | PostgreSQL, RBAC and identity mapping | 3 | Task 3 verified |
-| Bonus A3 | Remote MCP and PR reviewer | 12 | Pending |
-| Bonus A4 | Security and performance hardening | 13 | Pending |
-| Capstone Track A | Civic evidence hub | 5, 6 | Pending |
-| Capstone Track B | Man Dan FC | 7 | Pending |
-| Browser WebMCP | User-facing agent tools | 9 | Pending |
-| Shared architecture | Monorepo foundation and UI architecture | 1, 2 | In progress |
-| Production delivery | Deployment and final verification | 14, 15 | Pending |
+| Homework 1 — Media and evidence feed | apps/api/src/services/media.service.ts, media-security.ts, routes/media.routes.ts; web feed and stories features | tests/unit/media-api.test.ts, media-security.test.ts, feed-reducer.test.ts | PARTIAL (live R2 upload unverified) |
+| Homework 2 — Agentic interfaces | apps/web WebMCP tools and consent; packages/mcp-audit | tests/unit/webmcp-*.test.ts, tests/integration/webmcp-api.test.ts, mcp-server.test.ts, tests/e2e/webmcp.spec.ts | VERIFIED (local) |
+| Homework 3 — Football crisis and governance | football domain in packages/shared and apps/api; repository-root .github/workflows | tests/unit/football-streak.test.ts, football-api.test.ts, tests/integration/football.test.ts, tests/e2e/football.spec.ts | PARTIAL (GitHub Actions run unverified) |
+| Homework 4 — Secure media and realtime | Signed upload, magic bytes, Change Streams, Pusher | media tests above, feed-reducer.test.ts, optimistic-feed.test.ts | PARTIAL (live Pusher/R2 unverified) |
+| Homework 5 — Developer QA agents | packages/mcp-audit server, ToolLoopAgent CLI, approval store | tests/unit/qa-agent.test.ts, agent-config.test.ts, tool-policy.test.ts, mcp-security.test.ts, tests/integration/qa-workflow.test.ts | VERIFIED (local; live Gemini unverified) |
+| Homework 6 — Resilience and observability | apps/web/src/config/sentry.ts, AppErrorBoundary.tsx, ci.yml, deploy.yml | tests/unit/sentry-privacy.test.ts, readiness.test.ts, tests/e2e/sentry-boundary.spec.ts, matchday.spec.ts | PARTIAL (real Sentry ingestion unverified) |
+
+## Bonus requirements
+
+| Requirement | Implementation area | Verification evidence | Status |
+| --- | --- | --- | --- |
+| A1 — Optimistic UI and offline resilience | useOptimistic feed, IndexedDB queue, idempotent API | tests/unit/optimistic-feed.test.ts, idempotency.test.ts, tests/integration/idempotency.test.ts, emulator offline replay | VERIFIED (local) |
+| A2 — Polyglot persistence and RBAC | apps/api Prisma schema/migrations, MongoDB models, audit log | tests/unit/auth-rbac.test.ts, tests/integration/identity-database.test.ts, database-security.test.ts | VERIFIED (local) |
+| A3 — Remote MCP and PR reviewer | packages/mcp-audit HTTP transport, pr-preview.yml, pr-review.yml | tests/unit/remote-mcp.test.ts, tests/integration/remote-mcp-http.test.ts | PARTIAL (actual PR review not run) |
+| A4 — Security and performance | security.middleware.ts, rate-limit.middleware.ts, public/_headers, useBatchedStream.ts | tests/unit/security-headers.test.ts, media-security.test.ts, tests/e2e/accessibility.spec.ts, performance.spec.ts | PARTIAL (npm audit fails on Mongoose 8 chain) |
+
+## Capstone Track A
+
+| Requirement | Implementation area | Verification evidence | Status |
+| --- | --- | --- | --- |
+| Integrated frontend | apps/web shared layout, both storylines | tests/e2e/navigation.spec.ts, responsive.spec.ts | VERIFIED (local) |
+| Civic evidence hub | Feed, stories, reels, dossiers | tests/unit/civic-contracts.test.ts, E2E navigation | VERIFIED (local) |
+| Community petition | Atomic petition updates | tests/integration/petition.test.ts | PARTIAL (live realtime unverified) |
+| Football crisis tracker | Streak and standings rules | football-streak.test.ts, tests/integration/football.test.ts | VERIFIED (local) |
+| Shared authentication | Firebase identity and RBAC | firebase-token.test.ts, auth-rbac.test.ts, tests/auth-e2e | VERIFIED (emulator) |
+| Dual-agent system | Browser WebMCP and developer MCP | WebMCP and MCP tests above | VERIFIED (local) |
+| Production governance | CI/CD, PR reviewer, Sentry | Workflow files only; no actual runs | BLOCKED (no provider credentials) |
+
+## Global quality requirements
+
+| Requirement | Evidence | Status |
+| --- | --- | --- |
+| TypeScript Strict Mode | npm.cmd run typecheck exit 0 | VERIFIED |
+| Zod runtime validation | Contract and API tests | VERIFIED |
+| WCAG 2.2 AA | axe E2E in both themes; manual screen-reader check open | PARTIAL |
+| Lighthouse Accessibility 100/100 | Local production overview report | VERIFIED (local) |
+| Lighthouse Best Practices 100/100 | Local production overview report | VERIFIED (local) |
+| Responsive 375/768/1440 px | tests/e2e/responsive.spec.ts | VERIFIED |
+| Zero horizontal overflow | tests/e2e/responsive.spec.ts | VERIFIED |
+| W3C Nu validation | 15 rendered pages, zero errors | VERIFIED (local) |
+| Clean browser console | No page exceptions locally; production console open | PARTIAL |
+| Production deployment | None | BLOCKED |
+| Repository integrity | Gitleaks zero findings; npm audit still fails | PARTIAL |
+| Genuine AI failure documentation | AI_FAILURE_AUDIT.md (13 recorded entries) | VERIFIED |
 
 ## Task 1 implementation and verification
 
@@ -316,3 +352,7 @@ Dependency audit on 2026-12-23 initially identified 13 affected packages. Restor
 Basic verification: eight focused readiness and Sentry unit/API tests passed, including an actual SDK envelope captured by an in-memory transport with synthetic sensitive data removed. Chromium matchday navigation and isolated error boundary recovery tests passed. Production frontend build passed with @sentry/react 11.29.0. The release fixture produced release.json, generated CSP with the exact synthetic Sentry origin, generated hidden source maps and injected debug IDs using CLI v4.9.0. Wrangler v4.177.0 supports commit-hash. A temporary intentionally failing local Vitest fixture returned nonzero and was removed. These fixtures are not actual production Sentry or GitHub events.
 
 The active CI and CD files are at the repository root. CI includes the existing authenticated emulator tests, dedicated test database roles, integration tests after MCP build and Chromium install, and an audit gate. npm audit --audit-level=high still reports nine affected packages (two critical Mongoose/MongoDB and seven moderate Firebase tooling dependencies). CI and deployment are deliberately configured to fail on those critical advisories. No dependency gate was disabled. Actual GitHub workflow runs, branch rules, production migrations, deployment, Sentry ingestion and dashboard/release verification, k6 load against seeded isolated services, and full project regression remain for task 15. No production credentials or screenshot evidence were generated.
+
+## Final Integration Verification
+
+The final source-to-evidence cross-reference is in docs/verification.md. The regular and authenticated Chromium suites cover both storylines, shared navigation, Firebase emulator identity, PostgreSQL authorization and offline replay. Local HTTP/MCP unit and integration suites cover media ownership, MongoDB transactions, WebMCP approval, and remote protocol restrictions. Actual provider, production deployment, and security audit blockers are explicitly listed in that report.

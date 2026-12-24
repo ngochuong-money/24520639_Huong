@@ -130,3 +130,7 @@ Expected test-first failures and synthetic fixtures do not belong in AI_FAILURE_
 - Require human maintainer approval and deploy only the verified current main commit. Verify Render deployment identity, API readiness release and Cloudflare release metadata before declaring success.
 - Use Sentry SDK v11 browserTracingIntegration, ErrorBoundary, release SHA and privacy-filtered telemetry. Keep source maps private, disable replay and user/request payload collection, and retain actual Web Vitals observations.
 - Run load tests only against an authorized isolated environment. Never fabricate metrics or bypass failed security gates.
+
+## Final delivery verification
+
+Use npm.cmd run verify:final with an isolated PostgreSQL owner/runtime pair and a MongoDB replica set test database. A standalone MongoDB instance cannot run offline/idempotency transaction tests. Use Firebase Auth emulator fixtures for authenticated browser checks. Record exact test counts, validator scope, and production blockers in docs/verification.md. Preserve required audit gates and human approval. Store generated reports only in ignored directories.

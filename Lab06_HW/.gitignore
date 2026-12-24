@@ -48,3 +48,7 @@ apps/api/src/generated/
 firebase-debug.log
 ui-debug.log
 artifacts/
+
+# Additional private credentials and local reports
+*.p12
+matchday-results.json

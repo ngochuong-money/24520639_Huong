@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "build": "npm run build -w @s3t/shared && npm run build -w @s3t/api && npm run build -w @s3t/web && npm run build -w @s3t/mcp-audit",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:integration && npm run test:e2e && npm run test:auth",
+    "verify:final": "npm run verify && npm audit --audit-level=high",
     "pretest": "npm run build -w @s3t/shared && npm run db:generate -w @s3t/api",
     "test:integration": "node scripts/run-integration.mjs",
     "db:local": "node scripts/local-postgres.mjs",

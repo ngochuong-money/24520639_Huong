@@ -89,6 +89,7 @@ export default function AuthPage({
   if (!firebaseAuth) {
     return (
       <ErrorState
+        pageHeading
         title="Authentication unavailable"
         message="Configure Firebase to enable authentication."
       />
@@ -96,7 +97,12 @@ export default function AuthPage({
   }
 
   if (auth.status === 'loading') {
-    return <LoadingState />;
+    return (
+      <>
+        <h1 className="sr-only">{isRegister ? 'Register' : 'Sign in'}</h1>
+        <LoadingState />
+      </>
+    );
   }
 
   async function handleSubmit(

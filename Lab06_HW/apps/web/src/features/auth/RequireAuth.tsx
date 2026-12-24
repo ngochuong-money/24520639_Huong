@@ -26,9 +26,10 @@ export default function RequireAuth({
 
   if (auth.status === 'loading') {
     return (
-      <LoadingState
-        message="Verifying your session..."
-      />
+      <>
+        <h1 className="sr-only">Verifying your session</h1>
+        <LoadingState message="Verifying your session..." />
+      </>
     );
   }
 
@@ -39,7 +40,8 @@ export default function RequireAuth({
   if (auth.status === 'unavailable') {
     return (
       <ErrorState
-        title="Authentication unavailable"
+          pageHeading
+          title="Authentication unavailable"
         message="Firebase has not been configured."
       />
     );
@@ -49,6 +51,7 @@ export default function RequireAuth({
     return (
       <>
         <ErrorState
+          pageHeading
           title="Session verification failed"
           message={auth.message}
         />
@@ -69,6 +72,7 @@ export default function RequireAuth({
     return (
       <>
         <ErrorState
+          pageHeading
           title="Access denied"
           message="You do not have the required permissions."
         />

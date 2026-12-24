@@ -1,72 +1,48 @@
-# S3T Pulse — Verified Civic & Media Hub
+﻿# S3T Pulse — Verified Civic & Media Hub
 
-One integrated application for Justice Hub and Man Dan FC, covering Homework 1–6, Bonus A1–A4 and the Lab 6 Capstone. Live Defense is excluded.
+S3T Pulse combines Justice Hub and Man Dan FC in one application for Homework 1–6, Bonus A1–A4, and Capstone Track A.
 
-## Foundation
+- **Justice Hub** provides the evidence feed, stories, handcam reels, evidence dossiers, and community petition.
+- **Man Dan FC** provides the crisis dashboard, losing streak tracker, match results, league standings, and fan reactions.
+- Both storylines share Firebase authentication, PostgreSQL identity and RBAC, MongoDB domain data, signed R2 media, Pusher realtime updates, and the offline queue.
+- Browser WebMCP tools provide discovery and consent-based actions. Developer QA uses MCP v2, Playwright, Chrome DevTools, and a bounded ToolLoopAgent with human patch approval. The GitHub reviewer publishes findings for maintainers.
 
-React 19, Vite, React Router v7 and TypeScript Strict Mode run in apps/web.
-Express 5 and Mongoose 8 infrastructure run in apps/api.
-packages/shared exports Zod contracts. packages/mcp-audit exports audit schemas and the 15-step Homework QA configuration.
-Vitest and Playwright verify local foundation behavior.
+## Run locally
 
-## Setup
+Use Node.js 24 and npm 11. Run commands from Lab06_HW. Copy each .env.example to .env only when the target does not already exist.
 
-Use Node.js 24 and npm 11. TypeScript is pinned to ~6.0.3.
-Run these commands from Lab06_HW in Windows PowerShell.
+    npm.cmd ci
+    npm.cmd run db:generate -w @s3t/api
+    npm.cmd run db:migrate -w @s3t/api
+    npx.cmd playwright install chromium
+    npm.cmd run dev
 
-```powershell
-npm.cmd ci
-Copy-Item apps/api/.env.example apps/api/.env
-Copy-Item apps/web/.env.example apps/web/.env
-npx.cmd playwright install chromium
-npm.cmd run dev
-```
+The web app runs at http://127.0.0.1:5173 and proxies /api to Express at http://127.0.0.1:3000. Liveness is at /api/v2/health and dependency readiness is at /api/v2/ready. Configure a MongoDB 8 replica set and a PostgreSQL instance for full local workflows. Apply Prisma migrations with the owner credential and use the restricted runtime role for the API. Windows local PostgreSQL helpers are npm.cmd run db:local and npm.cmd run db:setup-local.
 
-Frontend runs at http://127.0.0.1:5173. API runs at http://127.0.0.1:3000.
-The frontend proxies /api to the API. GET /api/v2/health reports application liveness.
-Development supports an empty MongoDB URI. Production requires a configured, reachable MongoDB database.
-The API loads apps/api/.env for both workspace development and compiled startup.
-Never put private credentials in VITE variables. Real .env files are ignored.
+## Workspace and environment
 
-## Verification
+| Directory | Purpose |
+|---|---|
+| apps/web | React 19, React Router, Vite, accessible UI, browser WebMCP, Web Vitals and Sentry |
+| apps/api | Express 5, Zod, Mongoose 8, Prisma, Firebase Admin, R2 and Pusher |
+| packages/shared | Strict TypeScript schemas and domain rules |
+| packages/mcp-audit | Stdio and authenticated HTTP MCP, QA CLI, Gemini PR reviewer |
+| tests | Vitest, Supertest, Playwright, axe and k6 |
+| repository .github/workflows | CI, exact-release deployment, isolated preview and reviewer |
 
-```powershell
-npm.cmd run verify
-```
+Use the templates under apps/api, apps/web and packages/mcp-audit. Frontend variables hold public provider configuration only. Keep Firebase Admin, R2, Pusher, database, Gemini and Sentry upload credentials server-side. Use a dedicated MongoDB database ending in _test and separate PostgreSQL test runtime and owner URLs for integration and emulator E2E.
 
-This runs strict compilation, lint, Vitest, production builds and Chromium E2E checks.
-The shared package is built before its consumers. Tests and tool configs are included in type checking.
-E2E starts local services and checks rendering, live API connectivity, 404 navigation, keyboard focus, browser console and overflow at 375px, 768px and 1440px.
-Automatic screenshots are disabled because the student captures evidence after implementation.
+## Verification and developer QA
 
-Individual gates are available through typecheck, lint, test, build and test:e2e scripts.
-Use `npm.cmd run dev:web` or `npm.cmd run dev:api` for individual services.
-After building, start the compiled API with `npm.cmd run start -w @s3t/api`.
+    npm.cmd run verify
+    npm.cmd audit --audit-level=high
+    npm.cmd run build -w @s3t/mcp-audit
+    npm.cmd run qa -- /justice desktop audit
 
-## Scope and remaining integrations
+Verify runs TypeScript, lint, Vitest, production builds, integration, regular Chromium E2E and authenticated Firebase emulator E2E. The QA CLI uses a configured Gemini model and isolated local browser MCP sessions. The authenticated HTTP MCP endpoint requires a trusted Origin, explicit protocol version and bearer token.
 
-Tasks 1 and 2 provide the application foundation, shared responsive shell, persistent dark/light theme, Split Context, native dialogs and validated routes for both storylines. Domain features, Firebase authentication, R2 uploads, Pusher, PostgreSQL/Prisma, runtime MCP, approval enforcement, Sentry, CI and production deployment belong to subsequent tasks.
-Database infrastructure verification in Task 1 covers types and startup behavior. A real MongoDB connection requires local configuration.
-Agent configuration tests verify configuration values. Runtime bounds and approval enforcement require Tasks 10–11.
+## Deployment and evidence
 
-## Dependency audit
+The planned production stack is Cloudflare Pages, Render, MongoDB Atlas, managed PostgreSQL, Firebase, R2, Pusher and Sentry. Production frontend, API and authorized remote MCP URLs remain unverified. The CD workflow requires a successful protected CI run, checks exact commit identity, performs migrations under an isolated owner account, and verifies API and frontend releases before reporting success.
 
-On 2026-12-17 npm audit reported two critical dependency entries through Mongoose 8.24.15 and its MongoDB driver 6.20.0. The driver also has high and moderate advisories. The assignment pins the Mongoose major to 8, whose latest release currently requires driver ~6.20.0.
-The audit's proposed upgrade is Mongoose 9.13.6. Changing this required major or overriding its driver needs a compatibility decision and further database verification.
-Foundation runs with an empty database URI and uses no real database credentials in automated tests.
-Production deployment remains blocked by the unresolved dependency findings and unverified provider integrations.
-
-The SRV issue affects mongodb+srv connections. The advisory documents mongodb host lists as a workaround for that issue. Other driver findings remain subject to their own conditions. [SRV advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm), [OIDC advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj).
-
-See project-rules.md, TASK_DECOMPOSITION.md, AGENTS.md, HOMEWORK_MAPPING.md and AI_FAILURE_AUDIT.md for requirements, progress and traceability.
-
-
-## Shared UI and routes
-
-The overview is at `/`. Justice Hub uses `/justice`, `/justice/reels`, `/justice/dossiers` and `/dossier/:id` (24 hexadecimal characters). Man Dan FC uses `/football`, `/football/standings` and `/football/reactions`. Unknown routes render the shared 404 page. Business pages clearly indicate services that are not connected yet.
-
-Components use CSS Modules and shared tokens. Theme preference is persisted locally; blocked storage falls back to in-memory state. Desktop navigation becomes a native dialog drawer below 1024px. Display preferences are available from the header.
-
-E2E builds and starts the real API in test mode, waits for its health endpoint, then starts Vite. Provider database variables are empty in that process. This avoids tsx watch's Windows sandbox account-lookup failure and prevents a frontend-only readiness check from hiding API startup failures.
-
-Task 2 verification details, measured Lighthouse scores and local Nu HTML results are in HOMEWORK_MAPPING.md.
+See [deployment](docs/deployment.md) for provider configuration, [verification](docs/verification.md) for measured results and blockers, and [Homework mapping](HOMEWORK_MAPPING.md) for source and test traceability. The audit gate remains enabled while the assignment-required Mongoose 8 dependency chain has critical advisories. Live Defense is excluded.

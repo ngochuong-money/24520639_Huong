@@ -58,12 +58,14 @@ export function EmptyState({
 
 interface ErrorStateProps {
   title?: string;
+  pageHeading?: boolean;
   message: string;
   onRetry?: () => void;
 }
 
 export function ErrorState({
   title = 'Something went wrong',
+  pageHeading = false,
   message,
   onRetry,
 }: ErrorStateProps) {
@@ -76,7 +78,7 @@ export function ErrorState({
       />
 
       <div role="alert">
-        <h2>{title}</h2>
+        {pageHeading ? <h1>{title}</h1> : <h2>{title}</h2>}
 
         <p>{message}</p>
       </div>
